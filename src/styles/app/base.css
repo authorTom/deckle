@@ -170,7 +170,7 @@ button {
   padding: 6px 8px;
   border: none;
   background: transparent;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   color: var(--text);
   text-align: left;
   font-size: var(--fs-md);
@@ -254,7 +254,7 @@ button {
   padding: 3px;
   border: none;
   background: transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: var(--text-faint);
   transform: translateX(2px);
   transition: opacity var(--dur-fast) var(--ease-out),
@@ -297,7 +297,7 @@ button {
   font-weight: var(--fw-medium);
   padding: 2px 6px;
   border: var(--rule) solid var(--accent);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text);
   outline: none;
@@ -313,7 +313,7 @@ button {
 .note-tree.drop-target-root {
   outline: 2px dashed var(--accent);
   outline-offset: -4px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 @keyframes drop-pulse {
@@ -352,7 +352,7 @@ button {
   padding: 6px 10px;
   background: var(--bg);
   border: var(--rule) solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--text-faint);
 }
 
@@ -376,7 +376,7 @@ button {
   background: transparent;
   color: var(--text-faint);
   padding: 2px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .search-clear:hover {
@@ -512,7 +512,7 @@ button {
   font-size: var(--fs-md);
   font-weight: var(--fw-medium);
   padding: 6px 4px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   outline: none;
   transition: background-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
@@ -562,7 +562,7 @@ button {
   height: 34px;
   padding: 0 10px;
   border: var(--rule) solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--bg-elevated);
   color: var(--text-faint);
   font-size: var(--fs-ui);
@@ -583,7 +583,7 @@ button {
   font-size: var(--fs-meta);
   padding: 2px 6px;
   border: var(--rule-hair) solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text-muted);
   white-space: nowrap;
@@ -608,7 +608,7 @@ button {
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: none;
   background: transparent;
   color: var(--text-muted);

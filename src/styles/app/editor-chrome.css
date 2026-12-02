@@ -16,7 +16,7 @@
   min-width: 34px;
   height: 34px;
   padding: 0 6px;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   border: none;
   background: transparent;
   color: var(--text-muted);
@@ -55,7 +55,7 @@
   padding: 4px;
   background: var(--bg-elevated);
   border: var(--rule) solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
 }
 
@@ -150,7 +150,7 @@
   flex-direction: column;
   background: var(--bg-elevated);
   border: var(--rule) solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
   opacity: 0;
@@ -208,7 +208,7 @@
   align-items: center;
   gap: 10px;
   padding: 9px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   color: var(--text);
   /* The highlight moves; the rows themselves never stagger, which would turn

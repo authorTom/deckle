@@ -41,7 +41,7 @@
   justify-content: center;
   padding: 6px 8px;
   border: none;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
   font-size: var(--fs-sm);
@@ -72,7 +72,7 @@
   margin: 0 10px 6px;
   padding: 10px;
   border: var(--rule) solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: var(--fs-ui);
   cursor: pointer;
 }
@@ -145,7 +145,7 @@
 
 .progress-track {
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--bg-hover);
   overflow: hidden;
 }
@@ -208,7 +208,7 @@
   margin: 10px;
   padding: 11px 12px;
   border: var(--rule) solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: var(--fs-ui);
   line-height: var(--lh-ui);
   color: var(--text);
@@ -251,7 +251,7 @@
   max-height: 240px;
   overflow-y: auto;
   border: var(--rule) solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .import-skip {
@@ -414,7 +414,7 @@
 .folder-picker {
   margin: 0 10px 6px;
   border: var(--rule) solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--bg);
 }
@@ -453,7 +453,7 @@
   padding: 6px 10px;
   border: none;
   background: transparent;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   color: var(--text);
   text-align: left;
   font-size: var(--fs-md);

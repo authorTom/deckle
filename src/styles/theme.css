@@ -73,16 +73,27 @@
   /* ---- Rules ----
    * Every divider and container edge in the app, as one value.
    *
-   * 1.5px rather than a hairline: at 1px the chrome reads as a wireframe of
-   * itself, and the panels stop feeling like objects with edges. On a 2x
-   * display this is three crisp device pixels; on a 1x display the browser
-   * rounds it up, which is the right way for it to fail.
+   * A hairline. This used to be 1.5px, when panels were columns butted against
+   * each other and the rule was the only thing saying where one ended. Since
+   * the redesign the panels are separate sheets on a tinted desk: the change in
+   * surface and the soft shadow carry the edge, and a heavy line on top of that
+   * reads as an outline drawn round something that already has one.
    *
-   * --rule-hair stays at 1px for small inline things — chips, tags, inline
-   * code, anything the size of a word. A heavy rule around a 20px pill reads
-   * as a mistake rather than as weight. */
-  --rule: 1.5px;
+   * --rule-hair is kept as its own name for small inline things (chips, tags,
+   * inline code) so the two can part again if the main rule ever needs to. */
+  --rule: 1px;
   --rule-hair: 1px;
+
+  /* ---- Radii ----
+   * Four, by size of object, so corners scale with what they round. A 16px
+   * corner on a 20px chip is a pill by accident; a 6px corner on a full-height
+   * sheet looks like a sharp corner that didn't quite commit. Anything that
+   * isn't in this list is a deliberate exception (circles, tiny indicator
+   * bars) and says 50% or a small literal. */
+  --radius-sm: 8px; /*    rows, inputs, small controls */
+  --radius-md: 12px; /*   cards, menus, popovers */
+  --radius-lg: 16px; /*   the note sheet and the sidebar panel */
+  --radius-pill: 999px; /* chips, primary buttons */
 
   /* Lucide draws on a 24px grid at stroke 2, which is a web-app default rather
    * than a decision. 2.25 puts the icons on the same footing as the rules
@@ -90,31 +101,68 @@
    * at every icon size. */
   --icon-stroke: 2.25;
 
-  /* Light theme (default) */
-  --bg: #ffffff;
-  --bg-elevated: #f7f7f8;
-  --bg-hover: #ececef;
-  --bg-active: #e4e4ea;
-  --border: #e4e4e7;
-  --text: #1a1a1e;
-  --text-muted: #525762;
-  --text-faint: #616a78;
-  --accent: #4f46e5;
+  /* ---- Colour: light (default) ----
+   * Navy ink on white paper, one violet accent, and cool blue-grey for
+   * everything that isn't the page. The note is a white sheet (--bg) laid on a
+   * tinted desk (--bg-app); panels and menus sit on the same desk. Greys lean
+   * blue rather than neutral so the ink and the surfaces read as one family.
+   *
+   * --accent is a shade below the reference violet (#635BFF, still used for
+   * the favicon). At #635BFF accent text reads 4.45:1 on the desk and 4.1:1 on
+   * --accent-soft, which is where a selected row puts it; #5850EC clears 4.5:1
+   * on every light surface including --bg-active, and is the same hue. */
+  --bg: #ffffff; /*          the note sheet */
+  --bg-app: #f6f9fc; /*      the desk behind the sheet and panels */
+  --bg-elevated: #f6f9fc;
+  --bg-hover: #edf1f7;
+  --bg-active: #e3e8ee;
+  --border: #e3e8ee;
+  --text: #0a2540; /*        navy ink */
+  --text-muted: #425466; /*  slate */
+  --text-faint: #5b6b82;
+  --accent: #5850ec; /*      violet */
   --accent-contrast: #ffffff;
-  --accent-soft: #eef2ff;
-  --danger: #dc2626;
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.12);
+  --accent-soft: #e9e5ff;
+  --selection: #dcd9ff; /*   text selection and highlights */
+  --danger: #df1b41;
+  /* Shadows are layered and tinted toward the ink (50,50,93 is a navy) rather
+   * than black, so a raised sheet looks lifted off blue-grey paper instead of
+   * smudged. A tight contact shadow for the edge, plus a long soft one for
+   * height on the large variant. */
+  --shadow: 0 2px 5px -1px rgba(50, 50, 93, 0.1), 0 1px 3px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 2px 5px -1px rgba(50, 50, 93, 0.1), 0 1px 3px -1px rgba(0, 0, 0, 0.06),
+    0 14px 32px -10px rgba(50, 50, 93, 0.14);
+
+  /* ---- Sidebar panel ----
+   * The left sidebar is a dark navy panel in both modes: a fixed piece of
+   * furniture beside the sheet rather than more of the page. It gets its own
+   * set so text on it is checked against its own background, and so each
+   * palette can dress it in its own darkest colour. Every --panel-text,
+   * --panel-muted, --panel-faint and --panel-accent is held at 4.5:1 or better
+   * against --panel-bg, --panel-raise and --panel-hover. */
+  --panel-bg: #0a2540;
+  --panel-raise: #0f2e50; /*  cards and controls on the panel */
+  --panel-hover: #15375f;
+  --panel-line: #1c426e;
+  --panel-text: #ffffff;
+  --panel-muted: #adbdcc;
+  --panel-faint: #8fa0b4;
+  --panel-accent: #a9a4ff;
+  --panel-accent-contrast: #0a2540;
 
   /* ---- Task priority ----
    * The one place the app carries meaning a palette cannot: P1 is not "the
    * accent", it is urgent, and a planner where urgency changes colour with the
    * theme is a planner you have to re-learn. Named here so they are a
    * deliberate part of the system rather than three hexes buried in a rule,
-   * and so a palette can still override them if it ever needs to. */
-  --priority-1: #ef4444;
-  --priority-2: #f59e0b;
-  --priority-3: #3b82f6;
+   * and so a palette can still override them if it ever needs to.
+   *
+   * Dark enough to work as text, not only as a dot: each is 4.5:1 or better
+   * on --bg and --bg-elevated, since the task list colours overdue dates with
+   * --priority-1. */
+  --priority-1: #d6246e;
+  --priority-2: #b5590b;
+  --priority-3: #0570de;
 
   /* ---- Syntax highlighting ----
    * One Dark / One Light, as variables so a palette can replace them. Code is
@@ -130,25 +178,41 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #18181b;
-  --bg-elevated: #1f1f23;
-  --bg-hover: #27272d;
-  --bg-active: #323239;
-  --border: #2e2e35;
-  --text: #ececee;
-  --text-muted: #a6a6ae;
-  --text-faint: #8f8f97;
-  --accent: #8f98f9;
-  --accent-contrast: #18181b;
-  --accent-soft: #313450;
-  --danger: #f87171;
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
+  /* Deep navy rather than grey-black: the same ink as the light theme's text,
+   * turned into the page. The desk is the darkest surface after the panel, and
+   * the sheet sits a step lighter on it, so the layering reads the same way
+   * round in both modes. */
+  --bg: #0b2340;
+  --bg-app: #061a30;
+  --bg-elevated: #102c4d;
+  --bg-hover: #163659;
+  --bg-active: #1d4068;
+  --border: #1d4068;
+  --text: #f6f9fc;
+  --text-muted: #adbdcc;
+  --text-faint: #8fa0b4;
+  --accent: #a9a4ff;
+  --accent-contrast: #0a2540;
+  --accent-soft: #232c66;
+  --selection: #2e3680;
+  --danger: #ff7a93;
+  --shadow: 0 2px 5px -1px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 2px 5px -1px rgba(0, 0, 0, 0.35), 0 14px 32px -10px rgba(0, 0, 0, 0.5);
+
+  --panel-bg: #04121f;
+  --panel-raise: #0a1f36;
+  --panel-hover: #10273f;
+  --panel-line: #17304d;
+  --panel-text: #f6f9fc;
+  --panel-muted: #adbdcc;
+  --panel-faint: #8fa0b4;
+  --panel-accent: #a9a4ff;
+  --panel-accent-contrast: #0a2540;
 
   /* Lifted for a dark page; the meaning of each is unchanged. */
-  --priority-1: #f87171;
-  --priority-2: #fbbf24;
-  --priority-3: #60a5fa;
+  --priority-1: #ff8cb8;
+  --priority-2: #ffb86b;
+  --priority-3: #80e9ff;
 
   --syn-keyword: #c678dd;
   --syn-string: #98c379;

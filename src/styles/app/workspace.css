@@ -150,7 +150,7 @@
   flex-shrink: 0;
   max-width: 200px;
   padding: 0 8px 0 10px;
-  border-radius: 8px 8px 0 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   color: var(--text-muted);
   font-size: var(--fs-ui);
   cursor: pointer;
@@ -186,7 +186,7 @@
   right: 8px;
   bottom: 0;
   height: 2.5px;
-  border-radius: 999px 999px 0 0;
+  border-radius: var(--radius-pill) var(--radius-pill) 0 0;
   background: var(--accent);
   transform: scaleX(0);
   transition: transform var(--dur-base) var(--ease-out);
@@ -398,7 +398,7 @@
   padding: 4px;
   background: var(--bg-elevated);
   border: var(--rule) solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   animation: suggest-in var(--dur-fast) var(--ease-out);
 }
@@ -418,7 +418,7 @@
   padding: 7px 9px;
   border: none;
   background: transparent;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   color: var(--text);
   font-size: var(--fs-ui);
   text-align: left;
@@ -502,7 +502,7 @@
   padding: 8px 10px;
   border: none;
   background: transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   text-align: left;
   color: var(--text);
   transition: background-color var(--dur-fast) var(--ease-out);
@@ -558,7 +558,7 @@
   font-size: var(--fs-sm);
   line-height: 1.4;
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: var(--text-faint);
   border-left: 2px solid transparent;
   white-space: nowrap;
@@ -619,7 +619,7 @@
   padding: 5px;
   background: var(--bg-elevated);
   border: var(--rule) solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   animation: menu-in var(--dur-fast) var(--ease-out);
   transform-origin: top right;
@@ -649,7 +649,7 @@
   padding: 8px 10px;
   border: none;
   background: transparent;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   color: var(--text);
   font-size: var(--fs-ui);
   text-align: left;
@@ -670,7 +670,7 @@
   margin-top: 5px;
   padding-top: 11px;
   border-top: var(--rule) solid var(--border);
-  border-radius: 0 0 7px 7px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
 }
 
 .menu-item.danger:hover {
@@ -733,7 +733,7 @@
   animation: save-alarm var(--dur-fast) var(--ease-out);
   gap: 5px;
   padding: 3px 9px 3px 7px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--danger);
   background: color-mix(in srgb, var(--danger) 12%, transparent);
   font-weight: var(--fw-medium);
@@ -834,7 +834,7 @@
 
 .btn-quiet {
   padding: 8px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: var(--rule) solid var(--border);
   background: transparent;
   color: var(--text);
@@ -851,7 +851,7 @@
   align-items: center;
   gap: 7px;
   padding: 8px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: none;
   background: var(--danger);
   color: #fff;
@@ -872,7 +872,7 @@
 }
 
 .skeleton {
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: linear-gradient(
     90deg,
     var(--bg-hover) 25%,

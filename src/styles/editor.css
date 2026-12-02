@@ -68,7 +68,7 @@
 .ProseMirror pre {
   background: var(--bg-elevated);
   border: var(--rule) solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 12px 14px;
   overflow-x: auto;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

@@ -50,7 +50,7 @@
   margin: 0 0 10px;
   padding: 8px 10px;
   border: var(--rule-hair) solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: var(--fs-sm);
   line-height: var(--lh-ui);
   color: var(--text-muted);
@@ -72,7 +72,7 @@
 .brief-card {
   padding: 8px 10px 10px;
   border: var(--rule) solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--bg);
 }
 
@@ -123,7 +123,7 @@
   flex-shrink: 0;
   padding: 1px 7px;
   border: var(--rule-hair) solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: var(--fs-meta);
   color: var(--text-muted);
   white-space: nowrap;
@@ -193,7 +193,7 @@
   gap: 8px;
   padding: 8px 10px;
   border: var(--rule-hair) solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--bg-elevated);
   color: var(--text);
 }
@@ -270,7 +270,7 @@
   min-width: 0;
   padding: 3px 4px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--text);
   font-size: var(--fs-sm);
@@ -373,7 +373,7 @@
   width: 100%;
   padding: 8px 10px;
   border: var(--rule) solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text);
   font-family: inherit;
@@ -450,7 +450,7 @@
 .brief-drop {
   padding: 10px 12px;
   border: var(--rule) dashed var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
 
@@ -493,7 +493,7 @@
   gap: 5px;
   padding: 3px 9px;
   border: var(--rule-hair) solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: var(--fs-sm);
   color: var(--text-muted);
   cursor: pointer;

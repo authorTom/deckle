@@ -5,5 +5,5 @@
        odd count reads as torn. Kept deep and few rather than fine and many,
        because fine teeth blur into a plain square at favicon size.
        src/components/LibraryGate.tsx carries the same path; keep them in step. -->
-  <path fill="#4f46e5" d="M4.6 2.5 L19.4 2.5 Q21.3 5.6 19.2 8.8 Q17.4 12 19.5 15.2 Q21.2 18.3 19.2 21.5 L4.6 21.5 Q2.6 17.2 4.9 12.8 Q6.6 7.5 4.6 2.5 Z"/>
+  <path fill="#635bff" d="M4.6 2.5 L19.4 2.5 Q21.3 5.6 19.2 8.8 Q17.4 12 19.5 15.2 Q21.2 18.3 19.2 21.5 L4.6 21.5 Q2.6 17.2 4.9 12.8 Q6.6 7.5 4.6 2.5 Z"/>
 </svg>

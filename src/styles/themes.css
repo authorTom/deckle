@@ -8,11 +8,19 @@
  * Only the variables need redefining; nothing in the app references a colour
  * directly, so a palette is purely this list. Contrast for --text on --bg is
  * kept at 7:1 or better in every palette, and --text-muted at 4.5:1 or better.
+ *
+ * Each palette also dresses the sidebar panel (--panel-*) from its own darkest
+ * colours and accent, so the panel stays in character rather than turning
+ * Deckle navy in every theme. Panel text, muted, faint and accent are each
+ * 4.5:1 or better on --panel-bg, --panel-raise and --panel-hover. --bg-app is
+ * the desk the sheets sit on and --selection the text-selection tint; --text
+ * holds 4.5:1 or better on --selection.
  */
 
 /* ---------- Slate — cool neutrals, one clear blue ---------- */
 :root[data-palette='slate'] {
   --bg: #ffffff;
+  --bg-app: #f1f5f9;
   --bg-elevated: #f8fafc;
   --bg-hover: #eef2f7;
   --bg-active: #e2e8f0;
@@ -23,11 +31,24 @@
   --accent: #1557e6;
   --accent-contrast: #ffffff;
   --accent-soft: #d8e3fb;
+  --selection: #cddcfb;
   --danger: #dc2626;
+
+  /* Slate 900 for the panel and the dark variant's sky blue for its accent. */
+  --panel-bg: #0f172a;
+  --panel-raise: #16213a;
+  --panel-hover: #1e293b;
+  --panel-line: #293548;
+  --panel-text: #ffffff;
+  --panel-muted: #cbd5e1;
+  --panel-faint: #94a3b8;
+  --panel-accent: #63a7fa;
+  --panel-accent-contrast: #0f172a;
 }
 
 :root[data-palette='slate'][data-theme='dark'] {
   --bg: #0f172a;
+  --bg-app: #0a1120;
   --bg-elevated: #16213a;
   --bg-hover: #1e293b;
   --bg-active: #293548;
@@ -38,7 +59,18 @@
   --accent: #63a7fa;
   --accent-contrast: #0f172a;
   --accent-soft: #1e3a5f;
+  --selection: #264a7a;
   --danger: #f87171;
+
+  --panel-bg: #060b17;
+  --panel-raise: #0d1526;
+  --panel-hover: #131d31;
+  --panel-line: #1e293b;
+  --panel-text: #f1f5f9;
+  --panel-muted: #cbd5e1;
+  --panel-faint: #94a3b8;
+  --panel-accent: #63a7fa;
+  --panel-accent-contrast: #0f172a;
 }
 
 /* ---------- Nord — arctic, deliberately low glare ----------
@@ -48,6 +80,7 @@
  * colour-reference implementation. Same hue and saturation; lightness only. */
 :root[data-palette='nord'] {
   --bg: #eceff4;
+  --bg-app: #e5e9f0;
   --bg-elevated: #e5e9f0;
   --bg-hover: #dbe1ea;
   --bg-active: #cfd7e3;
@@ -58,11 +91,26 @@
   --accent: #3e5777;
   --accent-contrast: #eceff4;
   --accent-soft: #c4cdda;
+  --selection: #c9d5e6;
   --danger: #b04751;
+
+  /* Polar Night for the panel, Frost for its accent: Nord's own dark half, so
+     the sidebar is the arctic night beside the snow-light page. Hover is a
+     shade below Nord's #434c5e, where the frost accent fell to 4.3:1. */
+  --panel-bg: #2e3440;
+  --panel-raise: #3b4252;
+  --panel-hover: #3f4757;
+  --panel-line: #4c566a;
+  --panel-text: #eceff4;
+  --panel-muted: #d8dee9;
+  --panel-faint: #b4bccb;
+  --panel-accent: #88c0d0;
+  --panel-accent-contrast: #2e3440;
 }
 
 :root[data-palette='nord'][data-theme='dark'] {
   --bg: #2e3440;
+  --bg-app: #272c36;
   --bg-elevated: #343b48;
   --bg-hover: #3b4252;
   --bg-active: #434c5e;
@@ -73,7 +121,18 @@
   --accent: #b0d5e0;
   --accent-contrast: #2e3440;
   --accent-soft: #465a67;
+  --selection: #4c5f78;
   --danger: #d18d93;
+
+  --panel-bg: #20242c;
+  --panel-raise: #2a2f3a;
+  --panel-hover: #323845;
+  --panel-line: #3b4252;
+  --panel-text: #eceff4;
+  --panel-muted: #d8dee9;
+  --panel-faint: #a6b0c1;
+  --panel-accent: #88c0d0;
+  --panel-accent-contrast: #2e3440;
 }
 
 /* ---------- Rosé — warm mauve ----------
@@ -81,6 +140,7 @@
  * filled accent surface is actually readable. */
 :root[data-palette='rose'] {
   --bg: #faf4ed;
+  --bg-app: #f4ece4;
   --bg-elevated: #fffaf3;
   --bg-hover: #f2e9e1;
   --bg-active: #e9ded4;
@@ -91,11 +151,25 @@
   --accent: #8a4257;
   --accent-contrast: #ffffff;
   --accent-soft: #e4cdcd;
+  --selection: #ecd5d6;
   --danger: #b4404f;
+
+  /* Rosé Pine's main (night) base as the panel beside the Dawn page, with the
+     rose accent the dark variant uses. */
+  --panel-bg: #191724;
+  --panel-raise: #1f1d2e;
+  --panel-hover: #26233a;
+  --panel-line: #363249;
+  --panel-text: #e0def4;
+  --panel-muted: #c4c1dc;
+  --panel-faint: #a19dbd;
+  --panel-accent: #ebbcba;
+  --panel-accent-contrast: #191724;
 }
 
 :root[data-palette='rose'][data-theme='dark'] {
   --bg: #191724;
+  --bg-app: #14121d;
   --bg-elevated: #1f1d2e;
   --bg-hover: #26233a;
   --bg-active: #2f2b45;
@@ -106,12 +180,24 @@
   --accent: #ebbcba;
   --accent-contrast: #191724;
   --accent-soft: #3b313c;
+  --selection: #4a3a4c;
   --danger: #eb6f92;
+
+  --panel-bg: #0f0d17;
+  --panel-raise: #171522;
+  --panel-hover: #1f1c2d;
+  --panel-line: #2a2739;
+  --panel-text: #e0def4;
+  --panel-muted: #c4c1dc;
+  --panel-faint: #a19dbd;
+  --panel-accent: #ebbcba;
+  --panel-accent-contrast: #191724;
 }
 
 /* ---------- Forest — deep greens ---------- */
 :root[data-palette='forest'] {
   --bg: #fbfdfb;
+  --bg-app: #eef4ef;
   --bg-elevated: #f1f6f1;
   --bg-hover: #e5eee6;
   --bg-active: #d6e4d8;
@@ -122,11 +208,25 @@
   --accent: #276945;
   --accent-contrast: #ffffff;
   --accent-soft: #c8ddd1;
+  --selection: #cbe3d4;
   --danger: #b53225;
+
+  /* The forest floor: a deep green-black panel with the bright leaf accent
+     the dark variant already uses. */
+  --panel-bg: #13241a;
+  --panel-raise: #1a2e22;
+  --panel-hover: #21392a;
+  --panel-line: #2b4836;
+  --panel-text: #ffffff;
+  --panel-muted: #b8cdbf;
+  --panel-faint: #93ab9b;
+  --panel-accent: #5fd39a;
+  --panel-accent-contrast: #0e1712;
 }
 
 :root[data-palette='forest'][data-theme='dark'] {
   --bg: #0e1712;
+  --bg-app: #09110d;
   --bg-elevated: #131e18;
   --bg-hover: #1a291f;
   --bg-active: #23362a;
@@ -137,7 +237,18 @@
   --accent: #5fd39a;
   --accent-contrast: #0e1712;
   --accent-soft: #224634;
+  --selection: #2a5a41;
   --danger: #f0766a;
+
+  --panel-bg: #050b08;
+  --panel-raise: #0c1510;
+  --panel-hover: #121d17;
+  --panel-line: #1f3227;
+  --panel-text: #e3efe6;
+  --panel-muted: #b8cdbf;
+  --panel-faint: #93ab9b;
+  --panel-accent: #5fd39a;
+  --panel-accent-contrast: #0e1712;
 }
 
 /* ---------- Mono — greyscale, nothing competes with the text ----------
@@ -147,6 +258,7 @@
  * active row and a hovered row are the same row. */
 :root[data-palette='mono'] {
   --bg: #ffffff;
+  --bg-app: #f2f2f2;
   --bg-elevated: #f6f6f6;
   --bg-hover: #ededed;
   --bg-active: #e0e0e0;
@@ -157,7 +269,20 @@
   --accent: #000000;
   --accent-contrast: #ffffff;
   --accent-soft: #d0d0d0;
+  --selection: #d6d6d6;
   --danger: #b00020;
+
+  /* Near-black panel, white accent. The active row is carried by tone, as
+     everywhere else in this palette. */
+  --panel-bg: #111111;
+  --panel-raise: #1b1b1b;
+  --panel-hover: #252525;
+  --panel-line: #333333;
+  --panel-text: #ffffff;
+  --panel-muted: #c4c4c4;
+  --panel-faint: #9e9e9e;
+  --panel-accent: #ffffff;
+  --panel-accent-contrast: #111111;
 
   /* Greyscale means greyscale. A code block is the one place the app ships a
      colour language of its own, and in this palette it was the one place
@@ -174,6 +299,7 @@
 
 :root[data-palette='mono'][data-theme='dark'] {
   --bg: #0b0b0b;
+  --bg-app: #050505;
   --bg-elevated: #141414;
   --bg-hover: #1e1e1e;
   --bg-active: #2a2a2a;
@@ -184,7 +310,18 @@
   --accent: #ffffff;
   --accent-contrast: #0b0b0b;
   --accent-soft: #3a3a3a;
+  --selection: #454545;
   --danger: #ff6b6b;
+
+  --panel-bg: #000000;
+  --panel-raise: #0f0f0f;
+  --panel-hover: #191919;
+  --panel-line: #262626;
+  --panel-text: #f2f2f2;
+  --panel-muted: #c4c4c4;
+  --panel-faint: #9e9e9e;
+  --panel-accent: #ffffff;
+  --panel-accent-contrast: #0b0b0b;
 
   --syn-keyword: #ffffff;
   --syn-string: #c4c4c4;
@@ -200,6 +337,7 @@
  * yellow page is unreadable for anything longer than a shopping list. */
 :root[data-palette='springfield'] {
   --bg: #fffdf2;
+  --bg-app: #fff4c7;
   --bg-elevated: #ffe98a;
   --bg-hover: #ffdf5c;
   --bg-active: #ffd90f;
@@ -210,12 +348,26 @@
   --accent: #1a6aa2;
   --accent-contrast: #ffffff;
   --accent-soft: #d3e9f8;
+  --selection: #c2e1f6;
   --danger: #d33d29;
+
+  /* The panel takes Marge blue and the accent goes yellow, the reverse of the
+     page, so the sidebar reads as the couch rather than more wallpaper. */
+  --panel-bg: #123a5a;
+  --panel-raise: #17466c;
+  --panel-hover: #1c517c;
+  --panel-line: #245d8a;
+  --panel-text: #ffffff;
+  --panel-muted: #d3e9f8;
+  --panel-faint: #b3d2ea;
+  --panel-accent: #ffd90f;
+  --panel-accent-contrast: #1b1710;
 }
 
 /* Moe's after closing. */
 :root[data-palette='springfield'][data-theme='dark'] {
   --bg: #1b1710;
+  --bg-app: #15120c;
   --bg-elevated: #241f15;
   --bg-hover: #2f2818;
   --bg-active: #3b321d;
@@ -226,5 +378,16 @@
   --accent: #ffd90f;
   --accent-contrast: #1b1710;
   --accent-soft: #423810;
+  --selection: #56491a;
   --danger: #ff7a5c;
+
+  --panel-bg: #0f0c07;
+  --panel-raise: #18140d;
+  --panel-hover: #211c12;
+  --panel-line: #3d3520;
+  --panel-text: #f7edd0;
+  --panel-muted: #cbbc8e;
+  --panel-faint: #a89a76;
+  --panel-accent: #ffd90f;
+  --panel-accent-contrast: #1b1710;
 }
