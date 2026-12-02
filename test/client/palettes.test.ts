@@ -78,6 +78,7 @@ const FLOOR: [string, string, number, string][] = [
   ['accent', 'accent-soft', 4.5, 'the active tab’s label'],
   ['accent', 'bg', 3, 'focus rings and links'],
   ['text', 'selection', 4.5, 'selected text'],
+  ['text-faint', 'bg-app', 4.5, 'quiet text on the desk, round the sheets'],
   ['accent', 'bg-elevated', 4.5, 'inline code'],
   ['priority-1', 'bg', 4.5, 'an overdue date'],
   ['bg', 'danger', 4.5, 'the label on a destructive button'],

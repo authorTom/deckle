@@ -80,7 +80,9 @@
  * colour-reference implementation. Same hue and saturation; lightness only. */
 :root[data-palette='nord'] {
   --bg: #eceff4;
-  --bg-app: #e5e9f0;
+  /* A step below Snow Storm's #e5e9f0: at that value the desk and the sheet
+     on it were too close to read as two surfaces. */
+  --bg-app: #dde2ea;
   --bg-elevated: #e5e9f0;
   --bg-hover: #dbe1ea;
   --bg-active: #cfd7e3;

@@ -20,9 +20,10 @@
   box-shadow: none;
 }
 
-/* Behind the words, not over them: the drop lands, the promise stays legible
-   the whole way through. */
-.gate-bloom {
+/* Behind the card, not over it: the drop lands on the desk and the card
+   stays clean the whole way through. Two classes, because .ink-bloom's own
+   z-index (it sits over a note's text) has the same weight as one. */
+.ink-bloom.gate-bloom {
   z-index: 0;
 }
 

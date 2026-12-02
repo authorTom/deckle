@@ -106,8 +106,8 @@ await shot('tasks')
 // The first bookmark is expanded so the comment box is visible — that field is
 // the feature the caption is about.
 
-// Inactive tabs show only their icon, so find this one by its name.
-await page.locator('.panel-tab[aria-label="Bookmarks"]').click()
+// The sidebar's section switcher calls bookmarks "Saved".
+await page.getByRole('tab', { name: 'Saved' }).click()
 await settle(300)
 await page.locator('.bm-title').first().click()
 await shot('bookmarks')
