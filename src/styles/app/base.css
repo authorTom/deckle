@@ -37,7 +37,9 @@ body {
   /* The chrome's resting weight. Set on the body rather than per-component so
      a control that never says otherwise still arrives at the right one. */
   font-weight: var(--fw-body);
-  background: var(--bg);
+  /* The desk, not the page: anything the shell doesn't cover is the colour
+     the sheets sit on. */
+  background: var(--bg-app);
   color: var(--text);
   transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -83,13 +85,29 @@ button {
   cursor: pointer;
 }
 
-/* ---------- App layout ---------- */
+/* ---------- App layout ----------
+   A sheet on a desk. The window is the desk (--bg-app); the note is a white
+   sheet laid on it, and the sidebar and the docked panel are sheets of their
+   own beside it, each with its own corners and shadow. Surface and shadow
+   say where one ends — there are no dividing borders between them.
+
+   The gaps between sheets are not a flex `gap`: the docked panel closes to
+   zero width rather than leaving the flow, and a flex gap would keep a strip
+   of desk open for it. Each dock carries its own gap as padding on its right
+   edge instead, which is also where its resize handle sits. */
 .app {
   display: flex;
   height: 100%;
   overflow: hidden;
   /* Anchors the empty-state overlay. */
   position: relative;
+  background: var(--bg-app);
+  padding: var(--shell-gap);
+  /* Focus mode takes the desk away so the sheet meets the window. A layout
+     property, accepted here for the same reason as the bars' collapse: it is
+     toggled, not dragged. */
+  /* impeccable-disable-next-line layout-transition */
+  transition: padding var(--dur-slow) var(--ease-out);
 }
 
 .main {
@@ -99,6 +117,11 @@ button {
   min-width: 0;
   height: 100%;
   position: relative;
+  background: var(--bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  /* Clips the top bar, tab strip and pane backgrounds to the sheet's corners. */
+  overflow: hidden;
   /* The chrome inside has to respond to how much room the *workspace* has, not
      how wide the window is — three docked panels can leave the editor narrower
      than a phone while the viewport is still 1440px. */
@@ -120,12 +143,16 @@ button {
 }
 
 /* ---------- Sidebar ---------- */
-/* Width lives on the dock wrapper, which also carries the drag handle. */
+/* Width lives on the dock wrapper, which also carries the drag handle. The
+   sidebar is its own sheet: rounded, lifted a little less than the note so
+   the note stays the thing in front, and clipped to its corners. */
 .sidebar {
   width: 100%;
   min-width: 0;
-  background: var(--bg-elevated);
-  border-right: var(--rule) solid var(--border);
+  background: var(--bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   height: 100%;

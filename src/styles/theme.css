@@ -97,6 +97,13 @@
   --track-h3: -0.01em;
   --track-label: 0.08em; /*    uppercase section labels */
 
+  /* ---- Shell ----
+   * The space between the sheets and round the edge of the window: the strip
+   * of desk that makes the note, the sidebar and the docked panel read as
+   * three objects instead of three columns. Wide enough to hold a resize
+   * handle, which lives in it. */
+  --shell-gap: 10px;
+
   /* ---- Rules ----
    * Every divider and container edge in the app, as one value.
    *

@@ -5,8 +5,11 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--bg-elevated);
-  border-right: var(--rule) solid var(--border);
+  /* A sheet of its own beside the note, the same paper and the same lift. */
+  background: var(--bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
 }
 
 .task-header {

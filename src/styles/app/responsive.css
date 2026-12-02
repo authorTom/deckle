@@ -43,8 +43,17 @@
     /* Beats the inline width the resize handles write, which is a desktop
        measurement and has no meaning once these are drawers. */
     width: min(86vw, 360px) !important;
+    /* A drawer is not beside anything, so it carries no strip of desk. */
+    padding-right: 0;
     opacity: 1;
     transition: transform var(--dur-slow) var(--ease-out);
+  }
+
+  /* Flush to the screen edge, so square; the dock's own shadow lifts it. */
+  .sidebar,
+  .task-panel {
+    border-radius: 0;
+    box-shadow: none;
   }
 
   /* Only once it's on screen — a shadow on a drawer parked off the edge
@@ -242,9 +251,17 @@
     --mobile-nav-h: calc(58px + env(safe-area-inset-bottom));
   }
 
-  /* The bar is fixed; the app makes room for it rather than sliding under. */
+  /* The bar is fixed; the app makes room for it rather than sliding under.
+     No desk on a phone: the screen is too small to spend on margins, so the
+     sheet fills it edge to edge, as the screen sections do. */
   .app.phone {
-    padding-bottom: var(--mobile-nav-h);
+    padding: 0 0 var(--mobile-nav-h);
+    background: var(--bg);
+  }
+
+  .app.phone .main {
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .app.phone.writing,

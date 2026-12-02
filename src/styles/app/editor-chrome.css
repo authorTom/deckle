@@ -66,10 +66,22 @@
 
 /* ---------- Focus mode ----------
    Chrome collapses rather than disappearing: the docks run their width
-   transition to zero, and the bars fold up out of the way. */
+   transition to zero, and the bars fold up out of the way. The desk goes too —
+   the sheet grows to meet the window's edges and sheds its corners and
+   shadow, since there is nothing left beside it to be lifted above. */
+.app.focus-mode {
+  padding: 0;
+}
+
+.app.focus-mode .main {
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .app.focus-mode .sidebar-dock,
 .app.focus-mode .task-dock {
   width: 0 !important;
+  padding-right: 0;
   opacity: 0;
 }
 

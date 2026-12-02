@@ -2,20 +2,35 @@
    Docked panels
    The dock owns the width so it can animate between zero and the user's
    chosen size; the panel inside just fills it.
-   ========================================================================= */
+
+   The dock also owns the strip of desk to its right (see .app): its width is
+   the panel's, so it is content-box and the gap is padding on top. The resize
+   handle sits in that padding — in the gap between two sheets, where a
+   person reaches for an edge — rather than over the panel's own content.
+
+   Overflow is visible so the panel's shadow isn't cut off at the dock's
+   edges; the panel clips its own contents instead, so a half-open panel
+   still never spills into the editor. */
 .sidebar-dock,
 .task-dock {
   position: relative;
   flex-shrink: 0;
   height: 100%;
   display: flex;
-  overflow: hidden;
+  box-sizing: content-box;
+  overflow: visible;
   /* A transform would slide the panel *over* the editor; width makes it push
      the editor aside, which is the behaviour being designed for. Runs on
      open/close only — the drag path disables this transition entirely. */
   /* impeccable-disable-next-line layout-transition */
   transition: width var(--dur-slow) var(--ease-out),
+    padding var(--dur-slow) var(--ease-out),
     opacity var(--dur-base) var(--ease-out);
+}
+
+.sidebar-dock,
+.task-dock.open {
+  padding-right: var(--shell-gap);
 }
 
 /* The panel's own contents follow the edge in, a beat behind it, so the slide
@@ -44,7 +59,8 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 9px;
+  /* Exactly the gap between sheets, so the whole strip of desk is the handle. */
+  width: var(--shell-gap);
   z-index: 5;
   cursor: col-resize;
   background: transparent;
