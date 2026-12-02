@@ -28,6 +28,33 @@ export type LibraryStatus =
   | 'needs-login'
   | 'ready'
 
+/**
+ * How long one local step of startup may go unanswered before the app stops
+ * waiting for it. The server check has its own limit (remote.ts); these cover
+ * the browser's side: reading the remembered folder out of IndexedDB, and
+ * asking whether access to it still stands. Either can stall indefinitely in a
+ * real profile — a database held by another tab, a folder on a drive that's
+ * gone — and with no limit the app sat on "Loading…" for good.
+ */
+export const STARTUP_STEP_MS = 3000
+
+const STALLED = Symbol('stalled')
+
+/**
+ * The step's answer, or STALLED if it hasn't given one in time. Says which step
+ * it was in the console, so a stall that does happen can be traced.
+ */
+function settleWithin<T>(work: Promise<T>, step: string): Promise<T | typeof STALLED> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const stall = new Promise<typeof STALLED>((resolve) => {
+    timer = setTimeout(() => {
+      console.warn(`[deckle] startup: ${step} gave no answer in ${STARTUP_STEP_MS / 1000}s; carrying on without it`)
+      resolve(STALLED)
+    }, STARTUP_STEP_MS)
+  })
+  return Promise.race([work, stall]).finally(() => clearTimeout(timer))
+}
+
 const ACTIVE_KEY = 'notes-active-id'
 // Open tabs and the split pane, so a reload restores the same workspace.
 const TABS_KEY = 'notes-open-tabs'
@@ -169,24 +196,32 @@ export function useNotes() {
           return
         }
         // Chromium: a previously picked on-disk folder is restored from its
-        // persisted handle.
-        const saved = await loadLibraryHandle()
+        // persisted handle. If the store doesn't answer, carry on as though
+        // nothing was remembered: choosing the folder again beats waiting.
+        const saved = await settleWithin(loadLibraryHandle(), 'reading the remembered library')
         if (cancelled) return
-        if (saved) {
-          const granted = await library.ensurePermission(saved, false)
+        if (saved !== STALLED && saved) {
+          // A permission check that doesn't answer is treated as "not granted":
+          // the Reconnect screen asks again, with a button the person can press.
+          const granted = await settleWithin(
+            library.ensurePermission(saved, false),
+            'checking access to the library folder',
+          )
           if (cancelled) return
           setDir(saved)
-          setStatus(granted ? 'ready' : 'needs-permission')
+          setStatus(granted === true ? 'ready' : 'needs-permission')
           return
         }
         // Safari/Firefox: re-open the OPFS library (a fixed location, so no stored
         // handle is needed) if the user opened it before.
         if (!library.supportsDiskPicker() && library.supportsOpfs() && hasOpfsLibrary()) {
-          const handle = await library.openOpfsLibrary()
+          const handle = await settleWithin(library.openOpfsLibrary(), 'opening the in-browser library')
           if (cancelled) return
-          setDir(handle)
-          setStatus('ready')
-          return
+          if (handle !== STALLED) {
+            setDir(handle)
+            setStatus('ready')
+            return
+          }
         }
         setStatus('no-library')
       } catch {
