@@ -77,6 +77,20 @@ const FLOOR: [string, string, number, string][] = [
   ['text', 'accent-soft', 4.5, "the active row's name"],
   ['accent', 'accent-soft', 4.5, 'the active tab’s label'],
   ['accent', 'bg', 3, 'focus rings and links'],
+  ['text', 'selection', 4.5, 'selected text'],
+  ['text-faint', 'bg-app', 4.5, 'quiet text on the desk, round the sheets'],
+  ['accent', 'bg-elevated', 4.5, 'inline code'],
+  ['priority-1', 'bg', 4.5, 'an overdue date'],
+  ['bg', 'danger', 4.5, 'the label on a destructive button'],
+  ['priority-1', 'bg-elevated', 4.5, 'an overdue date on a hovered row'],
+  // The sidebar is its own dark panel in every palette, checked against its own surfaces.
+  ...(['panel-bg', 'panel-raise', 'panel-hover'] as const).flatMap((surface): [string, string, number, string][] => [
+    ['panel-text', surface, 7, 'sidebar row names'],
+    ['panel-muted', surface, 4.5, 'sidebar secondary text'],
+    ['panel-faint', surface, 4.5, 'sidebar labels and paths'],
+    ['panel-accent', surface, 4.5, 'the active mark on the panel'],
+  ]),
+  ['panel-accent-contrast', 'panel-accent', 4.5, 'the label inside a filled panel button'],
 ]
 
 describe('the Contrast Floor Rule (DESIGN.md)', () => {

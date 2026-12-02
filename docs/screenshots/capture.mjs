@@ -92,12 +92,13 @@ for (const label of ['Product launch plan', 'Atomic Habits', 'Welcome']) {
 }
 
 // The backlinks panel is the point of the first shot; make sure it has resolved.
-await page.locator('text=Linked from').first().waitFor({ timeout: 5000 })
+await page.locator('.backlinks-head').first().waitFor({ timeout: 5000 })
 await shot('editor')
 
 // ---- Tasks ------------------------------------------------------------------
 
-await page.locator('[aria-label="Tasks"]').click()
+// The sidebar's section switcher; the panel isn't open yet, so this is the only Tasks tab.
+await page.getByRole('tab', { name: 'Tasks' }).first().click()
 await page.locator('button', { hasText: 'Upcoming' }).first().click()
 await shot('tasks')
 
@@ -105,8 +106,8 @@ await shot('tasks')
 // The first bookmark is expanded so the comment box is visible — that field is
 // the feature the caption is about.
 
-// Inactive tabs show only their icon, so find this one by its name.
-await page.locator('.panel-tab[aria-label="Bookmarks"]').click()
+// The sidebar's section switcher calls bookmarks "Saved".
+await page.getByRole('tab', { name: 'Saved' }).click()
 await settle(300)
 await page.locator('.bm-title').first().click()
 await shot('bookmarks')
@@ -117,7 +118,9 @@ await shot('bookmarks')
 // Tasks icon would only switch the panel back to the tasks tab, leaving it open
 // and in shot behind the palette.
 await page.locator('[aria-label="Close panel"]').click()
-await page.locator('[aria-label="Toggle theme"]').click()
+// The theme toggle lives in the top bar's menu now, not as its own button.
+await page.getByRole('button', { name: 'More actions' }).click()
+await page.getByRole('menuitem', { name: 'Dark mode' }).click()
 await settle(600)
 
 // ---- Command palette --------------------------------------------------------

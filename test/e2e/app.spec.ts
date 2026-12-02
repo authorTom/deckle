@@ -59,6 +59,8 @@ test('a note typed in the browser is saved to the server library', async ({ page
 })
 
 test('selecting text shows the bubble menu, and its buttons format the selection', async ({ page }) => {
+  // The fixed toolbar is off by default; this test also checks it follows the caret.
+  await page.addInitScript(() => localStorage.setItem('deckle-show-toolbar', 'true'))
   await openLibrary(page)
   await newNote(page)
   await page.keyboard.type('make this bold')
@@ -69,6 +71,18 @@ test('selecting text shows the bubble menu, and its buttons format the selection
   await expect(page.locator('.ProseMirror strong')).toHaveText('make this bold')
   // The toolbar follows the caret: Bold reads as on while it sits in bold text.
   await expect(page.getByRole('toolbar').getByRole('button', { name: /^Bold/ })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('the formatting toolbar is off by default, and Appearance brings it back', async ({ page }) => {
+  await openLibrary(page)
+  await newNote(page)
+  await expect(page.getByRole('toolbar', { name: 'Formatting' })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'More actions' }).click()
+  await page.getByRole('menuitem', { name: /Appearance/ }).click()
+  await page.getByRole('checkbox', { name: /Show formatting toolbar/ }).check()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('toolbar', { name: 'Formatting' })).toBeVisible()
 })
 
 test('the command palette opens from the keyboard and runs a command', async ({ page }) => {
@@ -147,6 +161,12 @@ test('the folder tree moves a note with the keyboard, no dragging needed', async
     data: { content: '# Loose note' },
   })
   await openLibrary(page)
+  // A note left open by an earlier test is restored here, and its editor loads
+  // lazily and takes focus when it arrives. Wait for that, or it can land after
+  // the row is focused and the shortcut goes to the note instead.
+  if (await page.getByRole('tablist', { name: 'Open notes' }).getByRole('tab').count()) {
+    await expect(page.locator('.ProseMirror').first()).toBeFocused()
+  }
   const tree = page.getByRole('tree', { name: 'Notes' })
   const row = tree.getByRole('treeitem', { name: /Loose note/ })
   await row.focus()

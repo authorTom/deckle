@@ -8,12 +8,21 @@ here.
 
 ## [Unreleased]
 
-Security fixes from an audit of 3.0, and the review side of working with an
-agent. **Read Changed** if you run the server library without a password and
-reach it by a host name.
+Security fixes from an audit of 3.0, the review side of working with an
+agent, and a new look. **Read Changed** if you run the server library without
+a password and reach it by a host name.
 
 ### Added
 
+- **A Today card in the sidebar.** How far through today's tasks you are, as a
+  segmented bar, with the next one to do. Click it to open Tasks on Today. It
+  counts what the Today view counts, and hides when nothing is due.
+- **"Show formatting toolbar" in Appearance.** The fixed formatting row above
+  a note is now off by default: selecting text brings up formatting, and every
+  format (headings, tables, code blocks) is in the command palette. Turn the
+  row back on here. Phones always have it, on the keyboard.
+- **A week strip in Upcoming.** Seven days as large buttons, today filled and
+  days with tasks marked. The month grid is still a click away, under *Month*.
 - **Briefs: a work queue for agents.** A new **Agents** tab in the left panel
   (and `Cmd`/`Ctrl`+`K` → *New brief for an agent*) to hand an agent a piece
   of work: instructions, files to work from (dropped in; folders and ZIPs
@@ -76,6 +85,34 @@ reach it by a host name.
 
 ### Changed
 
+- **A new look: navy ink and a violet accent.** Deckle's default palette is
+  now navy text on white, one violet accent and cool blue-grey surfaces, set in
+  Inter with Inter Tight headings and Geist Mono for code. The fonts ship with
+  the app (no font CDN), so it still works offline. The other palettes keep
+  their colours and gain the new layout.
+- **Sheets on a desk.** The note, the sidebar and the side panel are separate
+  rounded sheets with soft shadows on a tinted background, instead of columns
+  divided by lines. Focus mode and phones still fill the screen.
+- **The sidebar is a dark panel** in every palette, with the library at the
+  top (click it to switch library), a switcher for Notes, Tasks, Activity,
+  Saved and Agents, search beside a New note button, coloured initials for
+  folders, and import, export and the Recycle Bin behind the settings button
+  at the bottom. Projects is still in the side panel's own tabs.
+- **One header row above a note.** Tabs sit in the top bar beside Activity,
+  Split and the menu. The light and dark toggle is in the menu. To rename a
+  note's file, edit its name in the line above the title, which also shows its
+  folder, when it was last edited and how many words it has.
+- **Notes read differently.** Bigger titles, a 720px column, quotes as tinted
+  boxes, inline code in the accent, softer link underlines, properties as pills
+  (tags in the accent) with an *Add property* pill, a dark selection menu, and
+  backlinks as cards ("2 notes link here").
+- **Tasks** open with the view's name as a heading and a line saying how much
+  is due and overdue. Views are a segmented control, project filters are quiet
+  chips, group headings are in sentence case with counts, and rows show
+  priority as a coloured ring.
+- **Buttons, fields and dialogs.** Buttons are pills; fields have a soft ring
+  that takes the accent on focus; dialogs, menus and the command palette drop
+  their border in light mode. The library screen is a single card.
 - **The editor is TipTap 3** (from 2). Notes are written back exactly as
   before — checked byte for byte across headings, lists, task lists, tables,
   code, links, wikilinks and images.
@@ -96,6 +133,13 @@ reach it by a host name.
 
 ### Fixed
 
+- **Red buttons were hard to read in dark mode.** Their white label read at
+  about 2.5:1 on every dark palette's red; it now takes the page colour and
+  reads at 4.6:1 or better.
+- **Small coloured text holds AA contrast everywhere.** Overdue dates, inline
+  code, accent text on selected rows and quiet text on every surface are now
+  checked in every palette and mode by the test suite, and the shades that fell
+  short were adjusted.
 - **The command palette is announced to screen readers.** Its input is now a
   combobox over a listbox of options, so moving through results says where
   you are. Before, the results were silent.

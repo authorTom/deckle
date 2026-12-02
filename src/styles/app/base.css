@@ -30,18 +30,23 @@ body {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
-    Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  font-family: var(--font-ui), 'Apple Color Emoji', 'Segoe UI Emoji';
+  /* Inter's alternates: cv11 is the single-storey a, ss01 the open digits.
+     Both make dense chrome read faster at small sizes. */
+  font-feature-settings: 'cv11', 'ss01';
   /* The chrome's resting weight. Set on the body rather than per-component so
      a control that never says otherwise still arrives at the right one. */
   font-weight: var(--fw-body);
-  background: var(--bg);
+  /* The desk, not the page: anything the shell doesn't cover is the colour
+     the sheets sit on. */
+  background: var(--bg-app);
   color: var(--text);
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* The document is the exception: it is prose, and prose sets at book weight.
-   Everything else in the app is apparatus and carries the heavier step. */
+/* The document sets at book weight. The chrome now rests at the same 400,
+   but the document says so itself rather than inheriting it, so the two can
+   part again without the note's weight moving. */
 .ProseMirror {
   font-weight: 400;
 }
@@ -80,13 +85,50 @@ button {
   cursor: pointer;
 }
 
-/* ---------- App layout ---------- */
+/* The house highlighter: one tint for selected text everywhere, which the
+   palette test holds --text to 4.5:1 against. */
+::selection {
+  background: var(--selection);
+}
+
+/* Keycaps, wherever a shortcut is named: an inset ring for the cap's edge and
+   a one-pixel shadow under it for the bit that would catch on a finger. */
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: calc(var(--radius-sm) * 0.75);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--border), 0 1px 0 var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--fs-meta);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* ---------- App layout ----------
+   A sheet on a desk. The window is the desk (--bg-app); the note is a white
+   sheet laid on it, and the sidebar and the docked panel are sheets of their
+   own beside it, each with its own corners and shadow. Surface and shadow
+   say where one ends — there are no dividing borders between them.
+
+   The gaps between sheets are not a flex `gap`: the docked panel closes to
+   zero width rather than leaving the flow, and a flex gap would keep a strip
+   of desk open for it. Each dock carries its own gap as padding on its right
+   edge instead, which is also where its resize handle sits. */
 .app {
   display: flex;
   height: 100%;
   overflow: hidden;
   /* Anchors the empty-state overlay. */
   position: relative;
+  background: var(--bg-app);
+  padding: var(--shell-gap);
+  /* Focus mode takes the desk away so the sheet meets the window. A layout
+     property, accepted here for the same reason as the bars' collapse: it is
+     toggled, not dragged. */
+  /* impeccable-disable-next-line layout-transition */
+  transition: padding var(--dur-slow) var(--ease-out);
 }
 
 .main {
@@ -96,6 +138,11 @@ button {
   min-width: 0;
   height: 100%;
   position: relative;
+  background: var(--bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  /* Clips the top bar, tab strip and pane backgrounds to the sheet's corners. */
+  overflow: hidden;
   /* The chrome inside has to respond to how much room the *workspace* has, not
      how wide the window is — three docked panels can leave the editor narrower
      than a phone while the viewport is still 1440px. */
@@ -112,39 +159,216 @@ button {
 
 .editor-wrap {
   width: 100%;
-  max-width: 760px;
-  padding: 32px 40px 120px;
+  /* ~70 characters of 17px Inter, plus the padding either side. */
+  max-width: 720px;
+  padding: 56px 40px 120px;
 }
 
-/* ---------- Sidebar ---------- */
-/* Width lives on the dock wrapper, which also carries the drag handle. */
+/* ---------- Sidebar ----------
+   Width lives on the dock wrapper, which also carries the drag handle.
+
+   The sidebar is a dark panel beside the sheet in every palette and both
+   modes: furniture, not more of the page. Rather than restyle every rule
+   inside it, the panel re-points the page's own names at the --panel-* set,
+   so the tree, the search results, the empty states and the library menu all
+   come out in panel colours through the rules they already have — and each
+   palette's panel through the values it already defines. On a phone the
+   sidebar is a full screen among other light screens, so it keeps the page's
+   colours there. */
 .sidebar {
   width: 100%;
   min-width: 0;
-  background: var(--bg-elevated);
-  border-right: var(--rule) solid var(--border);
+  background: var(--bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
   height: 100%;
+  /* The switcher drops its labels when the panel is dragged narrow. */
+  container-type: inline-size;
+  container-name: sidebar;
 }
 
+.app:not(.phone) .sidebar {
+  --bg: var(--panel-bg);
+  --bg-elevated: var(--panel-raise);
+  --bg-hover: var(--panel-hover);
+  --bg-active: var(--panel-line);
+  --border: var(--panel-line);
+  --text: var(--panel-text);
+  --text-muted: var(--panel-muted);
+  --text-faint: var(--panel-faint);
+  --accent: var(--panel-accent);
+  --accent-contrast: var(--panel-accent-contrast);
+  /* The selected row's tint: the accent laid thinly over the panel. */
+  --accent-soft: color-mix(in srgb, var(--panel-accent) 16%, var(--panel-bg));
+  --danger: var(--panel-danger);
+  --selection: color-mix(in srgb, var(--panel-accent) 35%, var(--panel-bg));
+  /* The float and field tokens are worked out at the root, against the page's
+     colours; inside the panel they have to be restated against its own, or the
+     library menu would be a white sheet with white text on it. */
+  --float-bg: var(--panel-raise);
+  --float-border: var(--panel-line);
+  --field-ring: inset 0 0 0 1px var(--panel-line);
+  --field-ring-focus: inset 0 0 0 1px var(--panel-accent),
+    0 0 0 4px color-mix(in srgb, var(--panel-accent) 16%, var(--panel-bg));
+  --priority-1: var(--panel-priority-1);
+  --priority-2: var(--panel-priority-2);
+  --priority-3: var(--panel-priority-3);
+  background: var(--panel-bg);
+  color: var(--panel-text);
+  /* Light type on a dark ground blooms; the same correction the dark theme
+     makes for the whole page, made here for the panel in light mode too. */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---- Library header: the mark, the name, where it lives ---- */
 .sidebar-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 16px 12px 12px 16px;
   gap: 8px;
+  padding: 14px 12px 12px;
 }
 
-/* Six actions share the header — slim them so the library name keeps room. */
-.sidebar-header-actions .icon-btn {
-  width: 30px;
+/* The whole block is one control: it switches library. */
+.library-switch {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -4px;
+  padding: 4px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.library-switch:hover {
+  background: var(--bg-hover);
+}
+
+.library-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+.library-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.library-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
 }
 
 .sidebar-title {
   font-size: var(--fs-md);
   font-weight: var(--fw-semi);
-  letter-spacing: 0.01em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.library-location {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Only where the sidebar is a drawer; responsive.css shows it. Scoped to the
+   sidebar so it outranks .icon-btn's own display. */
+.sidebar .sidebar-close {
+  display: none;
+}
+
+/* ---- Section switcher ----
+   A segmented control: the current section is a piece of the panel set into
+   the raised track, lit with the accent. Corners are concentric — the track's
+   md radius less its 4px padding is the pieces' sm radius. */
+.section-switcher {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  margin: 0 12px 12px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+}
+
+.section-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 54px;
+  min-width: 0;
+  padding: 0 2px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-faint);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+}
+
+.section-tab:hover {
+  background: var(--bg-hover);
+  color: var(--text-muted);
+}
+
+.section-tab.active {
+  background: var(--bg);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--border), 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.section-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.section-tab-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Too narrow for five words: icons only, the names kept for screen readers
+   and in each tab's tooltip. */
+@container sidebar (max-width: 250px) {
+  .section-tab {
+    height: 40px;
+  }
+
+  .section-tab-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .sidebar-empty {
@@ -155,26 +379,167 @@ button {
   line-height: var(--lh-ui);
 }
 
+/* ---- Today card ---- */
+.today-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 12px 14px;
+  padding: 12px 14px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  transition: transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+/* Lifts off the panel to say it goes somewhere. */
+.today-card:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1px var(--border), var(--shadow-lg);
+}
+
+.today-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.today-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.today-title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.today-count {
+  flex-shrink: 0;
+  font-size: var(--fs-meta);
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* One segment per task, so a short day reads as a few big steps and a long
+   one as many small ones. */
+.today-bar {
+  display: flex;
+  gap: 3px;
+}
+
+.today-seg {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+
+.today-seg.done {
+  background: var(--accent);
+}
+
+.today-next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--fs-ui);
+}
+
+/* The same ring as a task's checkbox, in its priority's colour. */
+.today-ring {
+  --ring: var(--text-faint);
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--ring);
+  background: color-mix(in srgb, var(--ring) 10%, transparent);
+}
+
+.today-ring.p1 {
+  --ring: var(--priority-1);
+}
+
+.today-ring.p2 {
+  --ring: var(--priority-2);
+}
+
+.today-ring.p3 {
+  --ring: var(--priority-3);
+}
+
+.today-next-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.today-next-tag {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-label);
+}
+
+/* ---- The library's section label ---- */
+.sidebar-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px 6px;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.sidebar-label-count {
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Folder tree ---------- */
 .note-tree {
   flex: 1;
   overflow-y: auto;
-  padding: 4px 6px;
+  padding: 0 10px 8px;
 }
 
 .tree-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  position: relative;
   width: 100%;
-  padding: 6px 8px;
+  min-height: 36px;
+  padding: 0 8px;
   border: none;
   background: transparent;
-  border-radius: 7px;
-  color: var(--text);
+  border-radius: var(--radius-sm);
+  /* Rows rest a step back; the open note and the hovered row come forward. */
+  color: var(--text-muted);
   text-align: left;
   font-size: var(--fs-md);
-  font-weight: var(--fw-medium);
+  /* Regular at rest. Weight is kept for the open note, so it reads as the one
+     place you are rather than one bold row among many. */
+  font-weight: var(--fw-body);
   cursor: pointer;
   user-select: none;
   transition: background-color var(--dur-fast) var(--ease-out),
@@ -185,6 +550,25 @@ button {
 
 .tree-row:hover {
   background: var(--bg-hover);
+  color: var(--text);
+}
+
+/* One guide line per level of nesting, under the badge of each ancestor
+   folder. Every row draws its own segment, so a run of children joins into
+   one continuous line down the side of its folder. */
+.tree-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 16px;
+  width: calc(var(--depth, 0) * 14px);
+  background: repeating-linear-gradient(
+    to right,
+    var(--border) 0 1px,
+    transparent 1px 14px
+  );
+  pointer-events: none;
 }
 
 .tree-row:focus-visible {
@@ -204,6 +588,7 @@ button {
   /* Not the accent: a note's name is body text and has to stay readable on
      every palette's tint. The fill and the icon carry "this is the open one". */
   color: var(--text);
+  font-weight: var(--fw-medium);
 }
 
 .tree-chevron,
@@ -214,14 +599,70 @@ button {
 }
 
 .tree-chevron {
-  width: 15px;
+  width: 16px;
   justify-content: center;
 }
 
-/* One chevron that rotates, rather than two icons swapping — the rotation is
-   what tells you the folder opened. */
+/* One chevron, at the row's far end, that rotates rather than two icons
+   swapping — the rotation is what tells you the folder opened. */
 .chevron-icon {
-  transition: transform var(--dur-fast) var(--ease-out);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+/* A folder's initial on its colour. Dark ink on every badge colour, so the
+   letter reads whatever the hash picked. */
+.folder-badge {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: calc(var(--radius-sm) / 2);
+  color: var(--badge-ink);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semi);
+  line-height: 1;
+}
+
+.badge-1 {
+  background: var(--badge-1);
+}
+
+.badge-2 {
+  background: var(--badge-2);
+}
+
+.badge-3 {
+  background: var(--badge-3);
+}
+
+.badge-4 {
+  background: var(--badge-4);
+}
+
+.badge-5 {
+  background: var(--badge-5);
+}
+
+.badge-6 {
+  background: var(--badge-6);
+}
+
+/* The open note's mark: a small lit dot at the row's end. */
+.tree-active-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin: 0 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+/* The row's own buttons take the dot's place while they're showing, so the
+   note's name keeps the room. */
+.tree-row:hover .tree-active-dot,
+.tree-row:focus-within .tree-active-dot {
+  display: none;
 }
 
 .folder-row[aria-expanded='true'] .chevron-icon {
@@ -254,7 +695,7 @@ button {
   padding: 3px;
   border: none;
   background: transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: var(--text-faint);
   transform: translateX(2px);
   transition: opacity var(--dur-fast) var(--ease-out),
@@ -297,7 +738,7 @@ button {
   font-weight: var(--fw-medium);
   padding: 2px 6px;
   border: var(--rule) solid var(--accent);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text);
   outline: none;
@@ -313,7 +754,7 @@ button {
 .note-tree.drop-target-root {
   outline: 2px dashed var(--accent);
   outline-offset: -4px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 @keyframes drop-pulse {
@@ -343,17 +784,30 @@ button {
   --text-faint: var(--text-muted);
 }
 
-/* ---------- Search ---------- */
+/* ---------- Search and new ---------- */
+.sidebar-search-row {
+  display: flex;
+  gap: 8px;
+  margin: 0 12px 14px;
+}
+
 .sidebar-search {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 0 12px 8px;
-  padding: 6px 10px;
-  background: var(--bg);
-  border: var(--rule) solid var(--border);
-  border-radius: 8px;
+  gap: 8px;
+  height: 40px;
+  padding: 0 6px 0 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--border);
   color: var(--text-faint);
+  transition: box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.sidebar-search:focus-within {
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .sidebar-search input {
@@ -363,11 +817,37 @@ button {
   background: transparent;
   outline: none;
   color: var(--text);
-  font-size: var(--fs-ui);
+  font-size: var(--fs-md);
 }
 
 .sidebar-search input::placeholder {
   color: var(--text-faint);
+}
+
+/* The keycap is a button: the shortcut it names opens the command palette,
+   so clicking it does the same. */
+.search-kbd {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+}
+
+.search-kbd kbd {
+  padding: 2px 6px;
+  color: var(--text-faint);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.search-kbd:hover kbd {
+  color: var(--text);
+}
+
+.search-kbd:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .search-clear {
@@ -376,12 +856,33 @@ button {
   background: transparent;
   color: var(--text-faint);
   padding: 2px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .search-clear:hover {
   color: var(--text);
   background: var(--bg-hover);
+}
+
+.sidebar-new {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.sidebar-new:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+}
+
+.sidebar-new:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .search-result {
@@ -444,161 +945,155 @@ button {
   line-height: var(--lh-ui);
 }
 
-/* ---------- TopBar ---------- */
+/* ---------- Footer: where the library lives, and whether it's saved ---------- */
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px 12px 14px;
+  border-top: var(--rule) solid var(--border);
+}
+
+.footer-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text);
+  font-size: var(--fs-meta);
+  font-weight: var(--fw-semi);
+}
+
+.footer-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.footer-name {
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footer-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-meta);
+  color: var(--text-faint);
+}
+
+.footer-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Work in flight: the dot goes quiet until it lands. */
+.footer-status.saving .footer-dot,
+.footer-status.unsaved .footer-dot {
+  background: var(--text-faint);
+}
+
+.footer-status.error {
+  color: var(--danger);
+}
+
+.footer-status.error .footer-dot {
+  background: var(--danger);
+}
+
+/* ---------- TopBar ----------
+   One 52px header inside the sheet: the open tabs, then the controls that act
+   on the note. There used to be a bar with the file's name over a separate
+   strip of tabs — two rows of chrome saying the same thing. The tabs carry the
+   name now, and renaming moved to the breadcrumb above the note. */
 .topbar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
+  gap: 6px;
+  min-height: 52px;
+  padding: 0 10px 0 12px;
   border-bottom: var(--rule) solid var(--border);
   background: var(--bg);
-  min-height: 56px;
   /* No overflow clipping here: the overflow menu's popover is absolutely
      positioned inside this bar, and hiding overflow would cut it off. The
      container queries below keep the contents from overflowing in the first
      place. */
 }
 
-/* The actions are the last thing that should give up space; the title has
-   min-width: 0 and takes the squeeze instead. */
-.topbar-actions {
-  flex-shrink: 0;
+.topbar-tabs {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
 }
 
-.palette-trigger {
-  flex-shrink: 1;
-  min-width: 36px;
+/* The actions are the last thing that should give up space; the tabs have
+   min-width: 0 and take the squeeze instead. */
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.topbar .icon-btn {
+  width: 34px;
+  height: 34px;
+}
+
+/* Search and New note are the sidebar's while the sidebar is on screen.
+   Below the drawer breakpoint it isn't, and they come back here. */
+@media (min-width: 901px) {
+  .topbar .palette-trigger,
+  .topbar .topbar-new {
+    display: none;
+  }
 }
 
 @container workspace (max-width: 780px) {
-  .palette-trigger-label,
-  .palette-trigger-kbd,
   .save-label {
     display: none;
   }
-
-  .palette-trigger {
-    padding: 0;
-    width: 36px;
-    justify-content: center;
-  }
 }
 
+/* Too narrow to share: the tabs take a row of their own under the controls,
+   which is how the phone has always laid it out. */
 @container workspace (max-width: 560px) {
   .topbar {
+    flex-wrap: wrap;
     padding-left: 10px;
     padding-right: 10px;
   }
 
-  /* The theme toggle goes, not the palette. Both are in the overflow menu, but
-     only one of them is also the app's search and its whole command surface —
-     and on a phone there is no Cmd+K to fall back on. */
-  .topbar .theme-toggle {
-    display: none;
-  }
-}
-
-/* This is the file's name, not the note's title — the note's title is the h1 in
-   the document below. At 1.05rem/600 it was set at document body size, which
-   made two things on screen look like "the title of this note" while holding
-   different values. Chrome scale settles that: the document is always larger
-   than the apparatus around it. */
-.topbar-title-input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-medium);
-  padding: 6px 4px;
-  border-radius: 6px;
-  outline: none;
-  transition: background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
-}
-
-/* Editable, and worth saying so before the click rather than after it. */
-.topbar-title-input:hover:not(:disabled) {
-  background: var(--bg-hover);
-  color: var(--text);
-}
-
-.topbar-title-input:focus {
-  background: var(--bg-hover);
-  color: var(--text);
-}
-
-.topbar-title-input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.topbar-title-input::placeholder {
-  color: var(--text-faint);
-}
-
-/* The file glyph in front of it, so the field reads as "the file this is"
-   rather than as a heading someone forgot to style. */
-.topbar-title {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex: 1;
-  min-width: 0;
-  color: var(--text-faint);
-}
-
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.palette-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 10px;
-  border: var(--rule) solid var(--border);
-  border-radius: 8px;
-  background: var(--bg-elevated);
-  color: var(--text-faint);
-  font-size: var(--fs-ui);
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.palette-trigger:hover {
-  background: var(--bg-hover);
-  color: var(--text);
-}
-
-.palette-trigger-label {
-  white-space: nowrap;
-}
-
-.palette-trigger-kbd {
-  font-family: inherit;
-  font-size: var(--fs-meta);
-  padding: 2px 6px;
-  border: var(--rule-hair) solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-@media (max-width: 640px) {
-  .palette-trigger-label,
-  .palette-trigger-kbd {
-    display: none;
-  }
-
-  .palette-trigger {
-    padding: 0;
-    width: 36px;
-    justify-content: center;
+  .topbar-tabs {
+    order: 10;
+    flex-basis: 100%;
+    min-height: 44px;
+    margin: 0 -10px;
+    padding: 0 8px;
+    border-top: var(--rule) solid var(--border);
   }
 }
 
@@ -608,7 +1103,7 @@ button {
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: none;
   background: transparent;
   color: var(--text-muted);

@@ -43,8 +43,17 @@
     /* Beats the inline width the resize handles write, which is a desktop
        measurement and has no meaning once these are drawers. */
     width: min(86vw, 360px) !important;
+    /* A drawer is not beside anything, so it carries no strip of desk. */
+    padding-right: 0;
     opacity: 1;
     transition: transform var(--dur-slow) var(--ease-out);
+  }
+
+  /* Flush to the screen edge, so square; the dock's own shadow lifts it. */
+  .sidebar,
+  .task-panel {
+    border-radius: 0;
+    box-shadow: none;
   }
 
   /* Only once it's on screen — a shadow on a drawer parked off the edge
@@ -85,6 +94,11 @@
   }
 
   .hamburger {
+    display: inline-flex;
+  }
+
+  /* A drawer can be put away from inside it. */
+  .sidebar .sidebar-close {
     display: inline-flex;
   }
 
@@ -180,8 +194,9 @@
     padding: 10px 6px;
   }
 
-  /* The tap target grows without the drawn circle changing size — the ring is
-     18px because that is what reads right beside the title. */
+  /* A bigger tap target for a finger. The ring is drawn at the button's edge,
+     so it grows with it — 24px still reads right beside a phone's larger
+     title. */
   .task-check {
     width: 24px;
     height: 24px;
@@ -242,14 +257,29 @@
     --mobile-nav-h: calc(58px + env(safe-area-inset-bottom));
   }
 
-  /* The bar is fixed; the app makes room for it rather than sliding under. */
+  /* The bar is fixed; the app makes room for it rather than sliding under.
+     No desk on a phone: the screen is too small to spend on margins, so the
+     sheet fills it edge to edge, as the screen sections do. */
   .app.phone {
-    padding-bottom: var(--mobile-nav-h);
+    padding: 0 0 var(--mobile-nav-h);
+    background: var(--bg);
+  }
+
+  .app.phone .main {
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .app.phone.writing,
   .app.phone.focus-mode {
     padding-bottom: 0;
+  }
+
+  /* The 48px title line is sized for a desktop column. On a phone it would
+     wrap most titles to three lines and push the first paragraph below the
+     fold, so it steps down to the size of a phone headline. */
+  .app.phone .ProseMirror h1 {
+    font-size: var(--fs-prose-h1-compact);
   }
 
   /* ---- The tab bar ---- */
@@ -317,7 +347,7 @@
   .mobile-nav-item:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: -4px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
   }
 
   .mobile-nav-icon {
@@ -337,7 +367,7 @@
     left: calc(100% - 9px);
     min-width: 18px;
     padding: 0 5px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     /* A ring of the bar's own colour, so the badge cuts cleanly out of the
        icon it overlaps instead of sitting on its strokes. */
     box-shadow: 0 0 0 2px var(--bg);
@@ -381,7 +411,8 @@
 
   /* The bar does the hamburger's job, and the sidebar's section shortcuts. */
   .app.phone .hamburger,
-  .app.phone .sidebar-section-link {
+  .app.phone .sidebar-close,
+  .app.phone .section-switcher {
     display: none;
   }
 
@@ -452,7 +483,7 @@
 
   /* ---- The note ----
      Side-by-side panes have no meaning one thumb wide. */
-  .app.phone .tab-split-btn,
+  .app.phone .topbar-split,
   .app.phone .menu-item[data-id='split'] {
     display: none;
   }
@@ -475,7 +506,7 @@
     height: var(--vv-h, 100%);
   }
 
-  .app.phone.writing .tab-strip {
+  .app.phone.writing .topbar-tabs {
     display: none;
   }
 
@@ -528,7 +559,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 18px 8px calc(8px + env(safe-area-inset-bottom));
-    border-radius: 12px 12px 0 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
     border-bottom: none;
     transform-origin: bottom center;
     animation: sheet-in var(--dur-slow) var(--ease-out);
@@ -543,7 +574,7 @@
     width: 36px;
     height: 4px;
     margin-left: -18px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--border);
   }
 
@@ -576,7 +607,7 @@
     width: 100%;
     max-height: 92dvh;
     border-bottom: none;
-    border-radius: 12px 12px 0 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
     padding-bottom: env(safe-area-inset-bottom);
     transform: translateY(32px);
   }
@@ -613,5 +644,12 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Instant is still a jump. Cards that lift on hover keep their shadow and
+     stay where they are. */
+  .today-card:hover,
+  .backlink:hover {
+    transform: none;
   }
 }

@@ -11,6 +11,7 @@ import type { Pane, SaveState } from '../hooks/useNotes'
 import type { Backlink } from '../lib/wikilinks'
 import type { EnterFrom, FlightOrigin } from '../lib/motion'
 import type { Theme } from '../hooks/useTheme'
+import { PHONE_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 
 // The editor is most of the app's weight — ProseMirror, TipTap, a Markdown
 // parser — and none of it is needed to show the library, a file, or the gate.
@@ -72,6 +73,8 @@ interface WorkspaceProps {
   shouldClaimFocus: () => boolean
   onOpenNote: (id: string) => void
   onTitleCommit: (noteId: string, title: string) => void
+  /** Show the fixed formatting toolbar on a desktop (it always shows on a phone). */
+  showToolbar: boolean
   onNew: () => void
   onSaveMarkdown: () => void
   onExportPdf: () => void
@@ -179,6 +182,7 @@ export default function Workspace({
   shouldClaimFocus,
   onOpenNote,
   onTitleCommit,
+  showToolbar,
   onNew,
   onSaveMarkdown,
   onExportPdf,
@@ -240,6 +244,7 @@ export default function Workspace({
   }, [])
 
   const split = splitItem !== null
+  const phone = useMediaQuery(PHONE_QUERY)
 
   // A note's images come from the library; a missing one shows as missing.
   const loadFile = useCallback(
@@ -250,9 +255,20 @@ export default function Workspace({
   return (
     <div className="main">
       <TopBar
-        noteId={focusedItem?.id ?? null}
-        title={focusedItem?.title ?? ''}
-        onTitleCommit={onTitleCommit}
+        tabs={
+          <NoteTabs
+            notes={openNotes}
+            activeId={activeNote?.id ?? null}
+            splitId={splitNote?.id ?? null}
+            onSelect={onSelectTab}
+            onClose={onCloseTab}
+            onCloseOthers={onCloseOtherTabs}
+            onReorder={onReorderTabs}
+            isDirty={isDirty}
+            justCreatedId={justCreatedId}
+            justPlacedId={justPlacedId}
+          />
+        }
         onNew={onNew}
         onSaveMarkdown={onSaveMarkdown}
         onExportPdf={onExportPdf}
@@ -279,21 +295,9 @@ export default function Workspace({
         focusedKind={focusedItem ? (focusedItem.kind === 'file' ? 'note' : 'file') : null}
       />
 
-      <NoteTabs
-        notes={openNotes}
-        activeId={activeNote?.id ?? null}
-        splitId={splitNote?.id ?? null}
-        onSelect={onSelectTab}
-        onClose={onCloseTab}
-        onCloseOthers={onCloseOtherTabs}
-        onReorder={onReorderTabs}
-        onToggleSplit={onToggleSplit}
-        isDirty={isDirty}
-        justCreatedId={justCreatedId}
-        justPlacedId={justPlacedId}
-      />
-
-      {focusedEditor && <Toolbar editor={focusedEditor} />}
+      {/* Off by default on a desktop (the bubble menu and the palette cover
+          formatting); always there on a phone, where it rides the keyboard. */}
+      {focusedEditor && (showToolbar || phone) && <Toolbar editor={focusedEditor} />}
 
       <div className={`panes${split ? ' split' : ''}`}>
         <Suspense fallback={<EditorSkeleton />}>
@@ -312,6 +316,7 @@ export default function Workspace({
             provenance={provenanceFor(activeAsset.id)}
             onMove={() => onMoveNote(activeAsset.id)}
             onDelete={() => onDeleteFile(activeAsset.id)}
+            onRename={onTitleCommit}
           />
         ) : activeNote && activeContent !== null ? (
           <EditorPane
@@ -334,6 +339,7 @@ export default function Workspace({
             onAddTask={onAddTask}
             onAddBookmark={onAddBookmark}
             onEditorReady={setPrimaryEditor}
+            onRename={onTitleCommit}
           />
         ) : (
           <EditorSkeleton />
@@ -358,6 +364,7 @@ export default function Workspace({
                 provenance={provenanceFor(splitAsset.id)}
                 onMove={() => onMoveNote(splitAsset.id)}
                 onDelete={() => onDeleteFile(splitAsset.id)}
+                onRename={onTitleCommit}
               />
             ) : splitNote && splitContent !== null ? (
               <EditorPane
@@ -378,6 +385,7 @@ export default function Workspace({
                 onAddTask={onAddTask}
                 onAddBookmark={onAddBookmark}
                 onEditorReady={setSplitEditor}
+                onRename={onTitleCommit}
               />
             ) : (
               <EditorSkeleton />

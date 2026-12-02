@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   Activity,
@@ -23,9 +23,10 @@ import BookmarkList from './BookmarkList'
 /** The things the left panel can be showing. */
 export type PanelTab = 'projects' | 'agents' | 'activity' | 'tasks' | 'bookmarks'
 import MiniCalendar from './MiniCalendar'
+import WeekStrip from './WeekStrip'
 import TaskItem from './TaskItem'
 import { timeAgo } from '../lib/format'
-import { dayHeading, todayStr } from '../tasks/dates'
+import { dayHeading, parseDateStr, todayStr } from '../tasks/dates'
 import type { Task } from '../tasks/types'
 import type { TasksApi } from '../tasks/useTasks'
 import type { BookmarksApi } from '../bookmarks/useBookmarks'
@@ -34,6 +35,9 @@ interface TaskPanelProps {
   open: boolean
   tab: PanelTab
   onTabChange: (tab: PanelTab) => void
+  /** A view to switch the Tasks tab to, such as the sidebar's Today card asking
+   *  for "today". A new object each time, so the same request can repeat. */
+  viewRequest?: { view: string } | null
   onClose: () => void
   tasks: TasksApi
   bookmarks: BookmarksApi
@@ -58,6 +62,15 @@ const TABS: { id: PanelTab; label: string; Icon: typeof Activity }[] = [
   { id: 'bookmarks', label: 'Bookmarks', Icon: Bookmark },
 ]
 
+/** The Tasks tab's views, in the order the switcher shows them. */
+const VIEWS: { id: string; label: string; Icon: typeof Activity }[] = [
+  { id: 'inbox', label: 'Inbox', Icon: Inbox },
+  { id: 'today', label: 'Today', Icon: Sun },
+  { id: 'upcoming', label: 'Upcoming', Icon: CalendarDays },
+  { id: 'completed', label: 'Done', Icon: CheckCircle2 },
+  { id: 'bin', label: 'Bin', Icon: Trash2 },
+]
+
 /** Priority first, then due date (undated last), then creation order. */
 function sortTasks(list: Task[]): Task[] {
   return [...list].sort(
@@ -72,6 +85,7 @@ export default function TaskPanel({
   open,
   tab,
   onTabChange,
+  viewRequest,
   onClose,
   tasks,
   bookmarks,
@@ -83,12 +97,22 @@ export default function TaskPanel({
   agentsCount,
 }: TaskPanelProps) {
   const [view, setView] = useState('inbox')
+  useEffect(() => {
+    if (viewRequest) setView(viewRequest.view)
+  }, [viewRequest])
   const [selectedDate, setSelectedDate] = useState(todayStr)
-  const [calOpen, setCalOpen] = useState(true)
+  // The week strip is the everyday calendar; the month grid is for planning
+  // further out, so it starts folded away.
+  const [calOpen, setCalOpen] = useState(false)
   const [quickTitle, setQuickTitle] = useState('')
 
   const { store } = tasks
   const today = todayStr()
+  const todayLabel = parseDateStr(today).toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
 
   const openTasks = useMemo(
     () => store.tasks.filter((t) => !t.completedAt && !t.deletedAt),
@@ -110,6 +134,21 @@ export default function TaskPanel({
   // Counts what the Inbox now shows: everything outstanding, filed or not.
   const inboxCount = openTasks.length
   const todayCount = openTasks.filter((t) => t.due && t.due <= today).length
+
+  /** "4 tasks, 1 overdue" — the subline under each view's heading. */
+  const countLine = (list: Task[], noun = 'task') => {
+    const late = list.filter((t) => t.due && t.due < today && !t.completedAt).length
+    return `${list.length} ${list.length === 1 ? noun : `${noun}s`}${late ? `, ${late} overdue` : ''}`
+  }
+
+  /** A group heading in sentence case, with its count beside it. */
+  const section = (label: ReactNode, count: number, dot?: string) => (
+    <div className="task-section">
+      {dot && <span className="task-project-dot" style={{ background: dot }} />}
+      <span>{label}</span>
+      <span className="task-section-count">{count}</span>
+    </div>
+  )
 
   const renderList = (list: Task[], showProject = true): ReactNode =>
     list.map((t) => (
@@ -153,6 +192,11 @@ export default function TaskPanel({
           : 'Add a task to the Inbox…'
 
   let content: ReactNode
+  // Each view opens with its name as a heading, and a line saying what day it
+  // is and how much is in it.
+  let heading: ReactNode = ''
+  let summary = ''
+  let headActions: ReactNode = null
   if (activeView === 'inbox') {
     // Everything still to do, wherever it was filed. A task assigned to a
     // project used to disappear from the Inbox entirely, which meant the one
@@ -168,20 +212,19 @@ export default function TaskPanel({
       }))
       .filter((g) => g.list.length > 0)
 
+    heading = 'Inbox'
+    summary = countLine(openTasks)
     content = openTasks.length ? (
       <>
         {unfiled.length > 0 && (
           <>
-            <div className="task-section">Unfiled</div>
+            {section('Unfiled', unfiled.length)}
             {renderList(unfiled, false)}
           </>
         )}
         {grouped.map(({ project: p, list }) => (
           <div key={p.id}>
-            <div className="task-section">
-              <span className="task-project-dot" style={{ background: p.color }} />
-              {p.name}
-            </div>
+            {section(p.name, list.length, p.color)}
             {renderList(list, false)}
           </div>
         ))}
@@ -194,17 +237,19 @@ export default function TaskPanel({
   } else if (activeView === 'today') {
     const overdue = sortTasks(openTasks.filter((t) => t.due && t.due < today))
     const dueToday = sortTasks(openTasks.filter((t) => t.due === today))
+    heading = 'Today'
+    summary = countLine([...overdue, ...dueToday])
     content = (
       <>
         {overdue.length > 0 && (
           <>
-            <div className="task-section overdue">Overdue</div>
+            {section('Overdue', overdue.length)}
             {renderList(overdue)}
           </>
         )}
         {dueToday.length > 0 && (
           <>
-            <div className="task-section">Today</div>
+            {section('Today', dueToday.length)}
             {renderList(dueToday)}
           </>
         )}
@@ -228,17 +273,28 @@ export default function TaskPanel({
       byDate.set(t.due!, list)
     }
     const dates = [...byDate.keys()].sort()
+    heading = 'Upcoming'
+    summary = countLine([...overdue, ...dated])
     content = (
       <>
-        <button
-          type="button"
-          className="task-cal-toggle"
-          onClick={() => setCalOpen((o) => !o)}
-          aria-expanded={calOpen}
-        >
-          {calOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-          Calendar
-        </button>
+        <div className="task-cal-head">
+          <span className="task-cal-month">
+            {parseDateStr(selectedDate).toLocaleDateString('en-GB', {
+              month: 'long',
+              year: 'numeric',
+            })}
+          </span>
+          <button
+            type="button"
+            className="task-cal-toggle"
+            onClick={() => setCalOpen((o) => !o)}
+            aria-expanded={calOpen}
+          >
+            {calOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+            Month
+          </button>
+        </div>
+        <WeekStrip selected={selectedDate} onSelect={setSelectedDate} markedDates={markedDates} />
         {calOpen && (
           <MiniCalendar
             selected={selectedDate}
@@ -248,13 +304,13 @@ export default function TaskPanel({
         )}
         {overdue.length > 0 && (
           <>
-            <div className="task-section overdue">Overdue</div>
+            {section('Overdue', overdue.length)}
             {renderList(overdue)}
           </>
         )}
         {dates.map((date) => (
           <div key={date}>
-            <div className="task-section">{dayHeading(date)}</div>
+            {section(dayHeading(date), byDate.get(date)!.length)}
             {renderList(byDate.get(date)!)}
           </div>
         ))}
@@ -270,6 +326,8 @@ export default function TaskPanel({
       .filter((t) => t.completedAt && !t.deletedAt)
       .sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0))
       .slice(0, 100)
+    heading = 'Done'
+    summary = `${done.length} finished`
     content = done.length ? (
       <>
         {renderList(done)}
@@ -294,6 +352,8 @@ export default function TaskPanel({
     const binned = store.tasks
       .filter((t) => t.deletedAt)
       .sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0))
+    heading = 'Bin'
+    summary = `${binned.length} in the bin`
     content = binned.length ? (
       <>
         {binned.map((t) => (
@@ -356,45 +416,49 @@ export default function TaskPanel({
     )
   } else if (project) {
     const list = sortTasks(openTasks.filter((t) => t.projectId === project.id))
+    heading = (
+      <>
+        <span className="task-project-dot" style={{ background: project.color }} />
+        {project.name}
+      </>
+    )
+    summary = countLine(list)
+    headActions = (
+      <>
+        <button
+          type="button"
+          className="icon-btn"
+          title="Rename project"
+          aria-label="Rename project"
+          onClick={() => {
+            const name = window.prompt('Rename project', project.name)
+            if (name) tasks.renameProject(project.id, name)
+          }}
+        >
+          <Pencil size={14} />
+        </button>
+        <button
+          type="button"
+          className="icon-btn trash-danger"
+          title="Delete project"
+          aria-label="Delete project"
+          onClick={() => {
+            if (
+              window.confirm(
+                `Delete "${project.name}"? Its tasks move to the Inbox.`,
+              )
+            ) {
+              tasks.deleteProject(project.id)
+              setView('inbox')
+            }
+          }}
+        >
+          <Trash2 size={14} />
+        </button>
+      </>
+    )
     content = (
       <>
-        <div className="task-projhead">
-          <span
-            className="task-project-dot"
-            style={{ background: project.color }}
-          />
-          <strong>{project.name}</strong>
-          <button
-            type="button"
-            className="icon-btn"
-            title="Rename project"
-            aria-label="Rename project"
-            onClick={() => {
-              const name = window.prompt('Rename project', project.name)
-              if (name) tasks.renameProject(project.id, name)
-            }}
-          >
-            <Pencil size={14} />
-          </button>
-          <button
-            type="button"
-            className="icon-btn trash-danger"
-            title="Delete project"
-            aria-label="Delete project"
-            onClick={() => {
-              if (
-                window.confirm(
-                  `Delete "${project.name}"? Its tasks move to the Inbox.`,
-                )
-              ) {
-                tasks.deleteProject(project.id)
-                setView('inbox')
-              }
-            }}
-          >
-            <Trash2 size={14} />
-          </button>
-        </div>
         {list.length ? (
           renderList(list, false)
         ) : (
@@ -466,44 +530,26 @@ export default function TaskPanel({
 
       {tab === 'tasks' && (
         <>
-      <div className="task-nav">
-        <button
-          type="button"
-          className={`task-pill${activeView === 'inbox' ? ' active' : ''}`}
-          onClick={() => setView('inbox')}
-        >
-          <Inbox size={13} /> Inbox
-          {inboxCount > 0 && <span className="task-count">{inboxCount}</span>}
-        </button>
-        <button
-          type="button"
-          className={`task-pill${activeView === 'today' ? ' active' : ''}`}
-          onClick={() => setView('today')}
-        >
-          <Sun size={13} /> Today
-          {todayCount > 0 && <span className="task-count">{todayCount}</span>}
-        </button>
-        <button
-          type="button"
-          className={`task-pill${activeView === 'upcoming' ? ' active' : ''}`}
-          onClick={() => setView('upcoming')}
-        >
-          <CalendarDays size={13} /> Upcoming
-        </button>
-        <button
-          type="button"
-          className={`task-pill${activeView === 'completed' ? ' active' : ''}`}
-          onClick={() => setView('completed')}
-        >
-          <CheckCircle2 size={13} /> Done
-        </button>
-        <button
-          type="button"
-          className={`task-pill${activeView === 'bin' ? ' active' : ''}`}
-          onClick={() => setView('bin')}
-        >
-          <Trash2 size={13} /> Bin
-        </button>
+      {/* The five views as a segmented control, the light twin of the
+          sidebar's section switcher. Each is a toggle, so it says whether
+          it's the one showing. */}
+      <div className="task-views" role="group" aria-label="Task views">
+        {VIEWS.map(({ id, label, Icon }) => {
+          const count = id === 'inbox' ? inboxCount : id === 'today' ? todayCount : 0
+          return (
+            <button
+              key={id}
+              type="button"
+              className={`task-view${activeView === id ? ' active' : ''}`}
+              aria-pressed={activeView === id}
+              onClick={() => setView(id)}
+            >
+              <Icon size={16} aria-hidden="true" />
+              <span className="task-view-label">{label}</span>
+              {count > 0 && <span className="task-view-count">{count}</span>}
+            </button>
+          )
+        })}
       </div>
 
       <div className="task-projects">
@@ -512,6 +558,7 @@ export default function TaskPanel({
             key={p.id}
             type="button"
             className={`task-pill${view === `project:${p.id}` ? ' active' : ''}`}
+            aria-pressed={view === `project:${p.id}`}
             onClick={() => setView(`project:${p.id}`)}
           >
             <span className="task-project-dot" style={{ background: p.color }} />
@@ -536,9 +583,18 @@ export default function TaskPanel({
       </div>
 
       <div className="task-body">
+        <div className="task-view-head">
+          <div className="task-view-text">
+            <h2 className="task-view-title">{heading}</h2>
+            <p className="task-view-sub">
+              {todayLabel} · {summary}
+            </p>
+          </div>
+          {headActions && <div className="task-view-actions">{headActions}</div>}
+        </div>
         {activeView !== 'completed' && activeView !== 'bin' && (
           <div className="task-quickadd">
-            <Plus size={15} />
+            <Plus size={18} aria-hidden="true" />
             <input
               value={quickTitle}
               onChange={(e) => setQuickTitle(e.target.value)}

@@ -1,31 +1,87 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { DragEvent, KeyboardEvent } from 'react'
+import type { CSSProperties, DragEvent, KeyboardEvent } from 'react'
 import {
+  Activity,
   Bookmark,
+  Bot,
   ChevronRight,
   FilePlus,
-  Folder,
+  FileText,
   FolderInput,
-  FolderKanban,
   FolderOpen,
   FolderPlus,
   FolderUp,
   ListTodo,
   Package,
+  PanelLeftClose,
   Pencil,
   Plus,
   Search,
+  Settings,
   Trash,
   Trash2,
   Upload,
   X,
 } from 'lucide-react'
+import DeckleMark from './DeckleMark'
 import OverflowMenu, { type MenuItem } from './OverflowMenu'
+import type { PanelTab } from './TaskPanel'
+import type { StorageKind } from './AboutModal'
 import type { TreeNode } from '../fs/library'
-import type { SearchResult } from '../hooks/useNotes'
+import type { SaveState, SearchResult } from '../hooks/useNotes'
 import { iconFor } from '../lib/fileTypes'
 import { dragHasFiles } from '../lib/importMarkdown'
 import { rectOf, type FlightOrigin } from '../lib/motion'
+import { MOD_KEY } from '../lib/platform'
+import type { TodaySummary } from '../tasks/today'
+
+/** What the section switcher can show: the notes themselves, or a docked panel. */
+export type SidebarSection = 'notes' | PanelTab
+
+/**
+ * The switcher's five places. Projects is not among them: it stays reachable
+ * from the docked panel's own tabs, the command palette and the phone's bar.
+ */
+const SECTIONS: { id: SidebarSection; label: string; Icon: typeof Activity; title?: string }[] = [
+  { id: 'notes', label: 'Notes', Icon: FileText },
+  { id: 'tasks', label: 'Tasks', Icon: ListTodo, title: 'Tasks (Ctrl/Cmd+Shift+A)' },
+  { id: 'activity', label: 'Activity', Icon: Activity },
+  { id: 'bookmarks', label: 'Saved', Icon: Bookmark, title: 'Saved links (bookmarks)' },
+  { id: 'agents', label: 'Agents', Icon: Bot },
+]
+
+/** Where the library lives, in the words the gate used to offer it. */
+const STORAGE_LABEL: Record<StorageKind, string> = {
+  server: 'On this server',
+  disk: 'Folder on this device',
+  browser: 'In this browser',
+}
+
+/** What "saved" means for each backend, for the footer's status line. */
+const SAVED_LABEL: Record<StorageKind, string> = {
+  server: 'Saved to server',
+  disk: 'Saved locally',
+  browser: 'Saved in browser',
+}
+
+/**
+ * A folder's badge colour: one of six, chosen by a stable hash of its path so a
+ * folder keeps its colour across sessions and devices. Renaming a folder can
+ * change it, which is the honest consequence of keying on the only identity a
+ * folder has.
+ */
+export function badgeIndex(path: string): number {
+  let h = 5381
+  for (let i = 0; i < path.length; i++) h = ((h << 5) + h + path.charCodeAt(i)) | 0
+  return (Math.abs(h) % 6) + 1
+}
+
+/** Initials for the footer's avatar: the first letters of the first two words. */
+function initialsOf(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  const letters = words.slice(0, 2).map((w) => [...w][0] ?? '')
+  return letters.join('').toUpperCase() || 'D'
+}
 
 interface SidebarProps {
   tree: TreeNode[]
@@ -54,9 +110,19 @@ interface SidebarProps {
   onDelete: (id: string) => void
   onSwitchLibrary: () => void
   onOpenTrash: () => void
-  onOpenProjects: () => void
-  onOpenTasks: () => void
-  onOpenBookmarks: () => void
+  /** Which section the switcher shows as current. */
+  section: SidebarSection
+  /** Go to a section: 'notes' puts the docked panel away, the rest open it. */
+  onSection: (section: SidebarSection) => void
+  /** Today's tasks for the card, or null to hide it. */
+  today: TodaySummary | null
+  /** Open the Tasks panel on its Today view. */
+  onOpenToday: () => void
+  onOpenPalette: () => void
+  /** Put the sidebar away. Only offered where it is a drawer. */
+  onClose: () => void
+  storageKind: StorageKind
+  saveState: SaveState
   /** Open the file picker (App owns the inputs, so the palette can use them too). */
   onOpenImport: () => void
   onOpenFolderImport: () => void
@@ -100,6 +166,15 @@ function parentOf(id: string): string {
 }
 
 /**
+ * A row's indent, plus its depth as a custom property: the stylesheet draws one
+ * guide line per level from it, so nesting reads at a glance without a nested
+ * DOM to hang borders on.
+ */
+function indentStyle(depth: number): CSSProperties {
+  return { paddingLeft: 8 + depth * 14, '--depth': depth } as CSSProperties
+}
+
+/**
  * Inline text field used for both renaming a row and naming a new folder.
  *
  * Declared at module scope on purpose: nested inside Sidebar it would be a new
@@ -120,8 +195,7 @@ function NameInput({
   label: string
 }) {
   return (
-    <div className="tree-row tree-row-editing" style={{ paddingLeft: 8 + depth * 14 }}>
-      <span className="tree-chevron" />
+    <div className="tree-row tree-row-editing" style={indentStyle(depth)}>
       <input
         className="tree-input"
         defaultValue={defaultValue}
@@ -166,9 +240,14 @@ export default function Sidebar({
   onDelete,
   onSwitchLibrary,
   onOpenTrash,
-  onOpenProjects,
-  onOpenTasks,
-  onOpenBookmarks,
+  section,
+  onSection,
+  today,
+  onOpenToday,
+  onOpenPalette,
+  onClose,
+  storageKind,
+  saveState,
   onOpenImport,
   onOpenFolderImport,
   onDropFiles,
@@ -451,7 +530,7 @@ export default function Sidebar({
   }
 
   const renderRow = (row: Row) => {
-    const indent = { paddingLeft: 8 + row.depth * 14 }
+    const indent = indentStyle(row.depth)
     const isFolder = row.kind === 'folder'
     const noun = isFolder ? 'folder' : row.kind === 'asset' ? 'file' : 'note'
     const RowIcon = isFolder ? null : iconFor({ kind: row.kind as 'file' | 'asset', name: row.label })
@@ -532,21 +611,20 @@ export default function Sidebar({
           }}
           onDrop={(e) => handleDrop(e, dropFolder)}
         >
-          <span className="tree-chevron">
-            {isFolder && <ChevronRight size={15} className="chevron-icon" />}
-          </span>
           <span className="tree-icon">
             {isFolder ? (
-              isOpen ? (
-                <FolderOpen size={16} />
-              ) : (
-                <Folder size={16} />
-              )
+              // The folder's initial on its own colour, rather than one folder
+              // icon repeated down the tree: the colour lets a folder be found
+              // by eye, and the letter says which one it is.
+              <span className={`folder-badge badge-${badgeIndex(row.id)}`} aria-hidden="true">
+                {[...row.label][0]?.toUpperCase() ?? ''}
+              </span>
             ) : (
               RowIcon && <RowIcon size={15} />
             )}
           </span>
           <span className="tree-label">{row.label}</span>
+          {row.id === activeId && <span className="tree-active-dot" aria-hidden="true" />}
 
           {/* Pointer shortcuts. Each has a key on the row (F2, Delete, Alt+M,
               Alt+N, Alt+Shift+N), so they are kept out of the accessibility
@@ -625,6 +703,11 @@ export default function Sidebar({
               <Trash2 size={isFolder ? 15 : 14} />
             </button>
           </span>
+          {isFolder && (
+            <span className="tree-chevron">
+              <ChevronRight size={15} className="chevron-icon" />
+            </span>
+          )}
         </div>
 
         {/* A new subfolder is named in place, directly under its parent. */}
@@ -757,72 +840,174 @@ export default function Sidebar({
     },
   ]
 
+  /** Every note and file in the library, for the count beside its label. */
+  const itemCount = useMemo(() => {
+    let n = 0
+    const walk = (nodes: TreeNode[]) => {
+      for (const node of nodes) {
+        if (node.kind === 'folder') walk(node.children)
+        else n += 1
+      }
+    }
+    walk(tree)
+    return n
+  }, [tree])
+
+  const switcherRef = useRef<HTMLDivElement>(null)
+
+  /** Arrow keys move between sections; Enter or Space goes to one. Moving focus
+   *  doesn't open a panel, so arrowing across doesn't flash four panels open. */
+  const onSwitcherKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const last = SECTIONS.length - 1
+    const to =
+      e.key === 'ArrowRight' ? (index === last ? 0 : index + 1)
+      : e.key === 'ArrowLeft' ? (index === 0 ? last : index - 1)
+      : e.key === 'Home' ? 0
+      : e.key === 'End' ? last
+      : null
+    if (to === null) return
+    e.preventDefault()
+    switcherRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[to]?.focus()
+  }
+
+  const name = libraryName ?? 'Notes'
+  const paletteKey = MOD_KEY === '⌘' ? '⌘K' : 'Ctrl K'
+  const location = storageKind === 'server' ? window.location.host : STORAGE_LABEL[storageKind]
+  const todayLabel = new Date().toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  })
+  const saveLabel =
+    saveState === 'saving'
+      ? 'Saving…'
+      : saveState === 'unsaved'
+        ? 'Unsaved changes'
+        : saveState === 'error'
+          ? 'Not saved'
+          : SAVED_LABEL[storageKind]
+
   return (
     <aside className={`sidebar${open ? ' open' : ''}`}>
       <div className="sidebar-header">
-        <span className="sidebar-title" title={libraryName ?? 'Notes'}>
-          {libraryName ?? 'Notes'}
-        </span>
-        <div className="sidebar-header-actions">
-          <button
-            type="button"
-            className="icon-btn sidebar-section-link"
-            onClick={onOpenProjects}
-            title="Projects"
-            aria-label="Projects"
-          >
-            <FolderKanban size={18} />
-          </button>
-          <button
-            type="button"
-            className="icon-btn sidebar-section-link"
-            onClick={onOpenTasks}
-            title="Tasks (Ctrl/Cmd+Shift+A)"
-            aria-label="Tasks"
-          >
-            <ListTodo size={18} />
-          </button>
-          <button
-            type="button"
-            className="icon-btn sidebar-section-link"
-            onClick={onOpenBookmarks}
-            title="Bookmarks"
-            aria-label="Bookmarks"
-          >
-            <Bookmark size={17} />
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={onCreate}
-            title="New note"
-            aria-label="New note"
-          >
-            <Plus size={20} />
-          </button>
-          <OverflowMenu items={libraryMenu} label="Library actions" align="right" />
-        </div>
+        <button
+          type="button"
+          className="library-switch"
+          onClick={onSwitchLibrary}
+          title="Switch library"
+        >
+          <span className="library-mark" aria-hidden="true">
+            <DeckleMark size={20} className="library-mark-glyph" />
+          </span>
+          <span className="library-text">
+            <span className="sidebar-title">{name}</span>
+            <span className="library-location">{location}</span>
+          </span>
+          <span className="visually-hidden">, switch library</span>
+        </button>
+        {/* The sidebar only goes away where it is a drawer; on a desktop it is
+            part of the layout and focus mode is how it leaves. */}
+        <button
+          type="button"
+          className="icon-btn sidebar-close"
+          onClick={onClose}
+          title="Close sidebar"
+          aria-label="Close sidebar"
+        >
+          <PanelLeftClose size={18} />
+        </button>
       </div>
 
-      <div className="sidebar-search">
-        <Search size={15} />
-        <input
-          value={query}
-          onChange={(e) => onQueryChange(e.target.value)}
-          placeholder="Search notes and files…"
-          aria-label="Search notes and files"
-        />
-        {query && (
+      <div className="section-switcher" role="tablist" aria-label="Sections" ref={switcherRef}>
+        {SECTIONS.map(({ id, label, Icon, title }, i) => (
           <button
+            key={id}
             type="button"
-            className="search-clear"
-            onClick={() => onQueryChange('')}
-            title="Clear search"
-            aria-label="Clear search"
+            role="tab"
+            aria-selected={section === id}
+            tabIndex={section === id ? 0 : -1}
+            className={`section-tab${section === id ? ' active' : ''}`}
+            onClick={() => onSection(id)}
+            onKeyDown={(e) => onSwitcherKeyDown(e, i)}
+            title={title ?? label}
           >
-            <X size={14} />
+            <Icon size={18} aria-hidden="true" />
+            <span className="section-tab-label">{label}</span>
           </button>
-        )}
+        ))}
+      </div>
+
+      <div className="sidebar-search-row">
+        <div className="sidebar-search">
+          <Search size={16} />
+          <input
+            value={query}
+            onChange={(e) => onQueryChange(e.target.value)}
+            placeholder="Search"
+            aria-label="Search notes and files"
+          />
+          {query ? (
+            <button
+              type="button"
+              className="search-clear"
+              onClick={() => onQueryChange('')}
+              title="Clear search"
+              aria-label="Clear search"
+            >
+              <X size={14} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="search-kbd"
+              onClick={onOpenPalette}
+              title={`Search and commands (${MOD_KEY}+K)`}
+              // The keycap is what shows, so it ends the name: a voice user
+              // saying what they see ("click Command K") still reaches it.
+              aria-label={`Search and commands, ${paletteKey}`}
+              aria-keyshortcuts="Control+K Meta+K"
+            >
+              <kbd>{paletteKey}</kbd>
+            </button>
+          )}
+        </div>
+        <button
+          type="button"
+          className="sidebar-new"
+          onClick={onCreate}
+          title="New note"
+          aria-label="New note"
+        >
+          <Plus size={20} />
+        </button>
+      </div>
+
+      {today && (
+        <button type="button" className="today-card" onClick={onOpenToday}>
+          <span className="today-head">
+            <span className="today-title">Today · {todayLabel}</span>
+            <span className="today-count">
+              {today.done} of {today.total} done
+            </span>
+          </span>
+          <span className="today-bar" aria-hidden="true">
+            {today.segments.map((filled, i) => (
+              <span key={i} className={`today-seg${filled ? ' done' : ''}`} />
+            ))}
+          </span>
+          {today.next && (
+            <span className="today-next">
+              <span className={`today-ring p${today.next.priority}`} aria-hidden="true" />
+              <span className="today-next-title">{today.next.title}</span>
+              <span className="today-next-tag">Next</span>
+            </span>
+          )}
+        </button>
+      )}
+
+      <div className="sidebar-label">
+        <span>Library</span>
+        <span className="sidebar-label-count">{itemCount}</span>
       </div>
 
       {searchResults !== null ? (
@@ -864,33 +1049,25 @@ export default function Sidebar({
       )}
 
       <div className="sidebar-footer">
-        <button
-          type="button"
-          className="sidebar-footer-btn"
-          onClick={onOpenImport}
-          title="Import notes and files, or a ZIP of them, into this library"
-        >
-          <Upload size={15} />
-          Import
-        </button>
-        <button
-          type="button"
-          className="sidebar-footer-btn icon-only"
-          onClick={onOpenFolderImport}
-          title="Import a whole folder"
-          aria-label="Import a folder"
-        >
-          <FolderUp size={15} />
-        </button>
-        <button
-          type="button"
-          className="sidebar-footer-btn"
-          onClick={onOpenExport}
-          title="Export the whole knowledge base as a ZIP"
-        >
-          <Package size={15} />
-          Export
-        </button>
+        <span className="footer-avatar" aria-hidden="true">
+          {initialsOf(name)}
+        </span>
+        <span className="footer-text">
+          <span className="footer-name">{STORAGE_LABEL[storageKind]}</span>
+          {/* Not a live region: the top bar's save indicator already announces
+              changes, and two voices saying "Saving…" is one too many. */}
+          <span className={`footer-status ${saveState}`}>
+            <span className="footer-dot" aria-hidden="true" />
+            {saveLabel}
+          </span>
+        </span>
+        <OverflowMenu
+          items={libraryMenu}
+          label="Library actions"
+          align="right"
+          placement="above"
+          Icon={Settings}
+        />
       </div>
     </aside>
   )

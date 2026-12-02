@@ -16,7 +16,7 @@
   min-width: 34px;
   height: 34px;
   padding: 0 6px;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   border: none;
   background: transparent;
   color: var(--text-muted);
@@ -49,27 +49,62 @@
 }
 
 /* ---------- Bubble menu ---------- */
+/* A dark pill over the text: the ink colour turned into a surface, with the
+   page's colour for the icons. It reads as a tool held over the page rather
+   than another panel on it, and inverts itself in dark mode for free. */
 .bubble-menu {
   display: flex;
+  align-items: center;
   gap: 2px;
   padding: 4px;
-  background: var(--bg-elevated);
-  border: var(--rule) solid var(--border);
-  border-radius: 12px;
+  background: var(--text);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
 }
 
 .bubble-menu .toolbar-btn {
+  width: 32px;
+  min-width: 32px;
   height: 30px;
-  min-width: 30px;
+  padding: 0;
+  color: var(--bg);
+}
+
+.bubble-menu .toolbar-btn:hover,
+.bubble-menu .toolbar-btn.active {
+  background: color-mix(in srgb, var(--bg) 12%, transparent);
+  color: var(--bg);
+}
+
+/* The accent ring would vanish against the pill; the page colour won't. */
+.bubble-menu .toolbar-btn:focus-visible {
+  outline-color: var(--bg);
+}
+
+.bubble-menu .toolbar-divider {
+  height: 18px;
+  margin: 0 4px;
+  background: color-mix(in srgb, var(--bg) 22%, transparent);
 }
 
 /* ---------- Focus mode ----------
    Chrome collapses rather than disappearing: the docks run their width
-   transition to zero, and the bars fold up out of the way. */
+   transition to zero, and the bars fold up out of the way. The desk goes too —
+   the sheet grows to meet the window's edges and sheds its corners and
+   shadow, since there is nothing left beside it to be lifted above. */
+.app.focus-mode {
+  padding: 0;
+}
+
+.app.focus-mode .main {
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .app.focus-mode .sidebar-dock,
 .app.focus-mode .task-dock {
   width: 0 !important;
+  padding-right: 0;
   opacity: 0;
 }
 
@@ -148,9 +183,9 @@
   max-height: 70vh;
   display: flex;
   flex-direction: column;
-  background: var(--bg-elevated);
-  border: var(--rule) solid var(--border);
-  border-radius: 12px;
+  background: var(--float-bg);
+  border: var(--rule) solid var(--float-border);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
   opacity: 0;
@@ -165,13 +200,25 @@
   transition-duration: var(--dur-base);
 }
 
+/* The palette's own field, styled as every other field is — set in from the
+   edge rather than spanning it as a header strip. It always has the caret, so
+   it always wears the focus ring. */
 .palette-input {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 10px;
-  padding: 14px 16px;
-  border-bottom: var(--rule) solid var(--border);
+  height: 48px;
+  margin: 10px 10px 4px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  box-shadow: var(--field-ring);
   color: var(--text-faint);
+}
+
+.palette-input:focus-within {
+  box-shadow: var(--field-ring-focus);
 }
 
 .palette-input input {
@@ -208,7 +255,7 @@
   align-items: center;
   gap: 10px;
   padding: 9px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   color: var(--text);
   /* The highlight moves; the rows themselves never stagger, which would turn
@@ -219,7 +266,8 @@
 
 .palette-item.selected {
   background: var(--accent-soft);
-  color: var(--text);
+  /* The accent on its own tint is held to 4.5:1 in every palette. */
+  color: var(--accent);
 }
 
 .palette-item-icon {
@@ -246,6 +294,11 @@
   font-size: var(--fs-meta);
   color: var(--text-faint);
   white-space: nowrap;
+}
+
+/* A command's shortcut, as a keycap. */
+kbd.palette-hint {
+  color: var(--text-muted);
 }
 
 .palette-empty {

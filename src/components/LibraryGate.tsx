@@ -68,8 +68,12 @@ export default function LibraryGate({
 
         <div className={`gate-inner${choosing ? ' wide' : ''}`}>
           <div className="gate-masthead">
-            <DeckleMark />
-            <span className="gate-wordmark">Deckle</span>
+            {/* The mark on the sidebar's own navy, so the first screen and the
+                panel beside every note are recognisably the same object. */}
+            <span className="gate-mark-tile">
+              <DeckleMark size={36} />
+            </span>
+            <span className="gate-wordmark">deckle</span>
           </div>
 
           {status === 'loading' && <p className="gate-lede">Loading…</p>}

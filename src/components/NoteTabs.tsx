@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Columns2, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import type { LibraryFile } from '../fs/library'
 import { iconFor } from '../lib/fileTypes'
 import { rectOf, type FlightOrigin } from '../lib/motion'
@@ -14,7 +14,6 @@ interface NoteTabsProps {
   onClose: (id: string) => void
   onCloseOthers: (id: string) => void
   onReorder: (id: string, toIndex: number) => void
-  onToggleSplit: () => void
   /** True when a note is dirty, so the tab can show an unsaved dot. */
   isDirty: (id: string) => boolean
   /** Just-created note, whose tab shows as still-wet ink. */
@@ -24,7 +23,8 @@ interface NoteTabsProps {
 }
 
 /**
- * The open-note strip above the editor.
+ * The open-note strip, set into the header row above the editor (TopBar holds
+ * it, along with the split button that used to sit at its end).
  *
  * Tabs are draggable to reorder, middle-clickable to close, and mark the note
  * shown in the split pane so it's obvious which tab the second pane belongs to.
@@ -37,7 +37,6 @@ export default function NoteTabs({
   onClose,
   onCloseOthers,
   onReorder,
-  onToggleSplit,
   isDirty,
   justCreatedId,
   justPlacedId,
@@ -67,8 +66,7 @@ export default function NoteTabs({
 
   return (
     <div className="tab-strip" ref={stripRef}>
-      {/* The tablist is the scroller, so it holds tabs and nothing else; the
-          split button beside it is its own control. */}
+      {/* The tablist is the scroller, so it holds tabs and nothing else. */}
       <div className="tab-strip-scroll" role="tablist" aria-label="Open notes">
         {notes.map((note, i) => {
           const active = note.id === activeId
@@ -159,17 +157,6 @@ export default function NoteTabs({
           )
         })}
       </div>
-
-      <button
-        type="button"
-        className={`icon-btn tab-split-btn${splitId ? ' active' : ''}`}
-        onClick={onToggleSplit}
-        title="Split editor (Ctrl/Cmd+\)"
-        aria-label="Split editor"
-        aria-pressed={!!splitId}
-      >
-        <Columns2 size={17} />
-      </button>
     </div>
   )
 }

@@ -6,8 +6,10 @@
 .icon-btn:active,
 .toolbar-btn:active,
 .tab-close:active,
-.sidebar-footer-btn:active,
+.sidebar-new:active,
+.section-tab:active,
 .btn-primary:active,
+.btn-secondary:active,
 .btn-quiet:active,
 .btn-danger:active,
 .menu-item:active,
@@ -17,7 +19,10 @@
 }
 
 .btn-primary,
-.sidebar-footer-btn,
+.btn-secondary,
+.btn-quiet,
+.section-tab,
+.sidebar-new,
 .task-pill {
   transition: background-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out),

@@ -13,25 +13,30 @@
 .ProseMirror h1,
 .ProseMirror h2,
 .ProseMirror h3 {
+  font-family: var(--font-display);
   line-height: var(--lh-tight);
   font-weight: var(--fw-strong);
   margin-top: 1.4em;
 }
 
-/* The h1 is the only place in the app where type gets big enough to set loose
-   on its own; pull it back in and give it the extra step of weight. */
+/* The h1 is a display line: big enough to set loose on its own, so it is
+   pulled in hard and given leading that only suits one line, which is what a
+   title almost always is. */
 .ProseMirror h1 {
   font-size: var(--fs-prose-h1);
   font-weight: var(--fw-display);
   letter-spacing: var(--track-display);
+  line-height: var(--lh-display);
 }
 
 .ProseMirror h2 {
   font-size: var(--fs-prose-h2);
+  letter-spacing: var(--track-h2);
 }
 
 .ProseMirror h3 {
   font-size: var(--fs-prose-h3);
+  letter-spacing: var(--track-h3);
 }
 
 .ProseMirror ul,
@@ -48,35 +53,52 @@
 }
 
 .ProseMirror blockquote {
-  /* A rule beside a blockquote is centuries of typographic convention, not a
-     card accent, and --border is the palette's faintest colour. */
-  /* impeccable-disable-next-line side-tab */
-  border-left: 3px solid var(--border);
-  margin-left: 0;
-  padding-left: 1em;
+  /* A tinted box rather than a rule down the side: with the panels now sheets
+     on a desk, a quote reads as a smaller sheet set into the page. Muted text,
+     because a quote is someone else's voice. */
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--border);
   color: var(--text-muted);
 }
 
+.ProseMirror blockquote > :first-child {
+  margin-top: 0;
+}
+
+/* The box's padding is the space; a paragraph's own bottom margin inside it
+   would leave a gap under the last line. */
+.ProseMirror blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+/* Inline code takes the accent: it is the one other kind of text on the page
+   that is "not prose", and colour says so without needing a heavy box. The
+   palette test holds --accent to 4.5:1 on --bg-elevated for this. */
 .ProseMirror code {
-  background: var(--bg-hover);
-  border-radius: 4px;
+  background: var(--bg-elevated);
+  color: var(--accent);
+  border-radius: calc(var(--radius-sm) * 0.75);
   padding: 0.15em 0.35em;
   font-size: 0.9em;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
 }
 
 .ProseMirror pre {
   background: var(--bg-elevated);
   border: var(--rule) solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 12px 14px;
   overflow-x: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: var(--fs-md);
 }
 
 .ProseMirror pre code {
   background: none;
+  color: inherit;
   padding: 0;
   font-size: inherit;
 }
@@ -87,9 +109,15 @@
   margin: 1.5em 0;
 }
 
+/* Links: accent text over a thick underline in the selection tint, set a
+   little below the baseline. The underline is soft enough to read through
+   and still says "link" without relying on colour alone. */
 .ProseMirror a {
   color: var(--accent);
   text-decoration: underline;
+  text-decoration-color: var(--selection);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
 /* Placeholder for empty editor */

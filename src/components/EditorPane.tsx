@@ -6,6 +6,7 @@ import WikilinkSuggest from './WikilinkSuggest'
 import Outline from './Outline'
 import Backlinks from './Backlinks'
 import NoteProperties from './NoteProperties'
+import FileNameField from './FileNameField'
 import { formatActions, listActions, type FormatAction } from './formatActions'
 import { libraryPathFor } from '../editor/image'
 import { editorExtensions } from '../editor/extensions'
@@ -19,6 +20,7 @@ import {
   type FlightOrigin,
 } from '../lib/motion'
 import type { LibraryFile } from '../fs/library'
+import { timeAgo } from '../lib/format'
 import { PHONE_QUERY } from '../hooks/useMediaQuery'
 
 /**
@@ -65,7 +67,19 @@ interface EditorPaneProps {
    * naming a file would snatch focus back from whatever the user just clicked.
    */
   shouldClaimFocus?: () => boolean
+  /** Rename the note's file, from the name field in its breadcrumb. */
+  onRename: (noteId: string, name: string) => void
 }
+
+/** Words in a document, counted the way a reader would: runs of non-space. */
+function countWords(editor: TiptapEditor): number {
+  const { doc } = editor.state
+  const text = doc.textBetween(0, doc.content.size, ' ', ' ')
+  return text.match(/\S+/g)?.length ?? 0
+}
+
+/** How long a burst of typing must pause before the word count catches up. */
+const WORD_COUNT_MS = 300
 
 /**
  * One editing surface: the TipTap instance plus everything anchored to it —
@@ -94,6 +108,7 @@ export default function EditorPane({
   onEditorReady,
   onLeaveNote,
   shouldClaimFocus,
+  onRename,
 }: EditorPaneProps) {
   // The wikilink extension is built once, but resolution has to see the current
   // note list — so it reads through refs rather than being rebuilt per render.
@@ -280,6 +295,27 @@ export default function EditorPane({
     return () => onEditorReady(null)
   }, [editor, onEditorReady])
 
+  // The meta line's word count. Recounted once typing pauses rather than on
+  // every keystroke: a long note is a lot of text to walk per character.
+  const [words, setWords] = useState<number | null>(null)
+  useEffect(() => {
+    if (!editor) return
+    setWords(countWords(editor))
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const onUpdate = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => setWords(countWords(editor)), WORD_COUNT_MS)
+    }
+    editor.on('update', onUpdate)
+    return () => {
+      clearTimeout(timer)
+      editor.off('update', onUpdate)
+    }
+  }, [editor])
+
+  const file = notes.find((n) => n.id === noteId)
+  const folders = noteId.includes('/') ? noteId.split('/').slice(0, -1) : []
+
   const addSelectionTask = () => {
     if (!editor) return
     const { from, to } = editor.state.selection
@@ -379,6 +415,40 @@ export default function EditorPane({
               </>
             </BubbleMenu>
           )}
+
+          {/* Where the note lives, its file name (editable), and how fresh and
+              how long it is. The name is the breadcrumb's last step. */}
+          <div className="note-meta">
+            {folders.length > 0 && (
+              <span className="note-meta-path">
+                {folders.map((f, i) => (
+                  <span key={i} className="note-meta-crumb">
+                    {f}
+                    <span className="note-meta-sep" aria-hidden="true">
+                      /
+                    </span>
+                  </span>
+                ))}
+              </span>
+            )}
+            <FileNameField id={noteId} name={file?.title ?? ''} onCommit={onRename} />
+            {file && (
+              <span className="note-meta-item">
+                <span className="note-meta-dot" aria-hidden="true">
+                  ·
+                </span>
+                Edited {timeAgo(file.updatedAt)}
+              </span>
+            )}
+            {words !== null && (
+              <span className="note-meta-item">
+                <span className="note-meta-dot" aria-hidden="true">
+                  ·
+                </span>
+                {words.toLocaleString('en-GB')} {words === 1 ? 'word' : 'words'}
+              </span>
+            )}
+          </div>
 
           <NoteProperties frontmatter={frontmatter} onChange={changeFrontmatter} />
 

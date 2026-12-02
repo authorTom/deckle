@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Minimize2 } from 'lucide-react'
 import type { Editor as TiptapEditor } from '@tiptap/react'
-import Sidebar from './components/Sidebar'
+import Sidebar, { type SidebarSection } from './components/Sidebar'
 import Workspace from './components/Workspace'
 import CommandPalette from './components/CommandPalette'
 import { buildCommands } from './lib/paletteCommands'
@@ -64,6 +64,8 @@ import { COMPACT_QUERY, PHONE_QUERY, useMediaQuery } from './hooks/useMediaQuery
 import { usePhoneKeyboard } from './hooks/usePhoneKeyboard'
 import MobileNav, { type MobileSection } from './components/MobileNav'
 import { todayStr } from './tasks/dates'
+import { summariseToday } from './tasks/today'
+import { useToolbarPreference } from './hooks/useToolbarPreference'
 import { supportsDiskPicker } from './fs/library'
 
 /** `webkitdirectory` is how every browser exposes folder picking, but it isn't
@@ -179,6 +181,7 @@ export default function App() {
   const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null)
 
   const [themePickerOpen, setThemePickerOpen] = useState(false)
+  const { showToolbar, setShowToolbar } = useToolbarPreference()
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
 
@@ -220,6 +223,26 @@ export default function App() {
     [tasksOpen, panelTab, compact],
   )
   const toggleTasks = useCallback(() => openPanelTab('tasks'), [openPanelTab])
+
+  /** A view for the Tasks panel to switch to: the Today card asks for "today".
+   *  An object, so asking twice in a row still reaches the panel. */
+  const [taskViewRequest, setTaskViewRequest] = useState<{ view: string } | null>(null)
+  /** Open Tasks on Today. Opens rather than toggles: the card is a way in. */
+  const openTasksToday = useCallback(() => {
+    if (compact) setSidebarOpen(false)
+    setPanelTab('tasks')
+    setTasksOpen(true)
+    setTaskViewRequest({ view: 'today' })
+  }, [compact])
+
+  /** The sidebar's section switcher: Notes puts the panel away, the rest open it. */
+  const goToSidebarSection = useCallback(
+    (section: SidebarSection) => {
+      if (section === 'notes') setTasksOpen(false)
+      else openPanelTab(section)
+    },
+    [openPanelTab],
+  )
 
   /**
    * The tab bar's one verb. Unlike the desktop toggles, going to the section
@@ -293,6 +316,7 @@ export default function App() {
   // Tasks (Todoist-style planner, stored in the library's .deckle/tasks.json)
   const tasks = useTasks(libraryDir)
   // What the tab bar's Tasks badge counts: the same "Today" the planner shows.
+  const todaySummary = useMemo(() => summariseToday(tasks.store.tasks, todayStr()), [tasks.store.tasks])
   const tasksDue = useMemo(() => {
     const today = todayStr()
     return tasks.store.tasks.filter((t) => !t.completedAt && !t.deletedAt && t.due && t.due <= today).length
@@ -899,9 +923,14 @@ export default function App() {
           onDelete={handleDelete}
           onSwitchLibrary={() => void connect()}
           onOpenTrash={() => void openTrash()}
-          onOpenProjects={toggleProjects}
-          onOpenTasks={toggleTasks}
-          onOpenBookmarks={toggleBookmarks}
+          section={tasksOpen ? panelTab : 'notes'}
+          onSection={goToSidebarSection}
+          today={todaySummary}
+          onOpenToday={openTasksToday}
+          onOpenPalette={() => setPaletteOpen(true)}
+          onClose={closeSidebar}
+          storageKind={storageKind}
+          saveState={saveState}
           onOpenImport={openImport}
           onOpenFolderImport={openFolderImport}
           onDropFiles={importer.dropFiles}
@@ -918,6 +947,7 @@ export default function App() {
           open={renderTasks}
           tab={panelTab}
           onTabChange={setPanelTab}
+          viewRequest={taskViewRequest}
           onClose={() => setTasksOpen(false)}
           tasks={tasks}
           bookmarks={bookmarks}
@@ -1014,6 +1044,7 @@ export default function App() {
         shouldClaimFocus={shouldClaimFocus}
         onOpenNote={handleOpenInPane}
         onTitleCommit={handleRenameNote}
+        showToolbar={showToolbar}
         onNew={() => void createNote()}
         onSaveMarkdown={() => void handleSaveMarkdown()}
         onExportPdf={() => activeNote && exportToPdf(activeNote.title)}
@@ -1199,6 +1230,8 @@ export default function App() {
         onPickPalette={(id, e) => setPalette(id, e)}
         theme={theme}
         onToggleTheme={toggleTheme}
+        showToolbar={showToolbar}
+        onShowToolbarChange={setShowToolbar}
       />
 
       <ShortcutsModal

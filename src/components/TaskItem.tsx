@@ -4,6 +4,11 @@ import { dueChipLabel, todayStr } from '../tasks/dates'
 import { timeAgo } from '../lib/format'
 import type { Priority, Project, RecurrenceFreq, Task } from '../tasks/types'
 
+/** A note's name from its path: "Projects/Launch plan.md" → "Launch plan". */
+function noteName(noteId: string): string {
+  return (noteId.split('/').pop() ?? noteId).replace(/\.md$/i, '')
+}
+
 interface TaskItemProps {
   task: Task
   projects: Project[]
@@ -95,6 +100,7 @@ export default function TaskItem({
           {(task.due ||
             task.recurrence ||
             comments.length > 0 ||
+            task.source ||
             (showProject && project)) && (
             <span className="task-meta">
               {task.due && (
@@ -125,6 +131,14 @@ export default function TaskItem({
                     style={{ background: project.color }}
                   />
                   {project.name}
+                </span>
+              )}
+              {/* The note it was captured from; the open-note button at the
+                  row's end goes there. */}
+              {task.source && (
+                <span className="task-linked" title={task.source.noteId}>
+                  <FileText size={11} aria-hidden="true" />
+                  {noteName(task.source.noteId)}
                 </span>
               )}
             </span>

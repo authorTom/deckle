@@ -48,15 +48,8 @@
 }
 
 .shortcut-keys kbd {
-  font-family: inherit;
-  font-size: var(--fs-meta);
-  line-height: 1.4;
+  /* The keycap itself is the base kbd rule; only the spacing differs here. */
   padding: 2px 6px;
-  border: var(--rule-hair) solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--text-muted);
-  white-space: nowrap;
 }
 
 .shortcut-what {
@@ -109,6 +102,7 @@
 
 .palette-footer {
   display: flex;
+  align-items: center;
   gap: 16px;
   padding: 8px 14px;
   border-top: var(--rule) solid var(--border);
@@ -157,9 +151,9 @@
   max-height: 70vh;
   display: flex;
   flex-direction: column;
-  background: var(--bg-elevated);
-  border: var(--rule) solid var(--border);
-  border-radius: 12px;
+  background: var(--float-bg);
+  border: var(--rule) solid var(--float-border);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
   /* Scaled down and lifted, so it reads as dropping into place rather than
@@ -214,7 +208,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .trash-row:hover {
@@ -279,7 +273,7 @@
   /* impeccable-disable-next-line side-tab */
   border-left: 2px solid var(--border);
   background: var(--bg-hover);
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   font-size: var(--fs-sm);
   line-height: 1.5;
   white-space: pre-wrap;
@@ -306,50 +300,61 @@
   color: var(--text-muted);
 }
 
-.btn-primary {
+/* ---------- Buttons ----------
+   Pills, all 38px. The primary is the accent, filled; the secondary is the
+   page with a ring round it, the same edge a field has; the destructive one is
+   filled with the danger colour. Hover darkens toward the ink rather than
+   brightening, which washed the accent out toward grey. */
+.btn-primary,
+.btn-secondary,
+.btn-quiet,
+.btn-danger {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 10px 16px;
-  border-radius: 8px;
+  height: 38px;
+  padding: 0 18px;
   border: none;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+
+.btn-primary {
   background: var(--accent);
   color: var(--accent-contrast);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-medium);
 }
 
-.btn-primary:hover {
-  filter: brightness(1.05);
+.btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
 }
 
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: var(--rule) solid var(--border);
-  background: transparent;
-  color: var(--text-muted);
-  font-size: var(--fs-ui);
-}
-
-.btn-secondary:hover {
-  background: var(--bg-hover);
+.btn-secondary,
+.btn-quiet {
+  background: var(--bg);
+  box-shadow: var(--field-ring);
   color: var(--text);
+}
+
+.btn-secondary:hover,
+.btn-quiet:hover {
+  background: var(--bg-hover);
+}
+
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.btn-quiet:focus-visible,
+.btn-danger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .empty-state p {
   max-width: 380px;
   margin: 0;
   line-height: 1.5;
-}
-
-.sidebar-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 2px;
 }
 
 .gate-theme {

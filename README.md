@@ -31,7 +31,7 @@ hosted version to sign up for; you run it yourself.
 | --- | --- |
 | ![A spreadsheet open in Deckle, with its sheets, the agent that saved it, and the notes that link to it](docs/screenshots/files.png) | ![The Activity feed in dark mode beside a PDF report the agent saved](docs/screenshots/activity.png) |
 | **Writing — live Markdown, tabs, wikilinks and backlinks** | **Task planner — Inbox, Today, Upcoming with a mini calendar** |
-| ![Markdown notes with a folder tree, editor tabs, live WYSIWYG editing, and a backlinks panel](docs/screenshots/editor.png) | ![Todoist-style task planner with due dates, priorities, and a month calendar](docs/screenshots/tasks.png) |
+| ![Markdown notes with a folder tree, editor tabs, live WYSIWYG editing, and a backlinks panel](docs/screenshots/editor.png) | ![Todoist-style task planner with due dates, priorities, and a week calendar](docs/screenshots/tasks.png) |
 | **Bookmarks — collections and per-bookmark comments** | **Command palette — everything a keystroke away** |
 | ![Bookmarks with coloured collections and a comment box](docs/screenshots/bookmarks.png) | ![Command palette in dark mode, listing commands from new note to projects and agent activity](docs/screenshots/palette.png) |
 
