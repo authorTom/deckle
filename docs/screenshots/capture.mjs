@@ -97,7 +97,8 @@ await shot('editor')
 
 // ---- Tasks ------------------------------------------------------------------
 
-await page.locator('[aria-label="Tasks"]').click()
+// The sidebar's section switcher; the panel isn't open yet, so this is the only Tasks tab.
+await page.getByRole('tab', { name: 'Tasks' }).first().click()
 await page.locator('button', { hasText: 'Upcoming' }).first().click()
 await shot('tasks')
 

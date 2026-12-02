@@ -97,6 +97,11 @@
     display: inline-flex;
   }
 
+  /* A drawer can be put away from inside it. */
+  .sidebar .sidebar-close {
+    display: inline-flex;
+  }
+
   .scrim.show {
     display: block;
     position: fixed;
@@ -405,7 +410,8 @@
 
   /* The bar does the hamburger's job, and the sidebar's section shortcuts. */
   .app.phone .hamburger,
-  .app.phone .sidebar-section-link {
+  .app.phone .sidebar-close,
+  .app.phone .section-switcher {
     display: none;
   }
 

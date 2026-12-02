@@ -23,41 +23,6 @@
   font-size: 0.95em;
 }
 
-/* Library-wide actions live in a footer strip: the header row is already full,
-   and these belong with the library rather than with the open note. */
-.sidebar-footer {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 10px;
-  border-top: var(--rule) solid var(--border);
-}
-
-.sidebar-footer-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: 1;
-  justify-content: center;
-  padding: 6px 8px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.sidebar-footer-btn:hover {
-  background: var(--bg-hover);
-  color: var(--text);
-}
-
-.sidebar-footer-btn.icon-only {
-  flex: 0 0 auto;
-}
-
 .modal-note {
   margin: 6px 10px 14px;
   font-size: var(--fs-ui);

@@ -284,6 +284,20 @@
   --panel-accent: #ffffff;
   --panel-accent-contrast: #111111;
 
+  /* Folder badges go grey too, in six tones from light to mid, still
+     distinct from each other and all carrying dark text at 7:1 or better.
+     The panel's priority rings likewise: tone, not hue. */
+  --badge-1: #f2f2f2;
+  --badge-2: #d9d9d9;
+  --badge-3: #c4c4c4;
+  --badge-4: #e6e6e6;
+  --badge-5: #cfcfcf;
+  --badge-6: #b8b8b8;
+  --badge-ink: #111111;
+  --panel-priority-1: #ffffff;
+  --panel-priority-2: #c4c4c4;
+  --panel-priority-3: #8a8a8a;
+
   /* Greyscale means greyscale. A code block is the one place the app ships a
      colour language of its own, and in this palette it was the one place
      colour appeared at all — purple keywords and orange numbers in a theme

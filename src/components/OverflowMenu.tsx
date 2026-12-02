@@ -17,6 +17,10 @@ interface OverflowMenuProps {
   items: MenuItem[]
   label?: string
   align?: 'left' | 'right'
+  /** Open upwards, for a menu at the bottom of its panel. */
+  placement?: 'below' | 'above'
+  /** The trigger's icon; the default is the ellipsis. */
+  Icon?: LucideIcon
 }
 
 /**
@@ -29,6 +33,8 @@ export default function OverflowMenu({
   items,
   label = 'More actions',
   align = 'right',
+  placement = 'below',
+  Icon: TriggerIcon = MoreHorizontal,
 }: OverflowMenuProps) {
   const [open, setOpen] = useState(false)
   const [index, setIndex] = useState(0)
@@ -90,7 +96,7 @@ export default function OverflowMenu({
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
       >
-        <MoreHorizontal size={19} />
+        <TriggerIcon size={19} />
       </button>
 
       {/* On a phone the menu rises from the bottom as a sheet, and this is the
@@ -102,7 +108,7 @@ export default function OverflowMenu({
       {open && (
         <div
           id={menuId}
-          className={`menu-popover align-${align}`}
+          className={`menu-popover align-${align}${placement === 'above' ? ' above' : ''}`}
           role="menu"
           aria-label={label}
         >

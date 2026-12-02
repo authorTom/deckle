@@ -650,6 +650,13 @@
   right: 0;
 }
 
+/* For a menu at the foot of a panel: it opens upwards, out of its button. */
+.menu-popover.above {
+  top: auto;
+  bottom: calc(100% + 6px);
+  transform-origin: bottom right;
+}
+
 @keyframes menu-in {
   from {
     opacity: 0;

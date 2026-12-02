@@ -346,12 +346,6 @@
   line-height: 1.5;
 }
 
-.sidebar-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
 .gate-theme {
   position: absolute;
   top: 12px;

@@ -184,6 +184,29 @@
   --panel-accent: #a9a4ff;
   --panel-accent-contrast: #0a2540;
 
+  /* Derived for the panel, so every palette gets them without restating them.
+   * The page's danger red and light-mode priorities are tuned for white paper
+   * and fall to 2–3:1 on a dark panel; mixed toward the panel's own text the
+   * red holds 3:1 or better for the icons that use it. Priority rings on the
+   * panel use the dark-mode set, since the panel is dark in both modes. */
+  --panel-danger: color-mix(in srgb, var(--danger) 55%, var(--panel-text));
+  --panel-priority-1: #ff8cb8;
+  --panel-priority-2: #ffb86b;
+  --panel-priority-3: #80e9ff;
+
+  /* ---- Folder badges ----
+   * Six colours a folder's initial sits on in the sidebar, picked by a hash
+   * of its path so a folder keeps its colour. Light enough to carry navy text
+   * at 7:1 or better, and the same in every palette and mode: they sit on the
+   * panel, which is dark everywhere. Mono restates them in grey. */
+  --badge-1: #80e9ff;
+  --badge-2: #ffb86b;
+  --badge-3: #ff8cb8;
+  --badge-4: #a9a4ff;
+  --badge-5: #7ee2a8;
+  --badge-6: #ffd666;
+  --badge-ink: #0a2540;
+
   /* ---- Task priority ----
    * The one place the app carries meaning a palette cannot: P1 is not "the
    * accent", it is urgent, and a planner where urgency changes colour with the

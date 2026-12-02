@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   Activity,
@@ -34,6 +34,9 @@ interface TaskPanelProps {
   open: boolean
   tab: PanelTab
   onTabChange: (tab: PanelTab) => void
+  /** A view to switch the Tasks tab to, such as the sidebar's Today card asking
+   *  for "today". A new object each time, so the same request can repeat. */
+  viewRequest?: { view: string } | null
   onClose: () => void
   tasks: TasksApi
   bookmarks: BookmarksApi
@@ -72,6 +75,7 @@ export default function TaskPanel({
   open,
   tab,
   onTabChange,
+  viewRequest,
   onClose,
   tasks,
   bookmarks,
@@ -83,6 +87,9 @@ export default function TaskPanel({
   agentsCount,
 }: TaskPanelProps) {
   const [view, setView] = useState('inbox')
+  useEffect(() => {
+    if (viewRequest) setView(viewRequest.view)
+  }, [viewRequest])
   const [selectedDate, setSelectedDate] = useState(todayStr)
   const [calOpen, setCalOpen] = useState(true)
   const [quickTitle, setQuickTitle] = useState('')
