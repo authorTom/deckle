@@ -194,8 +194,9 @@
     padding: 10px 6px;
   }
 
-  /* The tap target grows without the drawn circle changing size — the ring is
-     18px because that is what reads right beside the title. */
+  /* A bigger tap target for a finger. The ring is drawn at the button's edge,
+     so it grows with it — 24px still reads right beside a phone's larger
+     title. */
   .task-check {
     width: 24px;
     height: 24px;

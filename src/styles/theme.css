@@ -56,6 +56,7 @@
   --fs-prose-h1: 3rem; /*   48px — the note's title line */
   --fs-prose-h1-compact: 2.25rem; /* 36px — the same line on a phone */
   --fs-brand: 2.4rem; /* the wordmark, gate only */
+  --fs-view: 2.625rem; /*  42px — a panel view's name, "Today" over the tasks */
 
   /* Leading by job. Wrapping chrome text gets --lh-ui; without it those blocks
    * inherit `normal` (~1.2), which is too tight for anything that wraps. */
@@ -214,10 +215,12 @@
    * deliberate part of the system rather than three hexes buried in a rule,
    * and so a palette can still override them if it ever needs to.
    *
-   * Dark enough to work as text, not only as a dot: each is 4.5:1 or better
-   * on --bg and --bg-elevated, since the task list colours overdue dates with
-   * --priority-1. */
-  --priority-1: #d6246e;
+   * Dark enough to work as text, not only as a dot: the task list colours
+   * overdue dates with --priority-1, so it holds 4.5:1 on --bg and
+   * --bg-elevated in every palette (the palette test checks). That is why it
+   * is a shade deeper than the reference raspberry, #d6246e, which fell to
+   * 4.0:1 on Nord's and Springfield's raised surfaces. */
+  --priority-1: #bf1d60;
   --priority-2: #b5590b;
   --priority-3: #0570de;
 

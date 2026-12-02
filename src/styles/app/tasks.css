@@ -20,42 +20,117 @@
   border-bottom: var(--rule) solid var(--border);
 }
 
-.task-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 10px 12px 6px;
+/* The five views: a segmented control, the light twin of the sidebar's
+   section switcher, so choosing a view reads the same in both places. */
+.task-views {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  margin: 12px 12px 10px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 
+.task-view {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 48px;
+  min-width: 0;
+  padding: 0 2px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-faint);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  transition: background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.task-view:hover {
+  background: var(--bg-hover);
+  color: var(--text-muted);
+}
+
+.task-view.active {
+  background: var(--bg);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--border), var(--shadow);
+}
+
+.task-view:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.task-view-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* How many are waiting in a view, tucked into the corner of its segment. */
+.task-view-count {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-label);
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+}
+
+/* Projects stay as chips, but quiet ones: a ring at rest, the accent's tint
+   when chosen. The filled accent pill was louder than anything else in the
+   panel, for what is only a filter. */
 .task-projects {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 0 12px 10px;
+  padding: 0 12px 12px;
   border-bottom: var(--rule) solid var(--border);
 }
 
 .task-pill {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   font-size: var(--fs-sm);
-  padding: 4px 9px;
+  padding: 4px 10px;
+  border: none;
   border-radius: var(--radius-pill);
-  border: var(--rule-hair) solid var(--border);
+  box-shadow: inset 0 0 0 1px var(--border);
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
 }
 
 .task-pill:hover {
+  background: var(--bg-hover);
   color: var(--text);
 }
 
 .task-pill.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-contrast);
+  background: var(--accent-soft);
+  box-shadow: none;
+  color: var(--accent);
+  font-weight: var(--fw-medium);
+}
+
+.task-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .task-count {
@@ -66,73 +141,145 @@
 .task-body {
   flex: 1;
   overflow-y: auto;
-  padding: 10px 12px 16px;
+  padding: 14px 12px 16px;
 }
 
+/* ---- The view's own heading ----
+   The view's name as a display line, and what day it is and how much is in
+   it underneath. The panel is narrow; the heading is still the largest thing
+   in it, so it is clear at a glance which list this is. */
+.task-view-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 4px 4px 16px;
+}
+
+.task-view-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-view-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-view);
+  font-weight: var(--fw-display);
+  letter-spacing: var(--track-display);
+  line-height: var(--lh-display);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.task-view-title .task-project-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: calc(var(--radius-sm) / 2);
+}
+
+.task-view-sub {
+  margin: 8px 0 0;
+  font-size: var(--fs-ui);
+  color: var(--text-faint);
+}
+
+.task-view-actions {
+  display: flex;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+/* ---- Quick add ---- */
 .task-quickadd {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border: var(--rule) dashed var(--border);
-  border-radius: var(--radius-sm);
-  margin-bottom: 8px;
-  color: var(--text-faint);
+  gap: 10px;
+  height: 46px;
+  margin-bottom: 14px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--accent);
+  transition: box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.task-quickadd:focus-within {
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft);
 }
 
 .task-quickadd input {
   flex: 1;
+  min-width: 0;
   background: transparent;
   border: none;
   outline: none;
   color: var(--text);
-  font-size: var(--fs-ui);
+  font-size: var(--fs-md);
 }
 
-/* Also the project headings in the Inbox, which carry the project's dot — so
-   it's a row rather than a bare line of text. */
+.task-quickadd input::placeholder {
+  color: var(--text-faint);
+}
+
+/* ---- Group headings ----
+   Sentence case and the ink colour, with the count beside it in faint. These
+   used to be small uppercase labels, with Overdue in red — but a heading is
+   for finding your place, and the overdue dates already say they're late. */
 .task-section {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--fs-label);
-  font-weight: var(--fw-label);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
-  color: var(--text-faint);
-  margin: 12px 0 4px;
+  margin: 18px 6px 4px;
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-semi);
+  color: var(--text);
 }
 
-/* The first heading sits directly under the quick-add field and doesn't need
-   the separation the ones between groups do. */
-.task-body > .task-section:first-child,
-.task-quickadd + .task-section {
+.task-section-count {
+  color: var(--text-faint);
+  font-weight: var(--fw-body);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The first heading sits directly under the quick-add field or the calendar
+   and doesn't need the separation the ones between groups do. */
+.task-quickadd + .task-section,
+.week-strip + .task-section,
+.minical + .task-section,
+.task-quickadd + div > .task-section:first-child {
   margin-top: 4px;
 }
 
-.task-section.overdue {
-  color: var(--danger);
-}
-
+/* ---- Rows ---- */
 .task-row {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 7px 6px;
+  gap: 10px;
+  padding: 8px;
   border-radius: var(--radius-sm);
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 .task-row:hover {
-  background: rgba(128, 128, 128, 0.08);
+  background: var(--bg-elevated);
 }
 
+/* A ring in the task's priority colour over a faint wash of the same colour,
+   so urgency shows before the title is read. Priority 4 is "none" and takes
+   the quiet text colour. */
 .task-check {
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
+  --ring: var(--text-faint);
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border: none;
   border-radius: 50%;
-  border: 2px solid var(--text-faint);
-  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--ring);
+  background: color-mix(in srgb, var(--ring) 10%, transparent);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -146,25 +293,27 @@
   color: var(--text-muted);
 }
 
+.task-check:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* Urgency is the one meaning that must not move with the theme. */
 .task-check.p1 {
-  border-color: var(--priority-1);
-  background: color-mix(in srgb, var(--priority-1) 12%, transparent);
+  --ring: var(--priority-1);
 }
 
 .task-check.p2 {
-  border-color: var(--priority-2);
-  background: color-mix(in srgb, var(--priority-2) 12%, transparent);
+  --ring: var(--priority-2);
 }
 
 .task-check.p3 {
-  border-color: var(--priority-3);
-  background: color-mix(in srgb, var(--priority-3) 12%, transparent);
+  --ring: var(--priority-3);
 }
 
 .task-item.done .task-check {
+  --ring: var(--text-faint);
   background: var(--text-faint);
-  border-color: var(--text-faint);
   color: var(--bg-elevated);
 }
 
@@ -183,7 +332,7 @@
   color: var(--text);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   padding: 0;
   font-size: var(--fs-md);
   font-weight: var(--fw-medium);
@@ -196,7 +345,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   font-size: var(--fs-md);
   font-weight: var(--fw-medium);
 }
@@ -209,24 +358,43 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 10px;
   font-size: var(--fs-meta);
+  font-weight: var(--fw-body);
   color: var(--text-faint);
 }
 
-.task-due.overdue { color: var(--danger); }
-.task-due.today { color: var(--accent); }
-
-.task-project {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+/* Late in the urgent colour, today in the accent: the two dates that ask for
+   something. The palette test holds --priority-1 to 4.5:1 for this. */
+.task-due.overdue {
+  color: var(--priority-1);
 }
 
+.task-due.today {
+  color: var(--accent);
+}
+
+.task-project,
+.task-linked {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.task-linked {
+  max-width: 14em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A project's colour as a small rounded square: a swatch, distinct from the
+   round priority check beside it. */
 .task-project-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
   display: inline-block;
   flex-shrink: 0;
 }
@@ -285,24 +453,117 @@
   width: 64px;
 }
 
-.task-projhead {
+/* ---- Calendar: the week, and the month on request ---- */
+.task-cal-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 2px 0 8px;
-  font-size: var(--fs-ui);
+  justify-content: space-between;
+  margin: 0 4px 8px;
+}
+
+.task-cal-month {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semi);
+  color: var(--text);
 }
 
 .task-cal-toggle {
   display: flex;
   align-items: center;
   gap: 4px;
-  background: none;
+  padding: 4px 8px;
   border: none;
+  border-radius: var(--radius-sm);
+  background: none;
   cursor: pointer;
   color: var(--text-muted);
   font-size: var(--fs-meta);
-  padding: 2px 0 6px;
+}
+
+.task-cal-toggle:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 74px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.week-day:hover {
+  background: var(--bg-hover);
+}
+
+.week-day:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.week-day-name {
+  font-size: var(--fs-label);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.week-day-num {
+  font-family: var(--font-display);
+  font-size: var(--fs-prose-h3);
+  font-weight: var(--fw-semi);
+  line-height: 1;
+}
+
+/* Always there, so a day with tasks and one without line up; only filled
+   when something is due. */
+.week-day-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.week-day-dot.on {
+  background: var(--accent);
+}
+
+/* Today is the one filled day, wherever the week is. */
+.week-day.today {
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--accent-contrast);
+}
+
+.week-day.today .week-day-name {
+  color: var(--accent-contrast);
+}
+
+.week-day.today .week-day-dot.on {
+  background: var(--accent-contrast);
+}
+
+/* The day being looked at, when it isn't today, is outlined in the accent. */
+.week-day.selected:not(.today) {
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 .task-clear {
@@ -322,10 +583,10 @@
    ripple. Same for a +12 / −4 diff count, which is read as a comparison. */
 .minical {
   font-variant-numeric: tabular-nums;
-  border: var(--rule) solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--border);
   padding: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .minical-head {
