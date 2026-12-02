@@ -65,6 +65,7 @@ import { usePhoneKeyboard } from './hooks/usePhoneKeyboard'
 import MobileNav, { type MobileSection } from './components/MobileNav'
 import { todayStr } from './tasks/dates'
 import { summariseToday } from './tasks/today'
+import { useToolbarPreference } from './hooks/useToolbarPreference'
 import { supportsDiskPicker } from './fs/library'
 
 /** `webkitdirectory` is how every browser exposes folder picking, but it isn't
@@ -180,6 +181,7 @@ export default function App() {
   const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null)
 
   const [themePickerOpen, setThemePickerOpen] = useState(false)
+  const { showToolbar, setShowToolbar } = useToolbarPreference()
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
 
@@ -1042,6 +1044,7 @@ export default function App() {
         shouldClaimFocus={shouldClaimFocus}
         onOpenNote={handleOpenInPane}
         onTitleCommit={handleRenameNote}
+        showToolbar={showToolbar}
         onNew={() => void createNote()}
         onSaveMarkdown={() => void handleSaveMarkdown()}
         onExportPdf={() => activeNote && exportToPdf(activeNote.title)}
@@ -1227,6 +1230,8 @@ export default function App() {
         onPickPalette={(id, e) => setPalette(id, e)}
         theme={theme}
         onToggleTheme={toggleTheme}
+        showToolbar={showToolbar}
+        onShowToolbarChange={setShowToolbar}
       />
 
       <ShortcutsModal

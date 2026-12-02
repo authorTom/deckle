@@ -85,6 +85,27 @@ button {
   cursor: pointer;
 }
 
+/* The house highlighter: one tint for selected text everywhere, which the
+   palette test holds --text to 4.5:1 against. */
+::selection {
+  background: var(--selection);
+}
+
+/* Keycaps, wherever a shortcut is named: an inset ring for the cap's edge and
+   a one-pixel shadow under it for the bit that would catch on a finger. */
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: calc(var(--radius-sm) * 0.75);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--border), 0 1px 0 var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--fs-meta);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
 /* ---------- App layout ----------
    A sheet on a desk. The window is the desk (--bg-app); the note is a white
    sheet laid on it, and the sidebar and the docked panel are sheets of their
@@ -138,8 +159,9 @@ button {
 
 .editor-wrap {
   width: 100%;
-  max-width: 760px;
-  padding: 32px 40px 120px;
+  /* ~70 characters of 17px Inter, plus the padding either side. */
+  max-width: 720px;
+  padding: 56px 40px 120px;
 }
 
 /* ---------- Sidebar ----------
@@ -181,6 +203,7 @@ button {
   /* The selected row's tint: the accent laid thinly over the panel. */
   --accent-soft: color-mix(in srgb, var(--panel-accent) 16%, var(--panel-bg));
   --danger: var(--panel-danger);
+  --selection: color-mix(in srgb, var(--panel-accent) 35%, var(--panel-bg));
   --priority-1: var(--panel-priority-1);
   --priority-2: var(--panel-priority-2);
   --priority-3: var(--panel-priority-3);
@@ -806,12 +829,7 @@ button {
 
 .search-kbd kbd {
   padding: 2px 6px;
-  border-radius: calc(var(--radius-sm) * 0.75);
-  background: var(--bg);
-  box-shadow: inset 0 0 0 1px var(--border), 0 1px 0 var(--border);
   color: var(--text-faint);
-  font-family: var(--font-ui);
-  font-size: var(--fs-meta);
   transition: color var(--dur-fast) var(--ease-out);
 }
 
@@ -989,161 +1007,85 @@ button {
   background: var(--danger);
 }
 
-/* ---------- TopBar ---------- */
+/* ---------- TopBar ----------
+   One 52px header inside the sheet: the open tabs, then the controls that act
+   on the note. There used to be a bar with the file's name over a separate
+   strip of tabs — two rows of chrome saying the same thing. The tabs carry the
+   name now, and renaming moved to the breadcrumb above the note. */
 .topbar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
+  gap: 6px;
+  min-height: 52px;
+  padding: 0 10px 0 12px;
   border-bottom: var(--rule) solid var(--border);
   background: var(--bg);
-  min-height: 56px;
   /* No overflow clipping here: the overflow menu's popover is absolutely
      positioned inside this bar, and hiding overflow would cut it off. The
      container queries below keep the contents from overflowing in the first
      place. */
 }
 
-/* The actions are the last thing that should give up space; the title has
-   min-width: 0 and takes the squeeze instead. */
-.topbar-actions {
-  flex-shrink: 0;
+.topbar-tabs {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
 }
 
-.palette-trigger {
-  flex-shrink: 1;
-  min-width: 36px;
+/* The actions are the last thing that should give up space; the tabs have
+   min-width: 0 and take the squeeze instead. */
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.topbar .icon-btn {
+  width: 34px;
+  height: 34px;
+}
+
+/* Search and New note are the sidebar's while the sidebar is on screen.
+   Below the drawer breakpoint it isn't, and they come back here. */
+@media (min-width: 901px) {
+  .topbar .palette-trigger,
+  .topbar .topbar-new {
+    display: none;
+  }
 }
 
 @container workspace (max-width: 780px) {
-  .palette-trigger-label,
-  .palette-trigger-kbd,
   .save-label {
     display: none;
   }
-
-  .palette-trigger {
-    padding: 0;
-    width: 36px;
-    justify-content: center;
-  }
 }
 
+/* Too narrow to share: the tabs take a row of their own under the controls,
+   which is how the phone has always laid it out. */
 @container workspace (max-width: 560px) {
   .topbar {
+    flex-wrap: wrap;
     padding-left: 10px;
     padding-right: 10px;
   }
 
-  /* The theme toggle goes, not the palette. Both are in the overflow menu, but
-     only one of them is also the app's search and its whole command surface —
-     and on a phone there is no Cmd+K to fall back on. */
-  .topbar .theme-toggle {
-    display: none;
-  }
-}
-
-/* This is the file's name, not the note's title — the note's title is the h1 in
-   the document below. At 1.05rem/600 it was set at document body size, which
-   made two things on screen look like "the title of this note" while holding
-   different values. Chrome scale settles that: the document is always larger
-   than the apparatus around it. */
-.topbar-title-input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-medium);
-  padding: 6px 4px;
-  border-radius: var(--radius-sm);
-  outline: none;
-  transition: background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
-}
-
-/* Editable, and worth saying so before the click rather than after it. */
-.topbar-title-input:hover:not(:disabled) {
-  background: var(--bg-hover);
-  color: var(--text);
-}
-
-.topbar-title-input:focus {
-  background: var(--bg-hover);
-  color: var(--text);
-}
-
-.topbar-title-input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.topbar-title-input::placeholder {
-  color: var(--text-faint);
-}
-
-/* The file glyph in front of it, so the field reads as "the file this is"
-   rather than as a heading someone forgot to style. */
-.topbar-title {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex: 1;
-  min-width: 0;
-  color: var(--text-faint);
-}
-
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.palette-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 10px;
-  border: var(--rule) solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
-  color: var(--text-faint);
-  font-size: var(--fs-ui);
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.palette-trigger:hover {
-  background: var(--bg-hover);
-  color: var(--text);
-}
-
-.palette-trigger-label {
-  white-space: nowrap;
-}
-
-.palette-trigger-kbd {
-  font-family: inherit;
-  font-size: var(--fs-meta);
-  padding: 2px 6px;
-  border: var(--rule-hair) solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-@media (max-width: 640px) {
-  .palette-trigger-label,
-  .palette-trigger-kbd {
-    display: none;
-  }
-
-  .palette-trigger {
-    padding: 0;
-    width: 36px;
-    justify-content: center;
+  .topbar-tabs {
+    order: 10;
+    flex-basis: 100%;
+    min-height: 44px;
+    margin: 0 -10px;
+    padding: 0 8px;
+    border-top: var(--rule) solid var(--border);
   }
 }
 

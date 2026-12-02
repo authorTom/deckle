@@ -7,7 +7,7 @@ interface BacklinksProps {
   onOpenNote: (id: string) => void
 }
 
-/** "Linked from" strip under the editor — collapsed until there's something in it. */
+/** "N notes link here" under the editor: one card per note that links to this one. */
 export default function Backlinks({ backlinks, onOpenNote }: BacklinksProps) {
   const [open, setOpen] = useState(true)
 
@@ -24,7 +24,7 @@ export default function Backlinks({ backlinks, onOpenNote }: BacklinksProps) {
         <ChevronRight size={14} className="backlinks-chevron" />
         <Link2 size={14} />
         <span>
-          Linked from {backlinks.length} note{backlinks.length === 1 ? '' : 's'}
+          {backlinks.length} {backlinks.length === 1 ? 'note links' : 'notes link'} here
         </span>
       </button>
 

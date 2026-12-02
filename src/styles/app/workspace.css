@@ -132,24 +132,27 @@
 }
 
 /* =========================================================================
-   Tab strip
+   Tabs
+   Pills in the header row. The open one is a raised piece of the page — the
+   same move as the sidebar's section switcher — rather than a tab with an
+   underline, which belonged to the strip this used to be.
    ========================================================================= */
 .tab-strip {
   display: flex;
-  align-items: stretch;
-  gap: 4px;
-  padding: 0 8px;
-  border-bottom: var(--rule) solid var(--border);
-  background: var(--bg);
-  min-height: 38px;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
 }
 
 .tab-strip-scroll {
   display: flex;
-  align-items: stretch;
-  gap: 2px;
+  align-items: center;
+  gap: 4px;
   flex: 1;
   min-width: 0;
+  /* Room for the active tab's ring and focus outline, which the scroller
+     would otherwise clip. */
+  padding: 3px 2px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -164,9 +167,10 @@
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+  height: 32px;
   max-width: 200px;
-  padding: 0 8px 0 10px;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  padding: 0 6px 0 10px;
+  border-radius: var(--radius-sm);
   color: var(--text-muted);
   font-size: var(--fs-ui);
   cursor: pointer;
@@ -191,29 +195,15 @@
 
 .tab.active {
   color: var(--text);
+  font-weight: var(--fw-medium);
   background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 
-/* The active tab's underline slides rather than blinking between tabs. */
-.tab::after {
-  content: '';
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 0;
-  height: 2.5px;
-  border-radius: var(--radius-pill) var(--radius-pill) 0 0;
-  background: var(--accent);
-  transform: scaleX(0);
-  transition: transform var(--dur-base) var(--ease-out);
-}
-
-.tab.active::after {
-  transform: scaleX(1);
-}
-
-.tab.in-split {
-  box-shadow: inset 0 0 0 var(--rule) var(--border);
+/* The note in the other pane keeps its ring without the fill, so it reads as
+   "open over there" rather than "here". */
+.tab.in-split:not(.active) {
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 
 .tab.dragging {
@@ -264,7 +254,7 @@
   display: inline-flex;
   flex-shrink: 0;
   padding: 2px;
-  border-radius: 4px;
+  border-radius: calc(var(--radius-sm) * 0.75);
   color: var(--text-faint);
   opacity: 0;
   transition: opacity var(--dur-fast) var(--ease-out),
@@ -279,11 +269,6 @@
 .tab-close:hover {
   background: var(--bg-active);
   color: var(--text);
-}
-
-.tab-split-btn {
-  align-self: center;
-  flex-shrink: 0;
 }
 
 .icon-btn.active {
@@ -360,6 +345,74 @@
   height: 28px;
 }
 
+/* ---------- The note's meta line ----------
+   Above the title: where the note lives, its file name (editable — the last
+   step of the breadcrumb), when it last changed and how long it is. Faint and
+   small, so it is there when wanted and gone when not. */
+.note-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin: 0 0 18px;
+  font-size: var(--fs-ui);
+  color: var(--text-faint);
+}
+
+.note-meta-path,
+.note-meta-crumb,
+.note-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.note-meta-sep,
+.note-meta-dot {
+  color: var(--text-faint);
+}
+
+/* The file name: text until it's hovered or focused, then visibly a field. */
+.file-name-input {
+  min-width: 4ch;
+  max-width: 100%;
+  margin: 0 -4px;
+  padding: 2px 4px;
+  border: none;
+  border-radius: calc(var(--radius-sm) * 0.75);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: var(--fw-medium);
+  field-sizing: content;
+  outline: none;
+  transition: background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.file-name-input:hover,
+.file-name-input:focus {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.file-name-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+.file-name-input::placeholder {
+  color: var(--text-faint);
+}
+
+/* In a file's header the name is the header's title. */
+.file-viewer-meta .file-name-input {
+  align-self: flex-start;
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semi);
+}
+
 /* Switching notes is a fresh mount, so the new document rises into place
    instead of hard-cutting. When the switch had a direction along the tab strip,
    EditorPane overrides --enter-x and the page arrives from that side instead —
@@ -386,10 +439,16 @@
 /* =========================================================================
    Wikilinks
    ========================================================================= */
+/* The same underline as an ordinary link: a wikilink is a link, and two
+   styles for one idea would ask the reader to learn a difference that isn't
+   there. */
 .wikilink {
   color: var(--accent);
-  border-bottom: var(--rule-hair) solid color-mix(in srgb, var(--accent) 35%, transparent);
-  border-radius: 4px;
+  text-decoration: underline;
+  text-decoration-color: var(--selection);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  border-radius: calc(var(--radius-sm) / 2);
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out);
 }
@@ -400,8 +459,9 @@
 
 .wikilink.broken {
   color: var(--text-faint);
-  border-bottom-style: dashed;
-  border-bottom-color: var(--text-faint);
+  text-decoration-style: dashed;
+  text-decoration-color: var(--text-faint);
+  text-decoration-thickness: 1px;
   cursor: default;
 }
 
@@ -464,21 +524,24 @@
    Backlinks
    ========================================================================= */
 .backlinks {
-  margin-top: 48px;
-  border-top: var(--rule) solid var(--border);
-  padding-top: 10px;
+  margin-top: 56px;
 }
 
 .backlinks-head {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 2px;
+  gap: 6px;
+  padding: 4px 0;
   border: none;
   background: transparent;
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semi);
+  color: var(--text-faint);
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-medium);
+  transition: margin var(--dur-slow) var(--ease-out);
+}
+
+.backlinks.open .backlinks-head {
+  margin-bottom: 8px;
 }
 
 .backlinks-head:hover {
@@ -508,17 +571,19 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
 }
 
+/* Each linking note as a card: its title, and the line that links here. */
 .backlink {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 8px 10px;
+  gap: 4px;
+  padding: 12px 14px;
   border: none;
   background: transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--border);
   text-align: left;
   color: var(--text);
   transition: background-color var(--dur-fast) var(--ease-out);
@@ -529,12 +594,12 @@
 }
 
 .backlink-title {
-  font-size: var(--fs-ui);
-  font-weight: var(--fw-medium);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semi);
 }
 
 .backlink-context {
-  font-size: var(--fs-sm);
+  font-size: var(--fs-ui);
   color: var(--text-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;

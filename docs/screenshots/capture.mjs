@@ -92,7 +92,7 @@ for (const label of ['Product launch plan', 'Atomic Habits', 'Welcome']) {
 }
 
 // The backlinks panel is the point of the first shot; make sure it has resolved.
-await page.locator('text=Linked from').first().waitFor({ timeout: 5000 })
+await page.locator('.backlinks-head').first().waitFor({ timeout: 5000 })
 await shot('editor')
 
 // ---- Tasks ------------------------------------------------------------------
@@ -118,7 +118,9 @@ await shot('bookmarks')
 // Tasks icon would only switch the panel back to the tasks tab, leaving it open
 // and in shot behind the palette.
 await page.locator('[aria-label="Close panel"]').click()
-await page.locator('[aria-label="Toggle theme"]').click()
+// The theme toggle lives in the top bar's menu now, not as its own button.
+await page.getByRole('button', { name: 'More actions' }).click()
+await page.getByRole('menuitem', { name: 'Dark mode' }).click()
 await settle(600)
 
 // ---- Command palette --------------------------------------------------------

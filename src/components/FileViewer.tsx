@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Download, ExternalLink, FolderInput, Trash2, X } from 'lucide-react'
 import Backlinks from './Backlinks'
+import FileNameField from './FileNameField'
 import type { AssetFile } from '../fs/library'
 import type { Backlink } from '../lib/wikilinks'
 import type { ActivityEvent } from '../activity/activity'
@@ -32,6 +33,8 @@ interface FileViewerProps {
   provenance: ActivityEvent | null
   onMove: () => void
   onDelete: () => void
+  /** Rename the file, from the name field in its header. */
+  onRename: (id: string, name: string) => void
 }
 
 /** Text-like files bigger than this are offered as a download, not rendered. */
@@ -147,6 +150,7 @@ export default function FileViewer({
   provenance,
   onMove,
   onDelete,
+  onRename,
 }: FileViewerProps) {
   const [preview, setPreview] = useState<Preview>({ kind: 'loading' })
   const [sheet, setSheet] = useState(0)
@@ -347,6 +351,7 @@ export default function FileViewer({
             <Icon size={20} />
           </span>
           <div className="file-viewer-meta">
+            <FileNameField id={file.id} name={file.title} onCommit={onRename} />
             <span className="file-viewer-type">
               {describeType(file.name)} · {formatBytes(file.size)} · changed {timeAgo(file.updatedAt)}
             </span>

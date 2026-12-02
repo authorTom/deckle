@@ -482,7 +482,7 @@
 
   /* ---- The note ----
      Side-by-side panes have no meaning one thumb wide. */
-  .app.phone .tab-split-btn,
+  .app.phone .topbar-split,
   .app.phone .menu-item[data-id='split'] {
     display: none;
   }
@@ -505,7 +505,7 @@
     height: var(--vv-h, 100%);
   }
 
-  .app.phone.writing .tab-strip {
+  .app.phone.writing .topbar-tabs {
     display: none;
   }
 

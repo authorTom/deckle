@@ -78,6 +78,7 @@ const FLOOR: [string, string, number, string][] = [
   ['accent', 'accent-soft', 4.5, 'the active tab’s label'],
   ['accent', 'bg', 3, 'focus rings and links'],
   ['text', 'selection', 4.5, 'selected text'],
+  ['accent', 'bg-elevated', 4.5, 'inline code'],
   // The sidebar is its own dark panel in every palette, checked against its own surfaces.
   ...(['panel-bg', 'panel-raise', 'panel-hover'] as const).flatMap((surface): [string, string, number, string][] => [
     ['panel-text', surface, 7, 'sidebar row names'],

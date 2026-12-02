@@ -13,6 +13,9 @@ interface ThemePickerProps {
   onPickPalette: (id: string, e: React.MouseEvent) => void
   theme: Theme
   onToggleTheme: (e: React.MouseEvent) => void
+  /** Whether the fixed formatting toolbar shows above notes. */
+  showToolbar: boolean
+  onShowToolbarChange: (show: boolean) => void
 }
 
 /**
@@ -31,6 +34,8 @@ export default function ThemePicker({
   onPickPalette,
   theme,
   onToggleTheme,
+  showToolbar,
+  onShowToolbarChange,
 }: ThemePickerProps) {
   useEffect(() => {
     if (!open) return
@@ -93,6 +98,23 @@ export default function ThemePicker({
             </button>
           </div>
         </div>
+
+        {/* A plain checkbox, like the app's other options: it is a checkbox
+            to a screen reader and Space toggles it, with nothing to keep in
+            step. */}
+        <label className="theme-option">
+          <span className="theme-option-text">
+            <span className="theme-option-label">Show formatting toolbar</span>
+            <span className="theme-option-hint">
+              Selecting text brings up formatting, and every format is in the command palette.
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            checked={showToolbar}
+            onChange={(e) => onShowToolbarChange(e.target.checked)}
+          />
+        </label>
 
         <div className="modal-body theme-grid">
           {themes.map((t) => {

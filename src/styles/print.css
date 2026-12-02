@@ -6,6 +6,7 @@
   .topbar,
   .toolbar,
   .bubble-menu,
+  .note-meta,
   .note-properties {
     display: none !important;
   }

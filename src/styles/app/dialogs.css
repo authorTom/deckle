@@ -48,15 +48,8 @@
 }
 
 .shortcut-keys kbd {
-  font-family: inherit;
-  font-size: var(--fs-meta);
-  line-height: 1.4;
+  /* The keycap itself is the base kbd rule; only the spacing differs here. */
   padding: 2px 6px;
-  border: var(--rule-hair) solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  color: var(--text-muted);
-  white-space: nowrap;
 }
 
 .shortcut-what {

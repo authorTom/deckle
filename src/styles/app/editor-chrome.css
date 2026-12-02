@@ -49,19 +49,42 @@
 }
 
 /* ---------- Bubble menu ---------- */
+/* A dark pill over the text: the ink colour turned into a surface, with the
+   page's colour for the icons. It reads as a tool held over the page rather
+   than another panel on it, and inverts itself in dark mode for free. */
 .bubble-menu {
   display: flex;
+  align-items: center;
   gap: 2px;
   padding: 4px;
-  background: var(--bg-elevated);
-  border: var(--rule) solid var(--border);
+  background: var(--text);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
 }
 
 .bubble-menu .toolbar-btn {
+  width: 32px;
+  min-width: 32px;
   height: 30px;
-  min-width: 30px;
+  padding: 0;
+  color: var(--bg);
+}
+
+.bubble-menu .toolbar-btn:hover,
+.bubble-menu .toolbar-btn.active {
+  background: color-mix(in srgb, var(--bg) 12%, transparent);
+  color: var(--bg);
+}
+
+/* The accent ring would vanish against the pill; the page colour won't. */
+.bubble-menu .toolbar-btn:focus-visible {
+  outline-color: var(--bg);
+}
+
+.bubble-menu .toolbar-divider {
+  height: 18px;
+  margin: 0 4px;
+  background: color-mix(in srgb, var(--bg) 22%, transparent);
 }
 
 /* ---------- Focus mode ----------

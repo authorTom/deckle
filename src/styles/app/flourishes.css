@@ -110,6 +110,40 @@
   border-bottom: var(--rule) solid var(--border);
 }
 
+.theme-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 18px;
+  border-bottom: var(--rule) solid var(--border);
+  cursor: pointer;
+}
+
+.theme-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.theme-option-label {
+  font-size: var(--fs-ui);
+  color: var(--text);
+}
+
+.theme-option-hint {
+  font-size: var(--fs-meta);
+  color: var(--text-faint);
+  line-height: var(--lh-ui);
+}
+
+.theme-option input {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
 .theme-mode-label {
   font-size: var(--fs-ui);
   color: var(--text-muted);

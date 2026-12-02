@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import {
   Activity,
   Columns2,
@@ -28,16 +28,8 @@ import { MOD_KEY } from '../lib/platform'
 
 
 interface TopBarProps {
-  /** The note the name belongs to. Null when no note is open. */
-  noteId: string | null
-  title: string
-  /**
-   * Persist the (renamed) title — called on blur / Enter, not per keystroke.
-   * Takes the id the name was typed for rather than reading whichever note is
-   * open when the commit lands, so a rename can never overtake a note switch
-   * and put one note's name on another's file.
-   */
-  onTitleCommit: (noteId: string, title: string) => void
+  /** The open-note tabs, which take the middle of the bar. */
+  tabs: ReactNode
   onNew: () => void
   onSaveMarkdown: () => void
   onExportPdf: () => void
@@ -71,16 +63,16 @@ interface TopBarProps {
 }
 
 /**
- * The chrome above the editor.
+ * The one header inside the note's sheet: the open tabs, then the few controls
+ * that act on the note — activity, split, and a named menu for the rest.
  *
- * Only the four controls people reach for constantly stay as buttons; the rest
- * fold into a named menu, which is both less to scan and more discoverable than
- * a row of unlabelled icons.
+ * The file's name used to live here as a field. The tabs now show the name,
+ * and renaming happens in the breadcrumb above the note (FileNameField).
+ * Search and New note are the sidebar's on a desktop; they show here only
+ * where the sidebar is a drawer, so the bar never repeats what sits beside it.
  */
 export default function TopBar({
-  noteId,
-  title,
-  onTitleCommit,
+  tabs,
   onNew,
   onSaveMarkdown,
   onExportPdf,
@@ -108,21 +100,6 @@ export default function TopBar({
 }: TopBarProps) {
   const hasNote = focusedKind === 'note'
   const hasItem = focusedKind !== null
-  // Local state for instant typing; renaming the file happens on commit.
-  // The note it was typed for travels with it, along with the name that note
-  // started out with — that pair is what decides whether there is a rename to
-  // make, and which file it applies to.
-  const [draft, setDraft] = useState({ id: noteId, name: title, was: title })
-
-  // Start again whenever a different note takes the top bar, or the name
-  // changes underneath us (a switch, or a file renamed to dodge a collision).
-  useEffect(() => {
-    setDraft({ id: noteId, name: title, was: title })
-  }, [noteId, title])
-
-  const commit = () => {
-    if (draft.id && draft.name !== draft.was) onTitleCommit(draft.id, draft.name)
-  }
 
   const menuItems: MenuItem[] = [
     {
@@ -230,84 +207,68 @@ export default function TopBar({
         <Menu size={20} />
       </button>
 
-      <span className="topbar-title">
-        <FileText size={14} aria-hidden="true" />
-        <input
-          className="topbar-title-input"
-          value={draft.name}
-          onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
-          onBlur={commit}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault()
-              ;(e.target as HTMLInputElement).blur()
-            }
-          }}
-          placeholder="Untitled"
-          disabled={!hasItem}
-          // Names the field for what it actually is. The heading inside the
-          // document is the note's title; this is the file it lives in.
-          aria-label="File name"
-          title="File name — the note's own heading is in the document"
+      <div className="topbar-tabs">{tabs}</div>
+
+      {/* Everything after the tabs, as one group, so it stays pinned right
+          when a narrow bar puts the tabs on a row of their own. */}
+      <div className="topbar-end">
+        <SaveIndicator
+          state={saveState}
+          error={saveError}
+          lastSavedAt={lastSavedAt}
         />
-      </span>
 
-      <SaveIndicator
-        state={saveState}
-        error={saveError}
-        lastSavedAt={lastSavedAt}
-      />
-
-      <button
-        type="button"
-        className="palette-trigger"
-        onClick={onOpenPalette}
-        title={`Command palette (${MOD_KEY}+K)`}
-        aria-keyshortcuts="Control+K Meta+K"
-      >
-        <Search size={15} />
-        <span className="palette-trigger-label">Search &amp; commands</span>
-        <kbd className="palette-trigger-kbd">{MOD_KEY} K</kbd>
-      </button>
-
-      <div className="topbar-actions">
         <button
           type="button"
-          className="icon-btn"
-          onClick={onNew}
-          title="New note"
-          aria-label="New note"
+          className="icon-btn palette-trigger"
+          onClick={onOpenPalette}
+          title={`Command palette (${MOD_KEY}+K)`}
+          aria-keyshortcuts="Control+K Meta+K"
         >
-          <Plus size={20} />
+          <Search size={16} />
+          <span className="visually-hidden">Search &amp; commands</span>
         </button>
-        <button
-          type="button"
-          className="icon-btn activity-trigger"
-          onClick={onOpenActivity}
-          title={
-            activityUnseen
-              ? `Activity — ${activityUnseen} new ${activityUnseen === 1 ? 'change' : 'changes'} by agents`
-              : 'Activity'
-          }
-          aria-label={activityUnseen ? `Activity, ${activityUnseen} new` : 'Activity'}
-        >
-          <Activity size={18} />
-          {activityUnseen > 0 && (
-            <span className="icon-btn-count" aria-hidden="true">
-              {activityUnseen > 99 ? '99+' : activityUnseen}
-            </span>
-          )}
-        </button>
-        <button
-          type="button"
-          className="icon-btn theme-toggle"
-          onClick={onToggleTheme}
-          title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-          aria-label="Toggle theme"
-        >
-          {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
-        </button>
-        <OverflowMenu items={menuItems} />
+
+        <div className="topbar-actions">
+          <button
+            type="button"
+            className="icon-btn topbar-new"
+            onClick={onNew}
+            title="New note"
+            aria-label="New note"
+          >
+            <Plus size={20} />
+          </button>
+          <button
+            type="button"
+            className="icon-btn activity-trigger"
+            onClick={onOpenActivity}
+            title={
+              activityUnseen
+                ? `Activity — ${activityUnseen} new ${activityUnseen === 1 ? 'change' : 'changes'} by agents`
+                : 'Activity'
+            }
+            aria-label={activityUnseen ? `Activity, ${activityUnseen} new` : 'Activity'}
+          >
+            <Activity size={18} />
+            {activityUnseen > 0 && (
+              <span className="icon-btn-count" aria-hidden="true">
+                {activityUnseen > 99 ? '99+' : activityUnseen}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            className={`icon-btn topbar-split${isSplit ? ' active' : ''}`}
+            onClick={onToggleSplit}
+            title={`Split editor (${MOD_KEY}+\\)`}
+            aria-label="Split editor"
+            aria-pressed={isSplit}
+          >
+            <Columns2 size={18} />
+          </button>
+          <OverflowMenu items={menuItems} />
+        </div>
       </div>
     </div>
   )

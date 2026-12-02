@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, SlidersHorizontal, X } from 'lucide-react'
+import { Check, Plus, X } from 'lucide-react'
 import { parseFrontmatter } from '../lib/frontmatter'
 
 interface NotePropertiesProps {
@@ -14,6 +14,11 @@ function innerOf(frontmatter: string): string {
   return frontmatter
     .replace(/^---[ \t]*\r?\n/, '')
     .replace(/\r?\n?---[ \t]*(?:\r?\n)?$/, '')
+}
+
+/** Tags get their own pills; agents and people write the key either way. */
+function isTagKey(key: string): boolean {
+  return key === 'tags' || key === 'tag'
 }
 
 function display(value: unknown): string {
@@ -101,30 +106,37 @@ export default function NoteProperties({ frontmatter, onChange }: NoteProperties
 
   return (
     <div className="note-properties" aria-label="Properties">
+      {/* Each property is a pill under the title: tags in the accent's tint, one
+          pill per tag; anything else as "name value" on the page's raised
+          surface. Still a definition list underneath, so a screen reader hears
+          each name with its value. */}
       <dl className="note-properties-list">
-        {entries.map(([key, value]) => (
-          <div key={key} className="note-property">
-            <dt>{key}</dt>
-            <dd>
-              {Array.isArray(value)
-                ? value.map((item) => (
-                    <span key={item} className="note-property-chip">
-                      {item}
-                    </span>
-                  ))
-                : display(value)}
-            </dd>
-          </div>
-        ))}
+        {entries.map(([key, value]) =>
+          isTagKey(key) && Array.isArray(value) ? (
+            <div key={key} className="note-property tags">
+              <dt className="visually-hidden">{key}</dt>
+              {value.map((item) => (
+                <dd key={item} className="note-tag">
+                  {item}
+                </dd>
+              ))}
+            </div>
+          ) : (
+            <div key={key} className="note-property">
+              <dt>{key}</dt>
+              <dd>{Array.isArray(value) ? value.join(', ') : display(value)}</dd>
+            </div>
+          ),
+        )}
       </dl>
       <button
         type="button"
-        className="icon-btn note-properties-edit"
+        className="note-properties-add"
         onClick={start}
-        title="Edit properties"
-        aria-label="Edit properties"
+        title="Add or edit properties, as YAML"
       >
-        <SlidersHorizontal size={14} />
+        <Plus size={13} aria-hidden="true" />
+        Add property
       </button>
     </div>
   )
