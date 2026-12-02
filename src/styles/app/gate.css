@@ -13,6 +13,13 @@
   overflow: hidden;
 }
 
+/* The gate borrows .main for its layout, but not its sheet: here the desk is
+   the backdrop and the one card in the middle of it is the sheet. */
+.main.gate {
+  background: transparent;
+  box-shadow: none;
+}
+
 /* Behind the words, not over them: the drop lands, the promise stays legible
    the whole way through. */
 .gate-bloom {
@@ -24,6 +31,8 @@
   top: 44%;
 }
 
+/* The showcase: one white card on the desk, with the house shadow. In dark
+   mode it keeps a hairline, like every other floating surface. */
 .gate-inner {
   position: relative;
   z-index: 1;
@@ -32,7 +41,13 @@
   align-items: center;
   width: 100%;
   max-width: 480px;
-  padding: 24px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 40px 36px 32px;
+  border: var(--rule) solid var(--float-border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  box-shadow: var(--shadow-lg);
   text-align: center;
 }
 
@@ -40,17 +55,29 @@
   max-width: 680px;
 }
 
-/* Mark and wordmark set as one lockup rather than two stacked things — a
-   masthead, which is what the top of a first screen wants to be. */
+/* Mark over wordmark: a masthead, which is what the top of a first screen
+   wants to be. The tile carries the panel's colours, so in every palette it
+   matches the sidebar the library opens into. */
 .gate-masthead {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 32px;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.gate-mark-tile {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-lg);
+  background: var(--panel-bg);
+  color: var(--panel-accent);
+  box-shadow: var(--shadow);
 }
 
 .gate-mark {
-  color: var(--accent);
   flex-shrink: 0;
 }
 
@@ -58,7 +85,7 @@
   font-size: var(--fs-brand);
   font-family: var(--font-display);
   font-weight: var(--fw-display);
-  letter-spacing: var(--track-display);
+  letter-spacing: var(--track-brand);
   line-height: 1;
   color: var(--text);
 }
@@ -123,12 +150,13 @@
   align-items: flex-start;
   gap: 10px;
   padding: 22px 20px;
+  border: none;
   border-radius: var(--radius-md);
-  border: var(--rule) solid var(--border);
   background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--border);
   color: var(--text-muted);
   text-align: left;
-  transition: border-color var(--dur-fast) var(--ease-out),
+  transition: box-shadow var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
 }
@@ -149,7 +177,7 @@
 /* The ink arrives on the option you are actually reaching for — a state, not
    a decoration, so the accent is doing its documented job. */
 .library-option:hover {
-  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
   background: var(--bg-hover);
 }
 
@@ -182,18 +210,21 @@
 }
 
 .library-login-input {
-  padding: 10px 12px;
+  height: 38px;
+  padding: 0 12px;
+  border: none;
   border-radius: var(--radius-sm);
-  border: var(--rule) solid var(--border);
-  background: var(--bg-elevated);
+  background: var(--bg);
+  box-shadow: var(--field-ring);
   color: var(--text);
   font-size: var(--fs-md);
   min-width: 220px;
+  transition: box-shadow var(--dur-fast) var(--ease-out);
 }
 
 .library-login-input:focus {
   outline: none;
-  border-color: var(--accent);
+  box-shadow: var(--field-ring-focus);
 }
 
 .library-login .btn-primary:disabled {
@@ -206,6 +237,10 @@
 }
 
 @media (max-width: 620px) {
+  .gate-inner {
+    padding: 28px 18px 24px;
+  }
+
   .library-options {
     grid-template-columns: 1fr;
   }

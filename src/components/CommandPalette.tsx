@@ -232,7 +232,7 @@ export default function CommandPalette({
                     {item.kind === 'command' ? item.cmd.label : item.note.title}
                   </span>
                   {item.kind === 'command' && item.cmd.hint && (
-                    <span className="palette-hint">{item.cmd.hint}</span>
+                    <kbd className="palette-hint">{item.cmd.hint}</kbd>
                   )}
                   {item.kind === 'note' && path && (
                     <span className="palette-hint">{path}</span>
@@ -244,12 +244,20 @@ export default function CommandPalette({
         </div>
 
         <div className="palette-footer">
-          <span>↑↓ navigate</span>
-          <span>↵ select</span>
-          <span>esc close</span>
+          <span>
+            <kbd>↑↓</kbd> navigate
+          </span>
+          <span>
+            <kbd>↵</kbd> select
+          </span>
+          <span>
+            <kbd>esc</kbd> close
+          </span>
           {/* The palette is where people already come looking for a way to do
               something; it is the honest place to mention there is a list. */}
-          <span className="palette-footer-end">? all shortcuts</span>
+          <span className="palette-footer-end">
+            <kbd>?</kbd> all shortcuts
+          </span>
         </div>
       </div>
     </div>

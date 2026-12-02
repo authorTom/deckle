@@ -645,4 +645,11 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  /* Instant is still a jump. Cards that lift on hover keep their shadow and
+     stay where they are. */
+  .today-card:hover,
+  .backlink:hover {
+    transform: none;
+  }
 }

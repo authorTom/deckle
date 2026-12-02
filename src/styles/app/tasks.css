@@ -432,12 +432,19 @@
 .task-edit input,
 .task-edit select {
   background: var(--bg);
-  border: var(--rule) solid var(--border);
+  border: none;
+  box-shadow: var(--field-ring);
   border-radius: var(--radius-sm);
-  padding: 5px 7px;
+  padding: 6px 9px;
   color: var(--text);
   font-size: var(--fs-sm);
   font-family: inherit;
+}
+
+.task-edit input:focus,
+.task-edit select:focus {
+  outline: none;
+  box-shadow: var(--field-ring-focus);
 }
 
 .task-edit-title {
@@ -760,13 +767,19 @@
 
 .task-edit textarea {
   background: var(--bg);
-  border: var(--rule) solid var(--border);
+  border: none;
+  box-shadow: var(--field-ring);
   border-radius: var(--radius-sm);
-  padding: 5px 7px;
+  padding: 6px 9px;
   color: var(--text);
   font-size: var(--fs-sm);
   font-family: inherit;
   resize: vertical;
+}
+
+.task-edit textarea:focus {
+  outline: none;
+  box-shadow: var(--field-ring-focus);
 }
 
 /* ---------- Task updates ----------
@@ -852,8 +865,9 @@
 }
 
 .task-comment-add {
+  height: 32px;
   font-size: var(--fs-sm);
-  padding: 5px 10px;
+  padding: 0 14px;
 }
 
 .task-comment-add:disabled {

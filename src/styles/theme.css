@@ -93,7 +93,8 @@
    * want correcting, and nothing at body size does. Each heading level is
    * pulled in a little less than the one above it, because the looseness
    * grows with size. */
-  --track-display: -0.03em; /* h1 and the wordmark */
+  --track-display: -0.03em; /* h1 */
+  --track-brand: -0.04em; /*   the wordmark on the gate, tighter still at its size */
   --track-h2: -0.02em;
   --track-h3: -0.01em;
   --track-label: 0.08em; /*    uppercase section labels */
@@ -130,11 +131,26 @@
   --radius-lg: 16px; /*   the note sheet and the sidebar panel */
   --radius-pill: 999px; /* chips, primary buttons */
 
-  /* Lucide draws on a 24px grid at stroke 2, which is a web-app default rather
-   * than a decision. 2.25 puts the icons on the same footing as the rules
-   * beside them; because the stroke is in viewBox units it stays proportional
-   * at every icon size. */
-  --icon-stroke: 2.25;
+  /* Lucide's own stroke. It was 2.25 to stand up beside 1.5px rules and the
+   * heavier chrome weights of the system font; with hairline rules and Inter at
+   * 400, the thicker stroke made the icons the darkest thing on screen. Because
+   * the stroke is in viewBox units it stays proportional at every icon size. */
+  --icon-stroke: 2;
+
+  /* ---- Fields and floating surfaces ----
+   * Every text field, select and textarea draws its edge as an inset ring with
+   * a hairline of shadow under it, rather than a border: it doesn't change the
+   * field's size when the ring changes, and it matches how the sheets and
+   * cards are edged. Focus thickens nothing — the ring takes the accent and a
+   * soft halo of the accent's tint spreads outside it.
+   *
+   * Floating surfaces (dialogs, menus, the palette) sit on the page in light
+   * mode with no border at all: the shadow is the edge. In dark mode a shadow
+   * barely reads against a dark page, so they keep a hairline. */
+  --field-ring: inset 0 0 0 1px var(--border), 0 1px 2px rgba(50, 50, 93, 0.06);
+  --field-ring-focus: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft);
+  --float-bg: var(--bg);
+  --float-border: transparent;
 
   /* ---- Colour: light (default) ----
    * Navy ink on white paper, one violet accent, and cool blue-grey for
@@ -258,6 +274,12 @@
   --danger: #ff7a93;
   --shadow: 0 2px 5px -1px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 2px 5px -1px rgba(0, 0, 0, 0.35), 0 14px 32px -10px rgba(0, 0, 0, 0.5);
+  --field-ring: inset 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --field-ring-focus: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft);
+  /* A step lighter than the page, and a hairline, so a dialog reads as lifted
+     off a dark page rather than as a hole in it. */
+  --float-bg: var(--bg-elevated);
+  --float-border: var(--border);
 
   --panel-bg: #04121f;
   --panel-raise: #0a1f36;

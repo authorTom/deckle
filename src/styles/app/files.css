@@ -432,10 +432,11 @@
 
 .note-properties-source {
   width: 100%;
-  padding: 8px 10px;
-  border: var(--rule) solid var(--border);
+  padding: 8px 12px;
+  border: none;
   border-radius: var(--radius-sm);
   background: var(--bg);
+  box-shadow: var(--field-ring);
   color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
@@ -445,7 +446,7 @@
 
 .note-properties-source:focus {
   outline: none;
-  border-color: var(--accent);
+  box-shadow: var(--field-ring-focus);
 }
 
 .note-properties-actions {
@@ -558,17 +559,20 @@
 }
 
 .project-create input {
-  padding: 7px 9px;
-  border: var(--rule) solid var(--border);
+  height: 38px;
+  padding: 0 12px;
+  border: none;
   border-radius: var(--radius-sm);
   background: var(--bg);
+  box-shadow: var(--field-ring);
   color: var(--text);
   font-size: var(--fs-ui);
+  transition: box-shadow var(--dur-fast) var(--ease-out);
 }
 
 .project-create input:focus {
   outline: none;
-  border-color: var(--accent);
+  box-shadow: var(--field-ring-focus);
 }
 
 .project-create-actions {
@@ -704,7 +708,8 @@
 
 .activity-filters select {
   padding: 4px 6px;
-  border: var(--rule) solid var(--border);
+  border: none;
+  box-shadow: var(--field-ring);
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text);

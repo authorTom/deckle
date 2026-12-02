@@ -80,6 +80,7 @@ const FLOOR: [string, string, number, string][] = [
   ['text', 'selection', 4.5, 'selected text'],
   ['accent', 'bg-elevated', 4.5, 'inline code'],
   ['priority-1', 'bg', 4.5, 'an overdue date'],
+  ['bg', 'danger', 4.5, 'the label on a destructive button'],
   ['priority-1', 'bg-elevated', 4.5, 'an overdue date on a hovered row'],
   // The sidebar is its own dark panel in every palette, checked against its own surfaces.
   ...(['panel-bg', 'panel-raise', 'panel-hover'] as const).flatMap((surface): [string, string, number, string][] => [

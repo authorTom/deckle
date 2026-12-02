@@ -9,6 +9,7 @@
 .sidebar-new:active,
 .section-tab:active,
 .btn-primary:active,
+.btn-secondary:active,
 .btn-quiet:active,
 .btn-danger:active,
 .menu-item:active,
@@ -18,6 +19,8 @@
 }
 
 .btn-primary,
+.btn-secondary,
+.btn-quiet,
 .section-tab,
 .sidebar-new,
 .task-pill {

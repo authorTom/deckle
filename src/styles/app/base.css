@@ -204,6 +204,14 @@ kbd {
   --accent-soft: color-mix(in srgb, var(--panel-accent) 16%, var(--panel-bg));
   --danger: var(--panel-danger);
   --selection: color-mix(in srgb, var(--panel-accent) 35%, var(--panel-bg));
+  /* The float and field tokens are worked out at the root, against the page's
+     colours; inside the panel they have to be restated against its own, or the
+     library menu would be a white sheet with white text on it. */
+  --float-bg: var(--panel-raise);
+  --float-border: var(--panel-line);
+  --field-ring: inset 0 0 0 1px var(--panel-line);
+  --field-ring-focus: inset 0 0 0 1px var(--panel-accent),
+    0 0 0 4px color-mix(in srgb, var(--panel-accent) 16%, var(--panel-bg));
   --priority-1: var(--panel-priority-1);
   --priority-2: var(--panel-priority-2);
   --priority-3: var(--panel-priority-3);

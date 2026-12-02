@@ -371,14 +371,21 @@
 .brief-field select,
 .brief-field textarea {
   width: 100%;
-  padding: 8px 10px;
-  border: var(--rule) solid var(--border);
+  padding: 8px 12px;
+  border: none;
   border-radius: var(--radius-sm);
   background: var(--bg);
+  box-shadow: var(--field-ring);
   color: var(--text);
   font-family: inherit;
   font-size: var(--fs-ui);
   line-height: var(--lh-ui);
+  transition: box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.brief-field input,
+.brief-field select {
+  min-height: 38px;
 }
 
 .brief-compose textarea,
@@ -391,7 +398,7 @@
 .brief-field select:focus,
 .brief-field textarea:focus {
   outline: none;
-  border-color: var(--accent);
+  box-shadow: var(--field-ring-focus);
 }
 
 /* ---- The New brief dialog ---- */

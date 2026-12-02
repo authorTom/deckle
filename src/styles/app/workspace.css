@@ -472,8 +472,8 @@
   max-height: 260px;
   overflow-y: auto;
   padding: 4px;
-  background: var(--bg-elevated);
-  border: var(--rule) solid var(--border);
+  background: var(--float-bg);
+  border: var(--rule) solid var(--float-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   animation: suggest-in var(--dur-fast) var(--ease-out);
@@ -572,6 +572,10 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  /* Room inside the clip for a card to lift and cast its shadow, given back
+     by the negative margin so the list still lines up with the column. */
+  margin: -12px;
+  padding: 12px;
 }
 
 /* Each linking note as a card: its title, and the line that links here. */
@@ -586,11 +590,17 @@
   box-shadow: inset 0 0 0 1px var(--border);
   text-align: left;
   color: var(--text);
-  transition: background-color var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
 }
 
+/* Lifts off the page to say it goes somewhere — the same move as the
+   sidebar's Today card. */
 .backlink:hover {
-  background: var(--bg-hover);
+  background: var(--bg);
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1px var(--border), var(--shadow-lg);
 }
 
 .backlink-title {
@@ -698,8 +708,8 @@
   z-index: 70;
   min-width: 232px;
   padding: 5px;
-  background: var(--bg-elevated);
-  border: var(--rule) solid var(--border);
+  background: var(--float-bg);
+  border: var(--rule) solid var(--float-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   animation: menu-in var(--dur-fast) var(--ease-out);
@@ -920,36 +930,17 @@
   gap: 8px;
 }
 
-.btn-quiet {
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
-  border: var(--rule) solid var(--border);
-  background: transparent;
-  color: var(--text);
-  font-size: var(--fs-ui);
+/* The label is the page's own colour, not white: the danger red is dark in
+   light mode and light in dark mode, and white on the light one read at
+   2.5:1. The palette test holds --bg on --danger to 4.5:1. */
+.btn-danger {
+  background: var(--danger);
+  color: var(--bg);
   transition: background-color var(--dur-fast) var(--ease-out);
 }
 
-.btn-quiet:hover {
-  background: var(--bg-hover);
-}
-
-.btn-danger {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
-  border: none;
-  background: var(--danger);
-  color: #fff;
-  font-size: var(--fs-ui);
-  font-weight: var(--fw-medium);
-  transition: filter var(--dur-fast) var(--ease-out);
-}
-
 .btn-danger:hover {
-  filter: brightness(1.08);
+  background: color-mix(in srgb, var(--danger) 88%, var(--text));
 }
 
 /* =========================================================================
