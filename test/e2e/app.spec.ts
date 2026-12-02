@@ -147,6 +147,12 @@ test('the folder tree moves a note with the keyboard, no dragging needed', async
     data: { content: '# Loose note' },
   })
   await openLibrary(page)
+  // A note left open by an earlier test is restored here, and its editor loads
+  // lazily and takes focus when it arrives. Wait for that, or it can land after
+  // the row is focused and the shortcut goes to the note instead.
+  if (await page.getByRole('tablist', { name: 'Open notes' }).getByRole('tab').count()) {
+    await expect(page.locator('.ProseMirror').first()).toBeFocused()
+  }
   const tree = page.getByRole('tree', { name: 'Notes' })
   const row = tree.getByRole('treeitem', { name: /Loose note/ })
   await row.focus()

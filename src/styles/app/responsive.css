@@ -252,6 +252,13 @@
     padding-bottom: 0;
   }
 
+  /* The 48px title line is sized for a desktop column. On a phone it would
+     wrap most titles to three lines and push the first paragraph below the
+     fold, so it steps down to the size of a phone headline. */
+  .app.phone .ProseMirror h1 {
+    font-size: var(--fs-prose-h1-compact);
+  }
+
   /* ---- The tab bar ---- */
   .app.phone .mobile-nav {
     display: flex;

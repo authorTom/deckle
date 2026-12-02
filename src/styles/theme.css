@@ -12,6 +12,21 @@
    * keyframe says so (check-pop goes to 1.18 and back); layering an overshoot
    * easing on top of an overshoot keyframe just made things wobble twice. */
 
+  /* ---- Typefaces ----
+   * Three faces, all self-hosted from npm (main.tsx imports them), never from
+   * a font CDN: the CSP only allows fonts from 'self', and Deckle has to open
+   * with no network as an installed app. Each is a variable font except the
+   * mono, so every weight below is a real weight rather than a rounding.
+   *
+   * Inter for everything you read and click. Inter Tight for headings and the
+   * wordmark: the same drawing with tighter default spacing, which is what
+   * large semibold type wants and what Inter alone has to be tracked into.
+   * Geist Mono for code, paths and diffs. The system stacks behind each are
+   * there for the first paint and for anything the fonts don't cover. */
+  --font-ui: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter Tight Variable', 'Inter Variable', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
   /* ---- Type ----
    * Six chrome steps and four document steps, named for the job rather than
    * the value. There were eighteen sizes before this, six of them inside a
@@ -21,8 +36,13 @@
    *
    * Chrome runs dense on purpose (13.6px default, under the 16px web body
    * floor): this is a desktop writing tool for keyboard-fluent people, the
-   * same register as a code editor, and the document above it sits at
-   * 16.8px so the note always reads as content and the app as apparatus. */
+   * same register as a code editor, and the document above it sits at 17px so
+   * the note always reads as content and the app as apparatus.
+   *
+   * The document's headings are a big jump from its body, on purpose: the
+   * title is set as a display line (48px, tight) rather than as a large
+   * paragraph, so a note opens with a headline, and h2/h3 step down quickly
+   * enough that sections never compete with it. */
   --fs-label: 0.7rem; /* 11.2px — uppercase section labels */
   --fs-meta: 0.75rem; /* 12.0px — timestamps, counts, paths, hints */
   --fs-sm: 0.8rem; /*    12.8px — secondary and descriptive chrome */
@@ -30,45 +50,52 @@
   --fs-md: 0.9rem; /*    14.4px — row titles, inputs, primary controls */
   --fs-lg: 1rem; /*      16.0px — dialog titles, the palette's own field */
 
-  --fs-prose: 1.05rem; /*  16.8px — the note, ~68ch at a 760px column */
-  --fs-prose-h3: 1.2rem;
-  --fs-prose-h2: 1.5rem;
-  --fs-prose-h1: 1.9rem;
+  --fs-prose: 1.0625rem; /* 17px — the note, ~70ch in a 720px column */
+  --fs-prose-h3: 1.25rem; /* 20px */
+  --fs-prose-h2: 1.625rem; /* 26px */
+  --fs-prose-h1: 3rem; /*   48px — the note's title line */
+  --fs-prose-h1-compact: 2.25rem; /* 36px — the same line on a phone */
   --fs-brand: 2.4rem; /* the wordmark, gate only */
 
   /* Leading by job. Wrapping chrome text gets --lh-ui; without it those blocks
    * inherit `normal` (~1.2), which is too tight for anything that wraps. */
-  --lh-tight: 1.25; /* headings */
-  --lh-ui: 1.5; /*    wrapping chrome copy */
-  --lh-prose: 1.7; /* the document */
+  --lh-display: 1.06; /* the h1, which is one line far more often than two */
+  --lh-tight: 1.25; /*   other headings */
+  --lh-ui: 1.5; /*       wrapping chrome copy */
+  --lh-prose: 1.7; /*    the document */
 
   /* ---- Weight ----
    * Weight was the one axis of the type system that had never been named. It
-   * lived as thirty-six literals scattered through the stylesheets — 400, 500,
-   * 600, 650, 700 — which is why the chrome read lighter than it meant to and
-   * drifted a step either way depending on which rule you landed in.
+   * lived as thirty-six literals scattered through the stylesheets, which is
+   * why the chrome drifted a step either way depending on which rule you
+   * landed in. Every weight is set from here.
    *
-   * Six steps, each with a job, all set from here. The system stack is a
-   * variable font on the platforms that matter (SF, Segoe UI Variable), so the
-   * half-steps are real there; where it is static the CSS matching algorithm
-   * rounds them the sensible way — 450 falls to 400, 550 rises to 600 — and
-   * the hierarchy survives with fewer stops.
+   * Chrome rests at 400 and the things the eye lands on step to 500. Under the
+   * system stack the chrome sat at 450/550 to carry itself, and with every
+   * sidebar row at the heavier step the panel read as all emphasis and no
+   * hierarchy. Inter has more presence at the same weight, so the resting text
+   * can go back to regular and leave weight to mean something: the active
+   * row, a tab, a title.
    *
-   * Nothing here is bold for its own sake. Weight is how a face carries
-   * authority without taking more space, which is the whole trade a dense
-   * writing tool wants to make. */
-  --fw-body: 450; /*    chrome body — buttons, list items, form rows */
-  --fw-medium: 550; /*  row titles, tabs, the things the eye lands on */
+   * Headings are all 600. Inter Tight at 700 and above turns blunt at display
+   * sizes; size and tracking carry the hierarchy between h1 and h3 instead.
+   * The names stay separate so a heading level can part from the others
+   * without hunting for every rule that uses it. */
+  --fw-body: 400; /*    chrome body — buttons, list items, form rows */
+  --fw-medium: 500; /*  the active row, tabs, the things the eye lands on */
   --fw-semi: 600; /*    dialog and section titles */
-  --fw-label: 650; /*   the uppercase section label, which needs the mass */
-  --fw-strong: 680; /*  document h2 / h3 */
-  --fw-display: 700; /* document h1, the wordmark */
+  --fw-label: 600; /*   the uppercase section label */
+  --fw-strong: 600; /*  document h2 / h3 */
+  --fw-display: 600; /* document h1, the wordmark */
 
-  /* Tracking, on the two ends of the ramp that actually need it. Large type
-   * sets loose by default and small caps set tight; both want correcting, and
-   * nothing in the middle does. */
-  --track-display: -0.025em; /* h1 and the wordmark */
-  --track-label: 0.06em; /*     uppercase section labels */
+  /* Tracking. Large type sets loose by default and small caps set tight; both
+   * want correcting, and nothing at body size does. Each heading level is
+   * pulled in a little less than the one above it, because the looseness
+   * grows with size. */
+  --track-display: -0.03em; /* h1 and the wordmark */
+  --track-h2: -0.02em;
+  --track-h3: -0.01em;
+  --track-label: 0.08em; /*    uppercase section labels */
 
   /* ---- Rules ----
    * Every divider and container edge in the app, as one value.

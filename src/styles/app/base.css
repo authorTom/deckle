@@ -30,8 +30,10 @@ body {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
-    Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  font-family: var(--font-ui), 'Apple Color Emoji', 'Segoe UI Emoji';
+  /* Inter's alternates: cv11 is the single-storey a, ss01 the open digits.
+     Both make dense chrome read faster at small sizes. */
+  font-feature-settings: 'cv11', 'ss01';
   /* The chrome's resting weight. Set on the body rather than per-component so
      a control that never says otherwise still arrives at the right one. */
   font-weight: var(--fw-body);
@@ -40,8 +42,9 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* The document is the exception: it is prose, and prose sets at book weight.
-   Everything else in the app is apparatus and carries the heavier step. */
+/* The document sets at book weight. The chrome now rests at the same 400,
+   but the document says so itself rather than inheriting it, so the two can
+   part again without the note's weight moving. */
 .ProseMirror {
   font-weight: 400;
 }
@@ -174,7 +177,9 @@ button {
   color: var(--text);
   text-align: left;
   font-size: var(--fs-md);
-  font-weight: var(--fw-medium);
+  /* Regular at rest. Weight is kept for the open note, so it reads as the one
+     place you are rather than one bold row among many. */
+  font-weight: var(--fw-body);
   cursor: pointer;
   user-select: none;
   transition: background-color var(--dur-fast) var(--ease-out),
@@ -204,6 +209,7 @@ button {
   /* Not the accent: a note's name is body text and has to stay readable on
      every palette's tint. The fill and the icon carry "this is the open one". */
   color: var(--text);
+  font-weight: var(--fw-medium);
 }
 
 .tree-chevron,

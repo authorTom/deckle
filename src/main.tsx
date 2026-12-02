@@ -1,6 +1,14 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
+// Self-hosted, so they load under the CSP's font-src 'self' and work offline.
+// Inter's italic is a separate file; without it the browser fakes one by
+// slanting the upright, which notes with emphasis would show on every page.
+import '@fontsource-variable/inter'
+import '@fontsource-variable/inter/wght-italic.css'
+import '@fontsource-variable/inter-tight'
+import '@fontsource/geist-mono/400.css'
+import '@fontsource/geist-mono/600.css'
 import './styles/theme.css'
 // After theme.css: every palette here overrides the default one it defines.
 import './styles/themes.css'

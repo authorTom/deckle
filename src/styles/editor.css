@@ -13,25 +13,30 @@
 .ProseMirror h1,
 .ProseMirror h2,
 .ProseMirror h3 {
+  font-family: var(--font-display);
   line-height: var(--lh-tight);
   font-weight: var(--fw-strong);
   margin-top: 1.4em;
 }
 
-/* The h1 is the only place in the app where type gets big enough to set loose
-   on its own; pull it back in and give it the extra step of weight. */
+/* The h1 is a display line: big enough to set loose on its own, so it is
+   pulled in hard and given leading that only suits one line, which is what a
+   title almost always is. */
 .ProseMirror h1 {
   font-size: var(--fs-prose-h1);
   font-weight: var(--fw-display);
   letter-spacing: var(--track-display);
+  line-height: var(--lh-display);
 }
 
 .ProseMirror h2 {
   font-size: var(--fs-prose-h2);
+  letter-spacing: var(--track-h2);
 }
 
 .ProseMirror h3 {
   font-size: var(--fs-prose-h3);
+  letter-spacing: var(--track-h3);
 }
 
 .ProseMirror ul,
@@ -62,7 +67,7 @@
   border-radius: 4px;
   padding: 0.15em 0.35em;
   font-size: 0.9em;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
 }
 
 .ProseMirror pre {
@@ -71,7 +76,7 @@
   border-radius: var(--radius-sm);
   padding: 12px 14px;
   overflow-x: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: var(--fs-md);
 }
 
