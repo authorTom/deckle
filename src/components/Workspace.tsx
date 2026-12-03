@@ -69,6 +69,8 @@ interface WorkspaceProps {
   onContentChange: (noteId: string, markdown: string) => void
   /** Leaving a note is the moment it may take its name from its first heading. */
   onLeaveNote: (noteId: string, markdown: string) => void
+  /** Save files pasted, dropped or picked into a note, beside it. */
+  onAttachFiles: (noteId: string, files: File[]) => Promise<string[]>
   /** Veto for a pane taking the caret at mount (see EditorPane). */
   shouldClaimFocus: () => boolean
   onOpenNote: (id: string) => void
@@ -179,6 +181,7 @@ export default function Workspace({
   onCloseSplit,
   onContentChange,
   onLeaveNote,
+  onAttachFiles,
   shouldClaimFocus,
   onOpenNote,
   onTitleCommit,
@@ -334,6 +337,7 @@ export default function Workspace({
             onFocusPane={focusPrimary}
             onContentChange={onContentChange}
             onLeaveNote={onLeaveNote}
+            onAttachFiles={onAttachFiles}
             shouldClaimFocus={shouldClaimFocus}
             onOpenNote={onOpenNote}
             onAddTask={onAddTask}
@@ -380,6 +384,7 @@ export default function Workspace({
                 onFocusPane={focusSplit}
                 onContentChange={onContentChange}
                 onLeaveNote={onLeaveNote}
+                onAttachFiles={onAttachFiles}
                 shouldClaimFocus={shouldClaimFocus}
                 onOpenNote={onOpenNote}
                 onAddTask={onAddTask}

@@ -271,6 +271,122 @@ test('a brief written in the app is worked by an agent over MCP, then approved',
   expect(detail.runLog).toContain('· you — **Approved.**')
 })
 
+test('typing / offers every kind of block, and a pick replaces the slash', async ({ page }) => {
+  await openLibrary(page)
+  const editor = await newNote(page)
+  await page.keyboard.type('/')
+  const menu = page.getByRole('listbox', { name: 'Insert' })
+  await expect(menu).toBeVisible()
+  await expect(menu.getByRole('option', { name: /Checklist/ })).toBeVisible()
+  await page.keyboard.type('tab')
+  await expect(menu.getByRole('option').first()).toContainText('Table')
+  await page.keyboard.press('Enter')
+  await expect(menu).toHaveCount(0)
+  await expect(editor.locator('table')).toBeVisible()
+  await expect(editor).not.toContainText('/tab')
+
+  // A slash in a word, or one Escape was pressed on, is only a character.
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('and/or')
+  await expect(menu).toHaveCount(0)
+  await page.keyboard.type(' /')
+  await expect(menu).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+  await page.keyboard.type('x')
+  await expect(menu).toHaveCount(0)
+  await expect(editor).toContainText('and/or /x')
+})
+
+test('a pasted screenshot is saved beside the note and shown in it', async ({ page }) => {
+  await openLibrary(page)
+  const editor = await newNote(page)
+  await page.keyboard.type('# Pasted shot')
+  await page.keyboard.press('Enter')
+  // One red pixel, as the clipboard hands over a screenshot: image.png.
+  await editor.evaluate((el) => {
+    const bytes = Uint8Array.from(
+      atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=='),
+      (c) => c.charCodeAt(0),
+    )
+    const data = new DataTransfer()
+    data.items.add(new File([bytes], 'image.png', { type: 'image/png' }))
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+  })
+  const img = editor.locator('img.note-image')
+  await expect(img).toBeVisible()
+  await expect(img).not.toHaveClass(/missing/)
+  await expect(img).toHaveJSProperty('complete', true)
+  expect(await img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1)
+
+  const files = await api(page, '/files?folder=Attachments&kind=file')
+  const saved = (files.files ?? files.items ?? files.results ?? []).map((f: { path: string }) => f.path)
+  expect(saved.some((p: string) => /^Attachments\/Pasted image \d{4}-\d\d-\d\d \d{6}\.png$/.test(p))).toBe(true)
+
+  // And the note points at it, relative to itself.
+  // (The search finds the picture too, by its name — the note is the .md.)
+  const findNote = async () =>
+    ((await api(page, '/search?q=Pasted+shot')).results ?? []).find((r: { path: string }) => r.path.endsWith('.md'))
+  await expect.poll(async () => (await findNote())?.path ?? '', { timeout: 10_000 }).not.toBe('')
+  const hit = await findNote()
+  const note = await api(page, `/notes/${hit.path.split('/').map(encodeURIComponent).join('/')}`)
+  expect(note.content).toMatch(/!\[Pasted image [^\]]*\]\(Attachments\/Pasted%20image%20[^)]*\.png\)/)
+})
+
+test('a dropped file is saved beside the note and linked from it', async ({ page }) => {
+  await openLibrary(page)
+  const editor = await newNote(page)
+  await page.keyboard.type('Dropped here: ')
+  await editor.evaluate((el) => {
+    const data = new DataTransfer()
+    data.items.add(new File(['%PDF-1.4 test'], 'Drop test.pdf', { type: 'application/pdf' }))
+    const box = el.getBoundingClientRect()
+    el.dispatchEvent(
+      new DragEvent('drop', {
+        dataTransfer: data,
+        clientX: box.left + 200,
+        clientY: box.top + 10,
+        bubbles: true,
+        cancelable: true,
+      }),
+    )
+  })
+  const link = editor.locator('[data-wikilink="Attachments/Drop test.pdf"]')
+  await expect(link).toBeVisible()
+  await expect(link).not.toHaveClass(/broken/)
+})
+
+test('a new note and today’s note are a shortcut away from anywhere', async ({ page }) => {
+  await openLibrary(page)
+  // From outside the editor: the palette's search field has focus, then closes.
+  await page.keyboard.press('ControlOrMeta+Alt+KeyN')
+  await expect(page.getByRole('textbox', { name: 'File name' })).toHaveValue(/^Untitled/)
+  await expect(page.locator('.ProseMirror').first()).toBeFocused()
+
+  await page.keyboard.press('ControlOrMeta+Shift+KeyD')
+  const today = await page.evaluate(() => {
+    const d = new Date()
+    const p = (n: number) => `${n}`.padStart(2, '0')
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+  })
+  await expect(page.getByRole('textbox', { name: 'File name' })).toHaveValue(today)
+  const editor = page.locator('.ProseMirror').first()
+  await expect(editor.locator('h1')).toContainText(/\d{4}$/)
+  await editor.click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type('Morning entry.')
+
+  // Asking again opens the same note, with what was written still there.
+  await expect
+    .poll(async () => (await api(page, `/notes/Journal/${today}.md`)).content ?? '', { timeout: 10_000 })
+    .toContain('Morning entry.')
+  await page.keyboard.press('ControlOrMeta+Alt+KeyN')
+  await page.keyboard.press('ControlOrMeta+Shift+KeyD')
+  await expect(page.getByRole('textbox', { name: 'File name' })).toHaveValue(today)
+  await expect(page.locator('.ProseMirror').first()).toContainText('Morning entry.')
+})
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 

@@ -514,6 +514,19 @@
   text-overflow: ellipsis;
 }
 
+/* The `/` menu borrows the picker's surface; its right-hand slot is the
+   Markdown that does the same thing, as a keycap. Monospace, because `##` and
+   `---` are read character by character. */
+.slash-menu {
+  width: min(280px, 90vw);
+  max-height: 320px;
+}
+
+.slash-menu-shorthand {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+}
+
 .wikilink-suggest-path {
   flex-shrink: 0;
   font-size: var(--fs-meta);

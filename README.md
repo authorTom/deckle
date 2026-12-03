@@ -126,6 +126,21 @@ makes is as recoverable as your own.
 - **Live WYSIWYG markdown** — type markdown (`# `, `**bold**`, `- list`) and it
   renders inline as you go (powered by TipTap / ProseMirror). Images show in
   place, from the library or the web.
+- **`/` to insert anything** — type `/` at the start of a line or after a
+  space for headings, lists, a checklist, a quote, a code block, a table, a
+  divider, a link to a note, an image or file, or today's date. Each entry shows
+  the Markdown that does the same, for next time. A slash inside a word stays
+  a slash, and `Esc` leaves it as one.
+- **Paste or drop images and files into a note** — a screenshot pasted in, or
+  a file dropped on the page, is saved beside the note in an `Attachments`
+  folder and shown in it: an image in place, anything else as a `[[link]]`. It
+  is an ordinary relative link, so the note and its pictures stay together in
+  any other editor. A screenshot is named for when it was pasted; nothing
+  already there is ever replaced. Pasted text stays text, even from a
+  spreadsheet that offers a picture of itself as well.
+- **Today's note** — `Ctrl`/`Cmd`+`Shift`+`D` opens `Journal/2026-12-03.md`
+  (today's date), making it if it isn't there yet, and
+  `Ctrl`/`Cmd`+`Alt`+`N` starts a new note from anywhere.
 - **Local folder library** — pick a folder and Deckle reads and writes your notes
   there as real files. Open the same folder in another editor, sync it, or
   back it up — it's just files on disk. (Chromium browsers; Safari and Firefox use
@@ -750,6 +765,9 @@ your editor or existing backup tool straight at it.
 | Shortcut | Action |
 | --- | --- |
 | `Ctrl`/`Cmd` + `K` | Open the command palette |
+| `Ctrl`/`Cmd` + `Alt` + `N` | New note |
+| `Ctrl`/`Cmd` + `Shift` + `D` | Open today's note in `Journal/`, making it if need be |
+| `/` | In a note: insert a heading, list, table, image, the date… |
 | `Ctrl`/`Cmd` + `Shift` + `A` | Capture selection as a task / toggle the task panel |
 | `Ctrl`/`Cmd` + `Shift` + `F` | Toggle focus mode |
 | `Ctrl`/`Cmd` + `Shift` + `W` | Close the current tab |
