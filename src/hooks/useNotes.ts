@@ -19,6 +19,11 @@ import type { HistoryItem } from '../fs/history'
 import type { ServerLibraryInfo } from '../fs/remote'
 import { clearContentCache, invalidateCached } from '../lib/contentCache'
 import { useLibrarySearch } from './useLibrarySearch'
+import { attachmentFolder, attachmentName } from '../lib/attachments'
+import { parseDateStr, todayStr } from '../tasks/dates'
+
+/** Where daily notes live: `Journal/2026-12-03.md`. */
+export const DAILY_FOLDER = 'Journal'
 
 export type LibraryStatus =
   | 'loading'
@@ -714,6 +719,52 @@ export function useNotes() {
     [dir, refresh, queue],
   )
 
+  /**
+   * Save files pasted or dropped into a note beside it, in its Attachments
+   * folder. Returns the ids they were saved under, in order; nothing already
+   * there is replaced.
+   */
+  const attachFiles = useCallback(
+    (noteId: string, files: File[]): Promise<string[]> =>
+      queue(async () => {
+        if (!dir || !files.length) return []
+        const folder = attachmentFolder(noteId)
+        const ids: string[] = []
+        for (const file of files) {
+          ids.push(await library.saveAttachment(dir, folder, attachmentName(file), file))
+        }
+        await refresh(dir)
+        return ids
+      }),
+    [dir, refresh, queue],
+  )
+
+  /**
+   * Open today's note, `Journal/YYYY-MM-DD.md`, making it first if need be.
+   * Its first line is the day written out, so the page says which day it is
+   * while the file name keeps the library sorted by date.
+   */
+  const openDailyNote = useCallback(
+    () =>
+      queue(async () => {
+        if (!dir) return
+        const date = todayStr()
+        const id = `${DAILY_FOLDER}/${date}.md`
+        const heading = parseDateStr(date).toLocaleDateString('en-GB', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        })
+        if (await library.createNoteIfMissing(dir, id, `# ${heading}\n\n`)) {
+          await refresh(dir)
+          setJustCreatedId(id)
+        }
+        setActiveId(id)
+      }),
+    [dir, refresh, queue],
+  )
+
   // Deleting moves the note to the recycle bin (.trash) rather than erasing it.
   const deleteNote = useCallback(
     (id: string) =>
@@ -1105,6 +1156,8 @@ export function useNotes() {
     loginServer,
     signOutServer,
     createNote,
+    openDailyNote,
+    attachFiles,
     createFolder,
     deleteFolder,
     renameFolder,

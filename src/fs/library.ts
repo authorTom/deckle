@@ -450,6 +450,46 @@ async function uniqueName(
   }
 }
 
+/**
+ * Store a file pasted or dropped into a note, in `folderPath`, under a name
+ * that is not already taken — an attachment never replaces anything. Returns
+ * the id it was saved under.
+ */
+export async function saveAttachment(
+  dir: FileSystemDirectoryHandle,
+  folderPath: string,
+  name: string,
+  data: Blob,
+): Promise<string> {
+  const parent = await getDirByPath(dir, folderPath, true)
+  const unique = await uniqueName(parent, name)
+  await writeRaw(parent, unique, data)
+  return joinPath(folderPath, unique)
+}
+
+/**
+ * Create the note `id` with `content`, unless something is already there.
+ * Returns whether it was created. Only a definite "not found" counts as
+ * missing: a network or permission failure is thrown, so an existing note can
+ * never be written over because it couldn't be checked.
+ */
+export async function createNoteIfMissing(
+  dir: FileSystemDirectoryHandle,
+  id: string,
+  content: string,
+): Promise<boolean> {
+  const { parentPath, name } = splitPath(id)
+  const parent = await getDirByPath(dir, parentPath, true)
+  try {
+    await parent.getFileHandle(name)
+    return false
+  } catch (err) {
+    if (!(err instanceof DOMException) || err.name !== 'NotFoundError') throw err
+  }
+  await writeRaw(parent, name, content)
+  return true
+}
+
 /** Create a new note in `folderPath` (root if empty). */
 export async function createNote(
   dir: FileSystemDirectoryHandle,

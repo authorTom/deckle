@@ -14,6 +14,23 @@ a password and reach it by a host name.
 
 ### Added
 
+- **Type `/` to insert anything.** At the start of a line or after a space,
+  `/` opens a menu of headings, lists, a checklist, a quote, a code block, a
+  table, a divider, a link to a note, an image or file, and today's date —
+  filter it by typing, pick with `Enter`. Each entry shows its Markdown
+  shorthand. A slash inside a word (`and/or`) is left alone, and `Esc` keeps
+  the slash as typed.
+- **Paste or drop images and files into a note.** They are saved beside the
+  note in an `Attachments` folder and appear in it — images in place, other
+  files as a `[[link]]` — through an ordinary relative link, so the note reads
+  the same in any other editor. A pasted screenshot is named for when it was
+  pasted (`Pasted image 2026-12-03 170509.png`); a name already taken gets a
+  number rather than replacing anything. Text copied from a spreadsheet or
+  word processor still pastes as text.
+- **Today's note, and a new note from anywhere.** `Ctrl`/`Cmd`+`Shift`+`D` (or
+  *Open today's note* in the palette) opens `Journal/YYYY-MM-DD.md`, made with
+  the day as its heading the first time. `Ctrl`/`Cmd`+`Alt`+`N` starts a new
+  note without first finding the note list.
 - **A Today card in the sidebar.** How far through today's tasks you are, as a
   segmented bar, with the next one to do. Click it to open Tasks on Today. It
   counts what the Today view counts, and hides when nothing is due.

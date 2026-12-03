@@ -7,6 +7,7 @@ import {
   Activity,
   Bookmark,
   Bot,
+  CalendarDays,
   Columns2,
   FileDown,
   FolderInput,
@@ -38,6 +39,8 @@ import type { ToastTone } from '../hooks/useToast'
 
 export interface CommandContext {
   createNote: () => unknown
+  /** Open today's note in Journal/, making it first if need be. */
+  openDailyNote: () => void
   setSidebarOpen: (open: boolean) => void
   splitId: string | null
   toggleSplit: () => void
@@ -78,6 +81,7 @@ export interface CommandContext {
 export function buildCommands(ctx: CommandContext): Command[] {
   const {
     createNote,
+    openDailyNote,
     setSidebarOpen,
     splitId,
     toggleSplit,
@@ -119,8 +123,17 @@ export function buildCommands(ctx: CommandContext): Command[] {
       id: 'new-note',
       label: 'New note',
       icon: Plus,
+      hint: 'Ctrl/Cmd+Alt+N',
       keywords: 'create add file',
       run: () => void createNote(),
+    },
+    {
+      id: 'daily-note',
+      label: "Open today's note",
+      icon: CalendarDays,
+      hint: 'Ctrl/Cmd+Shift+D',
+      keywords: 'daily journal diary log today date',
+      run: openDailyNote,
     },
     {
       id: 'new-folder',

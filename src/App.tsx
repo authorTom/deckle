@@ -124,6 +124,8 @@ export default function App() {
     loginServer,
     signOutServer,
     createNote,
+    openDailyNote,
+    attachFiles,
     createFolder,
     deleteFolder,
     renameFolder,
@@ -392,6 +394,28 @@ export default function App() {
     if (saveError) showToast(saveError, 'danger')
   }, [saveError, showToast])
 
+  // Files pasted or dropped into a note. A failure says so, and the note is
+  // left as it was rather than pointing at a file that was never saved.
+  const attachToNote = useCallback(
+    async (noteId: string, files: File[]): Promise<string[]> => {
+      try {
+        return await attachFiles(noteId, files)
+      } catch {
+        showToast(
+          files.length === 1 ? `Couldn't save ${files[0].name || 'the file'}` : `Couldn't save those ${files.length} files`,
+          'danger',
+        )
+        return []
+      }
+    },
+    [attachFiles, showToast],
+  )
+
+  const openToday = useCallback(() => {
+    if (compact) closeOverlays()
+    openDailyNote().catch(() => showToast("Couldn't open today's note", 'danger'))
+  }, [openDailyNote, compact, closeOverlays, showToast])
+
   const addTaskFromText = useCallback(
     (text: string) => {
       const title = text.replace(/\s+/g, ' ').trim().slice(0, 300)
@@ -467,6 +491,11 @@ export default function App() {
       if (!captureSelectionTask()) toggleTasks()
     },
     showShortcuts: () => setShortcutsOpen(true),
+    newNote: () => {
+      if (compact) closeOverlays()
+      void createNote()
+    },
+    dailyNote: openToday,
     closeTab: () => {
       if (activeId) closeTab(activeId)
     },
@@ -797,6 +826,7 @@ export default function App() {
   const commands = useMemo(() => {
     return buildCommands({
       createNote,
+      openDailyNote: openToday,
       setSidebarOpen,
       splitId,
       toggleSplit,
@@ -835,6 +865,7 @@ export default function App() {
     })
   }, [
     createNote,
+    openToday,
     toggleSplit,
     splitId,
     toggleFocus,
@@ -1041,6 +1072,7 @@ export default function App() {
         onCloseSplit={() => setSplitId(null)}
         onContentChange={saveContent}
         onLeaveNote={nameNoteAfterHeading}
+        onAttachFiles={attachToNote}
         shouldClaimFocus={shouldClaimFocus}
         onOpenNote={handleOpenInPane}
         onTitleCommit={handleRenameNote}

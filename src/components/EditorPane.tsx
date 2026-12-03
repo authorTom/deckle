@@ -3,6 +3,7 @@ import { useEditor, EditorContent, type Editor as TiptapEditor } from '@tiptap/r
 import { BubbleMenu } from '@tiptap/react/menus'
 import { BookmarkPlus, SquareCheckBig, X } from 'lucide-react'
 import WikilinkSuggest from './WikilinkSuggest'
+import SlashMenu from './SlashMenu'
 import Outline from './Outline'
 import Backlinks from './Backlinks'
 import NoteProperties from './NoteProperties'
@@ -22,6 +23,9 @@ import {
 import type { LibraryFile } from '../fs/library'
 import { timeAgo } from '../lib/format'
 import { PHONE_QUERY } from '../hooks/useMediaQuery'
+import { attachmentSrc, filesFrom, isImageFile } from '../lib/attachments'
+import { TextSelection } from '@tiptap/pm/state'
+import type { JSONContent } from '@tiptap/core'
 
 /**
  * The bubble menu's settings, kept as constants: TipTap 3's BubbleMenu sends a
@@ -69,6 +73,30 @@ interface EditorPaneProps {
   shouldClaimFocus?: () => boolean
   /** Rename the note's file, from the name field in its breadcrumb. */
   onRename: (noteId: string, name: string) => void
+  /**
+   * Save files pasted, dropped or picked into the note beside it. Resolves to
+   * the ids they were saved under — empty when nothing was saved.
+   */
+  onAttachFiles?: (noteId: string, files: File[]) => Promise<string[]>
+}
+
+/** What goes into the note for each saved attachment: an image, or a link. */
+function attachmentContent(noteId: string, ids: string[]): JSONContent[] {
+  const out: JSONContent[] = []
+  ids.forEach((id, i) => {
+    if (i > 0) out.push({ type: 'text', text: ' ' })
+    const name = id.slice(id.lastIndexOf('/') + 1)
+    if (isImageFile(name)) {
+      out.push({
+        type: 'image',
+        attrs: { src: attachmentSrc(noteId, id), alt: name.replace(/\.[^.]+$/, '') },
+      })
+    } else {
+      // The whole path: an attachment's bare name can match a file elsewhere.
+      out.push({ type: 'text', text: `[[${id}]]` })
+    }
+  })
+  return out
 }
 
 /** Words in a document, counted the way a reader would: runs of non-space. */
@@ -109,6 +137,7 @@ export default function EditorPane({
   onLeaveNote,
   shouldClaimFocus,
   onRename,
+  onAttachFiles,
 }: EditorPaneProps) {
   // The wikilink extension is built once, but resolution has to see the current
   // note list — so it reads through refs rather than being rebuilt per render.
@@ -139,6 +168,49 @@ export default function EditorPane({
     imageUrls.current.push(url)
     return url
   }, [])
+
+  // Files pasted, dropped or picked into the note. While one is being chosen
+  // or saved, leaving the editor mustn't rename an untitled note: the rename
+  // remounts this pane, and the file would land with nowhere to go.
+  const onAttachRef = useRef(onAttachFiles)
+  onAttachRef.current = onAttachFiles
+  const saving = useRef(false)
+  const picking = useRef(false)
+  const attaching = () => saving.current || picking.current
+  const editorRef = useRef<TiptapEditor | null>(null)
+  const attach = useCallback(async (files: File[]) => {
+    const save = onAttachRef.current
+    if (!save || !files.length) return
+    saving.current = true
+    const id = noteIdRef.current
+    try {
+      const ids = await save(id, files)
+      const ed = editorRef.current
+      if (!ids.length || !ed || ed.isDestroyed) return
+      ed.chain().focus().insertContent(attachmentContent(id, ids)).run()
+    } finally {
+      saving.current = false
+    }
+  }, [])
+  const attachRef = useRef(attach)
+  attachRef.current = attach
+
+  const fileInput = useRef<HTMLInputElement>(null)
+  const pickFiles = useCallback(() => {
+    if (!onAttachRef.current) return
+    picking.current = true
+    // A cancelled picker sends no change event; the window getting focus back
+    // is the only sign the dialog has gone. (A chosen file's save keeps the
+    // pane from renaming by itself, through `saving`.)
+    const settle = () => {
+      setTimeout(() => {
+        picking.current = false
+      }, 300)
+    }
+    window.addEventListener('focus', settle, { once: true })
+    fileInput.current?.click()
+  }, [])
+  const slashApp = useMemo(() => ({ pickFiles }), [pickFiles])
 
   // Front matter never reaches ProseMirror, which would read the fence as a
   // rule and a heading and write that back. It is held here, shown above the
@@ -180,6 +252,31 @@ export default function EditorPane({
         'aria-multiline': 'true',
         'aria-label': paneLabel ? `${paneLabel} — note text` : 'Note text',
       },
+      // A screenshot or a file pasted in is saved beside the note and shown in
+      // it. Pasted text — even text that came with a picture of itself, as
+      // spreadsheet cells do — is left to the editor.
+      handlePaste: (_view, event) => {
+        const files = filesFrom(event.clipboardData)
+        if (!files.length || !onAttachRef.current) return false
+        event.preventDefault()
+        void attachRef.current(files)
+        return true
+      },
+      handleDrop: (view, event, _slice, moved) => {
+        if (moved) return false
+        const files = filesFrom(event.dataTransfer)
+        if (!files.length || !onAttachRef.current) return false
+        event.preventDefault()
+        // Put the caret where the files were let go, so they land there.
+        const at = view.posAtCoords({ left: event.clientX, top: event.clientY })
+        if (at) {
+          view.dispatch(
+            view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(at.pos))),
+          )
+        }
+        void attachRef.current(files)
+        return true
+      },
     },
     onUpdate: ({ editor, transaction }) => {
       // Code blocks being coloured in once their languages load: no edit.
@@ -190,8 +287,12 @@ export default function EditorPane({
     // Leaving the note is the safe moment to let it take its name from its own
     // first heading: doing it mid-keystroke would rename the file, change the
     // note's id, and remount this pane under the user's hands.
-    onBlur: ({ editor }) => onLeaveNote?.(noteId, serialize(editor)),
+    onBlur: ({ editor }) => {
+      if (attaching()) return
+      onLeaveNote?.(noteId, serialize(editor))
+    },
   })
+  editorRef.current = editor
 
   /** New properties from the strip: saved with the text as it stands. */
   const changeFrontmatter = (next: string) => {
@@ -461,6 +562,23 @@ export default function EditorPane({
       </div>
 
       <WikilinkSuggest editor={editor} notes={notes} noteId={noteId} />
+      <SlashMenu editor={editor} app={slashApp} />
+      {onAttachFiles && (
+        <input
+          ref={fileInput}
+          type="file"
+          multiple
+          hidden
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(e) => {
+            const files = Array.from(e.currentTarget.files ?? [])
+            e.currentTarget.value = ''
+            picking.current = false
+            if (files.length) void attach(files)
+          }}
+        />
+      )}
     </div>
   )
 }

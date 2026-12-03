@@ -38,6 +38,8 @@ function groups(mod: string): Group[] {
       items: [
         { keys: [mod, 'K'], what: 'Command palette — every command, and any note by name' },
         { keys: ['?'], what: 'This list' },
+        { keys: [mod, ALT_KEY, 'N'], what: 'New note' },
+        { keys: [mod, 'Shift', 'D'], what: "Today's note, in Journal — made if it isn't there yet" },
         { keys: [mod, 'Shift', 'F'], what: 'Focus mode: hide everything but the page' },
         { keys: [mod, 'Shift', 'A'], what: 'Capture the selection as a task, or open the planner' },
         { keys: [mod, 'Shift', 'W'], what: 'Close the current tab' },
@@ -47,11 +49,13 @@ function groups(mod: string): Group[] {
     {
       title: 'Writing',
       items: [
+        { keys: ['/'], what: 'Insert anything: headings, lists, a table, a divider, an image, the date' },
         { keys: ['#', '##', '###'], what: 'Headings — type the hashes and a space' },
         { keys: ['-', '1.', '[]'], what: 'Bulleted, numbered and task lists' },
         { keys: ['>'], what: 'Quote' },
         { keys: ['```'], what: 'Code block' },
         { keys: ['[['], what: 'Link to another note by name' },
+        { keys: ['Paste', 'Drop'], what: 'An image or file goes into the note, saved beside it in Attachments' },
         { keys: [mod, 'B'], what: 'Bold' },
         { keys: [mod, 'I'], what: 'Italic' },
       ],
