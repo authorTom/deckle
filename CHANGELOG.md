@@ -93,11 +93,12 @@ a password and reach it by a host name.
 - **Sheets on a desk.** The note, the sidebar and the side panel are separate
   rounded sheets with soft shadows on a tinted background, instead of columns
   divided by lines. Focus mode and phones still fill the screen.
-- **The sidebar is a dark panel** in every palette, with the library at the
-  top (click it to switch library), a switcher for Notes, Tasks, Activity,
-  Saved and Agents, search beside a New note button, coloured initials for
-  folders, and import, export and the Recycle Bin behind the settings button
-  at the bottom. Projects is still in the side panel's own tabs.
+- **A new sidebar.** A sheet a shade darker than the page, lit by a soft glow
+  across its top. The library is at the top (click it to switch library),
+  then a switcher for Notes, Tasks, Activity, Saved and Agents, search beside
+  a New note button, and coloured initials for folders. Import, export and the
+  Recycle Bin are behind the settings button at the bottom. Projects is still
+  in the side panel's own tabs.
 - **One header row above a note.** Tabs sit in the top bar beside Activity,
   Split and the menu. The light and dark toggle is in the menu. To rename a
   note's file, edit its name in the line above the title, which also shows its
