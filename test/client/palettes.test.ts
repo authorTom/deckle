@@ -15,8 +15,40 @@ function parse(file: string): { selector: string; tokens: Tokens }[] {
   const out: { selector: string; tokens: Tokens }[] = []
   for (const block of css.matchAll(/(:root[^{]*)\{([^}]*)\}/g)) {
     const tokens: Tokens = {}
-    for (const [, name, value] of block[2].matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{3,8})\s*;/g)) tokens[name] = value
+    // A hex, or a straight reference to another token (the sidebar's --panel-*
+    // names point at the page's). References are resolved once the cascade
+    // for a palette is assembled, in `resolve`.
+    for (const [, name, value] of block[2].matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{3,8}|var\(--[\w-]+\)|color-mix\([^;]+\))\s*;/g)) {
+      tokens[name] = value
+    }
     out.push({ selector: block[1].trim(), tokens })
+  }
+  return out
+}
+
+/**
+ * Resolve a token to a hex, as the browser would: follow var(--x) references,
+ * and work out `color-mix(in srgb, var(--a) N%, var(--b))` — the one form of
+ * mix the palettes use, the sidebar's tint of the page.
+ */
+function resolve(t: Tokens): Tokens {
+  const value = (name: string, depth = 0): string | undefined => {
+    const raw = t[name]
+    if (!raw || depth > 8) return undefined
+    if (raw.startsWith('#')) return raw
+    if (raw.startsWith('var(')) return value(raw.slice(6, -1), depth + 1)
+    const mix = raw.match(/^color-mix\(in srgb, var\(--([\w-]+)\) (\d+)%, var\(--([\w-]+)\)\)$/)
+    if (!mix) return undefined
+    const [a, b] = [value(mix[1], depth + 1), value(mix[3], depth + 1)]
+    if (!a || !b) return undefined
+    const p = Number(mix[2]) / 100
+    const [x, y] = [rgb(a), rgb(b)]
+    return '#' + x.map((v, i) => Math.round(v * p + y[i] * (1 - p)).toString(16).padStart(2, '0')).join('')
+  }
+  const out: Tokens = {}
+  for (const name of Object.keys(t)) {
+    const v = value(name)
+    if (v) out[name] = v
   }
   return out
 }
@@ -27,14 +59,14 @@ function palettes(): { name: string; t: Tokens }[] {
   const light = base.find((b) => b.selector === ':root')!.tokens
   const dark = { ...light, ...base.find((b) => b.selector === ":root[data-theme='dark']")!.tokens }
   const out = [
-    { name: 'deckle light', t: light },
-    { name: 'deckle dark', t: dark },
+    { name: 'deckle light', t: resolve(light) },
+    { name: 'deckle dark', t: resolve(dark) },
   ]
   for (const { selector, tokens } of parse('themes.css')) {
     const palette = selector.match(/data-palette='(\w+)'/)?.[1]
     if (!palette || !('bg' in tokens)) continue
     const isDark = selector.includes("data-theme='dark'")
-    out.push({ name: `${palette} ${isDark ? 'dark' : 'light'}`, t: { ...(isDark ? dark : light), ...tokens } })
+    out.push({ name: `${palette} ${isDark ? 'dark' : 'light'}`, t: resolve({ ...(isDark ? dark : light), ...tokens }) })
   }
   return out
 }
@@ -91,6 +123,11 @@ const FLOOR: [string, string, number, string][] = [
     ['panel-accent', surface, 4.5, 'the active mark on the panel'],
   ]),
   ['panel-accent-contrast', 'panel-accent', 4.5, 'the label inside a filled panel button'],
+  // The glow across the top of the panel: the library's name and location sit on it.
+  ...(['panel-glow-1', 'panel-glow-2'] as const).flatMap((glow): [string, string, number, string][] => [
+    ['panel-text', glow, 7, 'the library name under the glow'],
+    ['panel-muted', glow, 4.5, 'the library location under the glow'],
+  ]),
 ]
 
 describe('the Contrast Floor Rule (DESIGN.md)', () => {

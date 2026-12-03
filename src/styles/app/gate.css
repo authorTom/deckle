@@ -57,8 +57,8 @@
 }
 
 /* Mark over wordmark: a masthead, which is what the top of a first screen
-   wants to be. The tile carries the panel's colours, so in every palette it
-   matches the sidebar the library opens into. */
+   wants to be. The tile is the same accent square as the sidebar's library
+   mark, so the first screen and the app it opens into share one emblem. */
 .gate-masthead {
   display: flex;
   flex-direction: column;
@@ -73,8 +73,8 @@
   width: 64px;
   height: 64px;
   border-radius: var(--radius-lg);
-  background: var(--panel-bg);
-  color: var(--panel-accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
   box-shadow: var(--shadow);
 }
 

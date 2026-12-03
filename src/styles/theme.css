@@ -185,37 +185,49 @@
     0 14px 32px -10px rgba(50, 50, 93, 0.14);
 
   /* ---- Sidebar panel ----
-   * The left sidebar is a dark navy panel in both modes: a fixed piece of
-   * furniture beside the sheet rather than more of the page. It gets its own
-   * set so text on it is checked against its own background, and so each
-   * palette can dress it in its own darkest colour. Every --panel-text,
-   * --panel-muted, --panel-faint and --panel-accent is held at 4.5:1 or better
-   * against --panel-bg, --panel-raise and --panel-hover. */
-  --panel-bg: #0a2540;
-  --panel-raise: #0f2e50; /*  cards and controls on the panel */
-  --panel-hover: #15375f;
-  --panel-line: #1c426e;
-  --panel-text: #ffffff;
-  --panel-muted: #adbdcc;
-  --panel-faint: #8fa0b4;
-  --panel-accent: #a9a4ff;
-  --panel-accent-contrast: #0a2540;
-
-  /* Derived for the panel, so every palette gets them without restating them.
-   * The page's danger red and light-mode priorities are tuned for white paper
-   * and fall to 2–3:1 on a dark panel; mixed toward the panel's own text the
-   * red holds 3:1 or better for the icons that use it. Priority rings on the
-   * panel use the dark-mode set, since the panel is dark in both modes. */
-  --panel-danger: color-mix(in srgb, var(--danger) 55%, var(--panel-text));
-  --panel-priority-1: #ff8cb8;
-  --panel-priority-2: #ffb86b;
-  --panel-priority-3: #80e9ff;
+   * The sidebar is a sheet on the desk like the note, a shade darker than it.
+   * It was a dark navy panel for a while and read as heavy furniture bolted to
+   * the side of a light page; in the page's own colours it was too plain to
+   * tell from the note. A tint of the page's ink sits between: its own
+   * surface, still the same paper.
+   *
+   * Mixed from each palette's own colours, so every palette gets a sidebar in
+   * character with nothing restated. Controls on it (search, the Today card,
+   * the chosen section) are raised to the page's paper, so they lift off the
+   * tint. The palette test holds the panel's text to the same floors as the
+   * page's. */
+  --panel-bg: color-mix(in srgb, var(--bg) 95%, var(--text));
+  --panel-raise: var(--bg); /* cards and controls on the panel */
+  --panel-hover: color-mix(in srgb, var(--bg) 93%, var(--text));
+  --panel-line: var(--border);
+  --panel-text: var(--text);
+  --panel-muted: var(--text-muted);
+  --panel-faint: var(--text-faint);
+  --panel-accent: var(--accent);
+  --panel-accent-contrast: var(--accent-contrast);
+  --panel-danger: var(--danger);
+  /* A light from above: two soft glows across the top of the panel — the
+   * accent from the left, a cooler cyan from the right — fading out before the
+   * library list begins. Static, and faint on purpose: the panel should look
+   * lit, not painted.
+   *
+   * Each glow keeps the panel's lightness and only shifts its hue: its colour
+   * is the hue mixed into the page's paper, not laid over the panel's darker
+   * tint, so text under it stays as legible as on the panel itself. The
+   * palette test checks text on both glow colours in every palette. */
+  --panel-glow-1: color-mix(in srgb, var(--accent) 12%, var(--bg));
+  --panel-glow-2: color-mix(in srgb, var(--badge-1) 22%, var(--bg));
+  --panel-wash: radial-gradient(ellipse 300px 220px at 0% 0%, var(--panel-glow-1), transparent),
+    radial-gradient(ellipse 260px 200px at 100% 0%, var(--panel-glow-2), transparent);
+  --panel-priority-1: var(--priority-1);
+  --panel-priority-2: var(--priority-2);
+  --panel-priority-3: var(--priority-3);
 
   /* ---- Folder badges ----
    * Six colours a folder's initial sits on in the sidebar, picked by a hash
    * of its path so a folder keeps its colour. Light enough to carry navy text
-   * at 7:1 or better, and the same in every palette and mode: they sit on the
-   * panel, which is dark everywhere. Mono restates them in grey. */
+   * at 7:1 or better, and the same in every palette and mode — a small lit
+   * swatch on either a light or a dark sheet. Mono restates them in grey. */
   --badge-1: #80e9ff;
   --badge-2: #ffb86b;
   --badge-3: #ff8cb8;
@@ -274,22 +286,21 @@
   --danger: #ff7a93;
   --shadow: 0 2px 5px -1px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 2px 5px -1px rgba(0, 0, 0, 0.35), 0 14px 32px -10px rgba(0, 0, 0, 0.5);
+  /* In the dark the shade goes the other way: halfway from the note down to
+     the desk, with its controls raised to the page's lifted surface. */
+  --panel-bg: color-mix(in srgb, var(--bg) 50%, var(--bg-app));
+  --panel-raise: var(--bg-elevated);
+  --panel-hover: var(--bg-hover);
+  /* The glows mix into the desk rather than the page, and a little thinner:
+     light hues on a dark ground carry further, and pale text has less room. */
+  --panel-glow-1: color-mix(in srgb, var(--accent) 20%, var(--bg-app));
+  --panel-glow-2: color-mix(in srgb, var(--badge-1) 9%, var(--bg-app));
   --field-ring: inset 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, 0.2);
   --field-ring-focus: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft);
   /* A step lighter than the page, and a hairline, so a dialog reads as lifted
      off a dark page rather than as a hole in it. */
   --float-bg: var(--bg-elevated);
   --float-border: var(--border);
-
-  --panel-bg: #04121f;
-  --panel-raise: #0a1f36;
-  --panel-hover: #10273f;
-  --panel-line: #17304d;
-  --panel-text: #f6f9fc;
-  --panel-muted: #adbdcc;
-  --panel-faint: #8fa0b4;
-  --panel-accent: #a9a4ff;
-  --panel-accent-contrast: #0a2540;
 
   /* Lifted for a dark page; the meaning of each is unchanged. */
   --priority-1: #ff8cb8;
