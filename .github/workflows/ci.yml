@@ -26,22 +26,34 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+# Read-only by default. Nothing here publishes; the image workflow asks for its
+# own write access.
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    # The default is six hours. A healthy run takes a couple of minutes.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          # Matches the Dockerfile's build stage, so a build that passes here
-          # is a build that passes in the image.
-          node-version: 22
+          # .nvmrc holds the same major as the Dockerfile's build stage, so a
+          # build that passes here is a build that passes in the image.
+          node-version-file: .nvmrc
           cache: npm
 
       # `ci`, not `install`: it installs exactly what package-lock.json pins and
       # fails if the two have drifted, which is the point of running it here.
       - run: npm ci
+
+      # Only what ships: the server has no dependencies, and the app's are
+      # bundled into dist/. Dev tooling advisories are left to Dependabot, so a
+      # new one in the test runner doesn't block an unrelated change.
+      - run: npm audit --omit=dev --audit-level=high
 
       # The server through its real HTTP handler, the API, every storage path,
       # the assistant's tools and autosave. Before the build, because a failing

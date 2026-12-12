@@ -1,0 +1,28 @@
+# Weekly update PRs, so security fixes in dependencies arrive without anyone
+# having to remember to run `npm audit`. Minor and patch bumps are grouped into
+# one PR per ecosystem to keep the noise down; majors still come one at a time,
+# because those are the ones worth reading the changelog for.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # The node:22-alpine base image in the Dockerfile.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
