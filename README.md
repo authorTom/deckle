@@ -69,11 +69,6 @@ Open **<http://localhost:8080>**, choose **On this server** and enter your passw
 
 To update, run `docker compose pull && docker compose up -d`.
 
-> [!NOTE]
-> This page describes the latest code. Briefs, the review queue, the `/` menu and
-> the new design are not in a numbered release yet. To try them now, add
-> `DECKLE_IMAGE=ghcr.io/authortom/deckle:edge` to `.env`.
-
 > [!IMPORTANT]
 > Without a password, anyone who can reach the port can read and change your
 > notes. Use HTTPS if Deckle is reachable from other machines. See
@@ -116,7 +111,7 @@ includes a ready-made skill and a scheduled job for picking up briefs.
 | [Security](docs/security.md) | Passwords, tokens, reverse proxies, HTTPS |
 | [API and MCP](docs/api.md) | Connecting agents and scripts, REST endpoints |
 | [Hermes](integrations/hermes/README.md) | Step-by-step agent setup |
-| [Upgrading](docs/upgrading.md) | Moving from 2.x or Nib, and what version numbers mean |
+| [Upgrading](docs/upgrading.md) | Moving from 3.x, 2.x or Nib, and what version numbers mean |
 | [Development](docs/development.md) | Running from source, tests, how the code is organised |
 
 ## Development

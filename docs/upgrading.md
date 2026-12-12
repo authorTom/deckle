@@ -8,6 +8,24 @@ docker compose pull && docker compose up -d
 
 Check the [changelog](../CHANGELOG.md) first when the major version changes.
 
+## Upgrading from 3.x
+
+Your notes, files and API tokens carry over unchanged. Check two settings in
+`.env`:
+
+- **No password, and you open Deckle by a name** such as `notes.example.com` or a
+  Tailscale name? Add that name, or the library will refuse to load:
+  `DECKLE_ALLOWED_HOSTS=notes.example.com`. `localhost`, IP addresses and
+  password-protected libraries need no change.
+- **Behind a reverse proxy?** Set `DECKLE_TRUST_PROXY=true`, so one visitor's
+  wrong passwords can't lock everyone out.
+
+A new variable only reaches Deckle if your `compose.yaml` lists it. If yours came
+from 3.0, download the current one too, keeping any changes you made.
+
+To stay on 3.x for now, set `DECKLE_IMAGE=ghcr.io/authortom/deckle:3`. It does not
+have this release's security fixes.
+
 ## Upgrading from 2.x
 
 Deckle 3 removes the AI assistant. Nothing in your library changes: the notes
@@ -30,8 +48,7 @@ To stay on 2.x for now, set `DECKLE_IMAGE=ghcr.io/authortom/deckle:2`.
 This app was called Nib, and its configuration was named `NIB_*` — `NIB_PASSWORD`,
 `NIB_SERVER_VAULT`, and so on. Those names are still read, so pulling a new image
 over an existing `.env` keeps working, and the server logs which deprecated names
-it honoured at startup. Rename them at your convenience — they are still read in
-3.x, and dropping them will be a major release of its own, announced in the
+it honoured at startup. Rename them at your convenience — they are still read, and dropping them will be a major release of its own, announced in the
 changelog.
 
 Two things deliberately keep their old names, because changing them would move

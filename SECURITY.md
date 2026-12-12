@@ -12,7 +12,7 @@ reverse proxy) and the steps to reproduce. You should hear back within a week.
 ## Supported versions
 
 Fixes go into the newest release only. Run `:latest`, or the current major
-tag (for example `:3`), to receive them. See [Upgrading](docs/upgrading.md#versioning) for
+tag (for example `:4`), to receive them. See [Upgrading](docs/upgrading.md#versioning) for
 what each image tag tracks.
 
 ## Running Deckle safely
