@@ -10,6 +10,10 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
+      # React and its type packages only work at matching majors. Apart, each
+      # PR fails to install (npm ERESOLVE), which is how #44 and #45 broke.
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
       npm-minor-and-patch:
         update-types: [minor, patch]
 
@@ -21,8 +25,14 @@ updates:
       actions:
         patterns: ["*"]
 
-  # The node:22-alpine base image in the Dockerfile.
+  # The node:22-alpine base image in the Dockerfile. Patches and minors only:
+  # a major Node bump has to move .nvmrc, CI and engines with it, so it is a
+  # deliberate change rather than a Dependabot PR. (Without this it proposed
+  # Node 25, a short-lived odd-numbered release, not an LTS.)
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
