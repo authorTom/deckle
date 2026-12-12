@@ -1,0 +1,10 @@
+# Normalise line endings, so a checkout on Windows commits LF like everyone else.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+
+# Generated. Collapsed in diffs and left out of language statistics.
+package-lock.json linguist-generated=true -diff
