@@ -1,0 +1,49 @@
+name: Bug report
+description: Something in Deckle isn't working as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. For a security problem, please don't open an issue: see [SECURITY.md](https://github.com/authorTom/deckle/blob/main/SECURITY.md).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a note
+        2. ...
+  - type: input
+    id: version
+    attributes:
+      label: Deckle version or image tag
+      description: Printed in the container's startup log, e.g. 3.0.0 or :edge.
+    validations:
+      required: true
+  - type: dropdown
+    id: library
+    attributes:
+      label: Where are your notes stored?
+      options:
+        - On this server (server library)
+        - A folder on my computer
+        - In the browser
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: e.g. Chrome 131 on Windows, Safari on iPhone
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Container logs, browser console errors or screenshots. Remove any passwords or tokens first.
