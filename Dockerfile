@@ -1,5 +1,5 @@
 # ---- Build stage -------------------------------------------------------------
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /app
 # Install dependencies first so they cache independently of source changes.
 COPY package.json package-lock.json ./
@@ -13,7 +13,7 @@ RUN npm run build
 # adds the optional server library — notes stored as .md files inside the
 # container instead of on the user's device. The server uses only Node built-ins,
 # so there are no runtime dependencies to install.
-FROM node:22-alpine
+FROM node:25-alpine
 ENV NODE_ENV=production
 WORKDIR /app
 
