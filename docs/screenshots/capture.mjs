@@ -1,133 +1,179 @@
-// Retakes the editor, tasks, bookmarks and palette README screenshots by
-// driving a real browser. The files, projects and activity screenshots show an
-// agent's work, so they are taken against a library an agent has filled —
-// through /api/v1/mcp — rather than the demo library this script expects.
+// Retakes every README screenshot:
 //
-// Pair it with make-demo-library.mjs, which builds the library it shoots. The
-// app is served through the *server library* backend on purpose: the disk
-// backend needs a folder picker, which is a native dialog no script can drive.
+//   npm run build && node docs/screenshots/capture.mjs
 //
-//   node docs/screenshots/make-demo-library.mjs /tmp/demo
-//   npm run build
-//   DECKLE_SERVER_LIBRARY=true DECKLE_LIBRARY_DIR=/tmp/demo \
-//     PORT=8099 node server/index.mjs &
-//   node docs/screenshots/capture.mjs http://127.0.0.1:8099 docs/screenshots
+// It builds a throwaway demo library (make-demo-library.mjs), serves dist/ with
+// the real server, and drives the Chrome already on your machine (CHROME_PATH
+// overrides where that is). The writing shots come first; then agent-work.mjs
+// plays an agent over MCP, and the agent shots follow. An optional argument
+// writes the images somewhere other than this folder.
 //
-// Needs playwright-core, deliberately not a dependency of this repo: it exists
-// for the two occasions a year the screenshots change. Node resolves ESM imports
-// from the importing file upwards and ignores NODE_PATH, so it has to be
-// reachable from here — the least invasive way is a link into node_modules,
-// which is gitignored:
-//
-//   npm i playwright-core --prefix /tmp/pw
-//   ln -sfn /tmp/pw/node_modules/playwright-core node_modules/playwright-core
-//
-// It drives the Chrome already on your machine rather than downloading its own;
-// override the path with CHROME_PATH.
+// The *server library* backend is used on purpose: the disk backend needs a
+// folder picker, a native dialog no script can drive.
 
-import { chromium } from 'playwright-core'
+import { execFile } from 'node:child_process'
+import fs from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
+import { chromium } from '@playwright/test'
+import { createApp } from '../../server/app.mjs'
+import { seedAgentWork } from './agent-work.mjs'
 
-const base = process.argv[2] || 'http://127.0.0.1:8099'
-const outDir = process.argv[3] || 'docs/screenshots'
+const here = path.dirname(fileURLToPath(import.meta.url))
+const outDir = path.resolve(process.argv[2] || here)
+const PORT = 8099
+const base = `http://127.0.0.1:${PORT}`
+const tokens = { hermes: 'screenshots-hermes-0123456789', claude: 'screenshots-claude-0123456789' }
 
-// 2x of 1360x950 — matches the resolution the originals were taken at, which is
-// what keeps the README images crisp on high-DPI screens.
+// Captured at 2x, which keeps the images crisp on high-DPI screens.
 const VIEWPORT = { width: 1360, height: 950 }
-const SCALE = 2
 
-const CHROME =
-  process.env.CHROME_PATH ||
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+// ---- A throwaway library, and the real server over it -----------------------
 
-const browser = await chromium.launch({ executablePath: CHROME })
-const page = await browser.newPage({
-  viewport: VIEWPORT,
-  deviceScaleFactor: SCALE,
+const library = await fs.mkdtemp(path.join(os.tmpdir(), 'deckle-shots-'))
+await promisify(execFile)(process.execPath, [path.join(here, 'make-demo-library.mjs'), library])
+const app = createApp({
+  DECKLE_SERVER_LIBRARY: 'true',
+  DECKLE_LIBRARY_DIR: library,
+  DECKLE_PUBLIC_DIR: path.resolve(here, '../../dist'),
+  DECKLE_API_TOKENS: `hermes:rw:${tokens.hermes},claude-code:rw:${tokens.claude}`,
+  PORT: String(PORT),
+})
+await app.init()
+await new Promise((resolve, reject) => {
+  app.server.once('error', reject)
+  app.server.listen(PORT, '127.0.0.1', resolve)
 })
 
-/** Screenshots settle better with a beat after the last interaction. */
-const settle = (ms = 450) => page.waitForTimeout(ms)
+const browser = await chromium.launch(
+  process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
+)
 
-async function shot(name) {
-  // Park the cursor off every control first. Rows and buttons reveal hover
-  // affordances — a tree row grows rename and delete icons — and a cursor
-  // resting wherever the last click landed puts them in the picture.
+/** A fresh browser profile with the server library open. */
+async function open(theme) {
+  const context = await browser.newContext({
+    viewport: VIEWPORT,
+    deviceScaleFactor: 2,
+    colorScheme: theme,
+    reducedMotion: 'reduce',
+  })
+  const page = await context.newPage()
+  // Not networkidle: the app holds a live-updates stream open.
+  await page.goto(base)
+  await page.getByRole('button', { name: /On this server/ }).click()
+  await treeRow(page, 'Welcome').waitFor()
+  return page
+}
+
+const treeRow = (page, label) => page.locator('.tree-label').getByText(label, { exact: true }).first()
+const section = (page, name) => page.getByRole('tab', { name }).first().click()
+
+/** Open a folder unless `child` already shows; clicking an open one would shut it. */
+async function reveal(page, folder, child) {
+  if (await treeRow(page, child).count()) return
+  await treeRow(page, folder).click()
+  await treeRow(page, child).waitFor()
+}
+
+/** Show the agent's project with its Briefs folder shut, so its files fit on screen. */
+async function openProject(page) {
+  await reveal(page, 'Projects', 'Home energy upgrade')
+  await reveal(page, 'Home energy upgrade', 'Findings')
+  if (await treeRow(page, 'Brief').count()) await treeRow(page, 'Briefs').click()
+}
+
+/** Close a tab the app opened by itself: the first note in the library. */
+async function closeTab(page, name) {
+  const close = page.locator(`[title="Close ${name}"]`)
+  if (await close.count()) await close.first().click({ force: true })
+}
+
+async function openNotes(page, ...labels) {
+  for (const label of labels) {
+    await treeRow(page, label).click()
+    await page.waitForTimeout(400)
+  }
+}
+
+async function command(page, name) {
+  await page.keyboard.press('ControlOrMeta+k')
+  await page.getByRole('dialog', { name: 'Command palette' }).getByRole('combobox').fill(name)
+  await page.keyboard.press('Enter')
+}
+
+async function shot(page, name) {
+  // Park the cursor off every control: rows and buttons reveal hover controls.
   await page.mouse.move(VIEWPORT.width - 4, VIEWPORT.height - 4)
-  await settle()
-  await page.screenshot({ path: `${outDir}/${name}.png` })
+  await page.evaluate(() => {
+    if (!document.querySelector('[role="dialog"]')) document.activeElement?.blur()
+  })
+  await page.waitForTimeout(900)
+  await page.screenshot({ path: path.join(outDir, `${name}.png`) })
   console.log(`  ✓ ${name}.png`)
 }
 
-// ---- Connect to the library -------------------------------------------------
+try {
+  // ---- Writing, tasks and bookmarks -----------------------------------------
 
-await page.goto(base, { waitUntil: 'networkidle' })
+  let page = await open('light')
+  await reveal(page, 'Projects', 'Product launch plan')
+  await reveal(page, 'Reading', 'Atomic Habits')
+  // Opened in this order, Welcome ends up active with the others behind it.
+  await openNotes(page, 'Product launch plan', 'Atomic Habits', 'Welcome')
+  await page.locator('.backlinks-head').first().waitFor()
+  await shot(page, 'editor')
 
-// First load offers a choice of backend when a server library is available.
-const serverOption = page.locator('button', { hasText: 'On this server' })
-if (await serverOption.count()) {
-  await serverOption.first().click()
+  await section(page, 'Tasks')
+  await page.locator('button', { hasText: 'Upcoming' }).first().click()
+  await shot(page, 'tasks')
+
+  // The first bookmark is expanded so its comment box shows.
+  await section(page, 'Saved')
+  await page.locator('.bm-title').first().click()
+  await shot(page, 'bookmarks')
+  await page.context().close()
+
+  page = await open('dark')
+  await openNotes(page, 'Welcome')
+  await page.keyboard.press('ControlOrMeta+k')
+  await page.getByRole('dialog', { name: 'Command palette' }).waitFor()
+  await shot(page, 'palette')
+  await page.context().close()
+
+  // ---- An agent's work ------------------------------------------------------
+
+  await seedAgentWork({ base, tokens, browser })
+
+  page = await open('light')
+  await openProject(page)
+  await openNotes(page, 'Quotes.xlsx')
+  await closeTab(page, 'Brief')
+  await page.getByText('Harbour Renewables').first().waitFor()
+  await shot(page, 'files')
+
+  await openNotes(page, 'Findings')
+  await section(page, 'Agents')
+  await page.locator('.brief-card').first().waitFor()
+  await shot(page, 'agents')
+
+  await command(page, 'Projects')
+  await page.getByLabel('Status of Home energy upgrade').waitFor()
+  await shot(page, 'projects')
+  await page.context().close()
+
+  page = await open('dark')
+  await openProject(page)
+  await openNotes(page, 'Findings')
+  await closeTab(page, 'Brief')
+  await section(page, 'Activity')
+  await page.locator('.activity-item').first().waitFor()
+  await shot(page, 'activity')
+} finally {
+  await browser.close()
+  app.closeStreams()
+  app.server.closeAllConnections()
+  app.server.close()
+  await fs.rm(library, { recursive: true, force: true })
 }
-await page.locator('.tree-label', { hasText: 'Welcome' }).first().waitFor()
-
-/**
- * Folders do not all start expanded, so reveal one by its child rather than
- * blind-clicking it — clicking an already-open folder would collapse it.
- */
-async function reveal(folder, child) {
-  const row = page.locator('.tree-label', { hasText: child })
-  if (await row.count()) return
-  await page.locator('.tree-label', { hasText: folder }).first().click()
-  await row.first().waitFor()
-}
-
-await reveal('Projects', 'Product launch plan')
-await reveal('Reading', 'Atomic Habits')
-
-// ---- Open the three tabs, left to right -------------------------------------
-// Clicking in this order leaves Welcome active, with the other two behind it.
-
-for (const label of ['Product launch plan', 'Atomic Habits', 'Welcome']) {
-  await page.locator('.tree-label', { hasText: label }).first().click()
-  await settle(300)
-}
-
-// The backlinks panel is the point of the first shot; make sure it has resolved.
-await page.locator('.backlinks-head').first().waitFor({ timeout: 5000 })
-await shot('editor')
-
-// ---- Tasks ------------------------------------------------------------------
-
-// The sidebar's section switcher; the panel isn't open yet, so this is the only Tasks tab.
-await page.getByRole('tab', { name: 'Tasks' }).first().click()
-await page.locator('button', { hasText: 'Upcoming' }).first().click()
-await shot('tasks')
-
-// ---- Bookmarks --------------------------------------------------------------
-// The first bookmark is expanded so the comment box is visible — that field is
-// the feature the caption is about.
-
-// The sidebar's section switcher calls bookmarks "Saved".
-await page.getByRole('tab', { name: 'Saved' }).click()
-await settle(300)
-await page.locator('.bm-title').first().click()
-await shot('bookmarks')
-
-// ---- Dark mode, for the palette --------------------------------------------
-
-// Dismiss the side panel with its own close button. Clicking the sidebar's
-// Tasks icon would only switch the panel back to the tasks tab, leaving it open
-// and in shot behind the palette.
-await page.locator('[aria-label="Close panel"]').click()
-// The theme toggle lives in the top bar's menu now, not as its own button.
-await page.getByRole('button', { name: 'More actions' }).click()
-await page.getByRole('menuitem', { name: 'Dark mode' }).click()
-await settle(600)
-
-// ---- Command palette --------------------------------------------------------
-
-await page.keyboard.press('ControlOrMeta+k')
-await page.locator('[placeholder^="Type a command"]').waitFor()
-await shot('palette')
-
-await browser.close()
-console.log('done')

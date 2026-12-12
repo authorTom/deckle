@@ -3,7 +3,7 @@
 What changed in each release, written for someone deciding whether to upgrade.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); Deckle
 follows [Semantic Versioning](https://semver.org/) — see
-[Versioning](README.md#versioning) for what a major, minor and patch bump mean
+[Versioning](docs/upgrading.md#versioning) for what a major, minor and patch bump mean
 here.
 
 ## [Unreleased]
@@ -364,7 +364,7 @@ Changed** — one new setting keeps sign-in throttling working as it should.
   a proxy is the proxy: every visitor shares one counter, and ten wrong
   passwords from anyone lock everyone out for fifteen minutes. For a chain of
   proxies (Cloudflare in front of Caddy), give the number instead. See
-  [Security](README.md#security).
+  [Security](docs/security.md).
 - Completing a recurring task through `PATCH /api/v1/tasks/{id}` rolls its due
   date forward, exactly as ticking it in the app does. It used to complete the
   task and end the series.
