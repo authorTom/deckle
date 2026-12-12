@@ -77,7 +77,7 @@ export default function ProjectsView({
 
   return (
     <div className="projects-view">
-      <div className="task-nav">
+      <div className="task-projects bm-nav">
         {FILTERS.map((f) => (
           <button
             key={f.id}
@@ -192,7 +192,7 @@ export default function ProjectsView({
                   {p.tags.length > 0 && (
                     <div className="project-card-tags">
                       {p.tags.map((t) => (
-                        <span key={t} className="note-property-chip">
+                        <span key={t} className="note-tag">
                           {t}
                         </span>
                       ))}

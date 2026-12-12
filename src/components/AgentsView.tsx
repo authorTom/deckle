@@ -422,7 +422,7 @@ export default function AgentsView({
         </ul>
       )}
 
-      <div className="task-nav">
+      <div className="task-projects bm-nav">
         <button type="button" className={`task-pill${filter === 'active' ? ' active' : ''}`} onClick={() => setFilter('active')}>
           Active
           {activeCount > 0 && <span className="task-count">{activeCount}</span>}
