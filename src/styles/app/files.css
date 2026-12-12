@@ -386,7 +386,8 @@
 }
 
 /* Two classes deep, to outrank .note-property dd's ink colour. */
-.note-property .note-tag {
+.note-property .note-tag,
+.project-card-tags .note-tag {
   margin: 0;
   padding: 3px 10px;
   border-radius: var(--radius-pill);
@@ -695,6 +696,9 @@
 }
 
 .project-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-top: 6px;
 }
 
