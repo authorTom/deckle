@@ -5,7 +5,7 @@ import pkg from './package.json' with { type: 'json' }
 // has to know about Node's APIs or the test runner.
 //
 //   test/server/  the container's server, driven through its real HTTP handler
-//   test/client/  the app's library, storage, AI tooling and hooks
+//   test/client/  the app's library, storage, previews and hooks
 //
 // Most files run in Node. The React hook tests opt into jsdom per file.
 export default defineConfig({
