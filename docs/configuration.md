@@ -17,7 +17,7 @@ next to `compose.yaml`; [`.env.example`](../.env.example) is a commented templat
 | `DECKLE_SESSION_TTL_DAYS` | `30` | How long a sign-in lasts |
 | `DECKLE_TRUST_PROXY` | *(none)* | `true` behind a reverse proxy (a number for a chain of them), so sign-in throttling sees real client addresses |
 | `DECKLE_LIBRARY_DIR` | `/data` | Where the notes live inside the container |
-| `DECKLE_STATE_DIR` | `<library>/.deckle-state` | A folder Deckle keeps to itself, never served. Empty in 3.x — see [Upgrading from 2.x](upgrading.md#upgrading-from-2x) |
+| `DECKLE_STATE_DIR` | `<library>/.deckle-state` | A folder Deckle keeps to itself, never served. Empty since 3.0 — see [Upgrading from 2.x](upgrading.md#upgrading-from-2x) |
 | `DECKLE_API_TOKENS` | *(none)* | Bearer tokens for the [API and MCP server](api.md). Blank leaves both switched off |
 | `DECKLE_API_CORS_ORIGINS` | *(none)* | Origins allowed to call `/api/v1` from a browser |
 | `DECKLE_MAX_FILE_MB` | `100` | The largest single file the library accepts |
@@ -40,9 +40,9 @@ Set `DECKLE_IMAGE` in `.env` to choose how far each `docker compose pull` moves 
 | Tag | What you get |
 | --- | --- |
 | `:latest` | The newest release. The default |
-| `:3` | Newest `3.x` — fixes and new features, never a breaking change |
-| `:3.0` | Newest `3.0.x` — fixes only |
-| `:3.0.0` | Exactly that release. Never moves, so a rollback is a one-line edit |
+| `:4` | Newest `4.x` — fixes and new features, never a breaking change |
+| `:4.0` | Newest `4.0.x` — fixes only |
+| `:4.0.0` | Exactly that release. Never moves, so a rollback is a one-line edit |
 | `:edge` | The tip of `main`, unreleased. For trying things, not for deployments |
 
 See [Upgrading](upgrading.md) before crossing a major version.

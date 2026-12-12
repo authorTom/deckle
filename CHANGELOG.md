@@ -8,9 +8,14 @@ here.
 
 ## [Unreleased]
 
-Security fixes from an audit of 3.0, the review side of working with an
-agent, and a new look. **Read Changed** if you run the server library without
-a password and reach it by a host name.
+Nothing yet.
+
+## [4.0.0] — 2026-12-12
+
+Security fixes from an audit of 3.0, briefs and a review queue for working with
+an agent, and a new look. It is a major because some setups need a new setting:
+**read [Upgrading from 3.x](docs/upgrading.md#upgrading-from-3x)** if you run
+the server library without a password and reach it by a host name.
 
 ### Added
 
@@ -744,7 +749,8 @@ a command palette; light and dark mode with seven palettes; a responsive layout
 with drawers on a phone; and a token-authenticated REST API at `/api/v1`
 described by a self-served OpenAPI 3.1 document.
 
-[Unreleased]: https://github.com/authorTom/deckle/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/authorTom/deckle/compare/v4.0.0...HEAD
+[4.0.0]: https://github.com/authorTom/deckle/compare/v3.0.0...v4.0.0
 [3.0.0]: https://github.com/authorTom/deckle/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/authorTom/deckle/compare/v1.6.0...v2.0.0
 [1.6.0]: https://github.com/authorTom/deckle/compare/v1.5.1...v1.6.0
