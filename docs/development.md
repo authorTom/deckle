@@ -4,6 +4,8 @@
 
 ## Running it
 
+You need Node 22 (the version in `.nvmrc`, and the one the image builds with).
+
 ```bash
 npm install
 npm run dev      # http://localhost:5173

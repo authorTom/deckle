@@ -3,6 +3,15 @@
   "private": true,
   "version": "3.0.0",
   "type": "module",
+  "description": "A self-hosted knowledge base for you and your AI agents.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/authorTom/deckle.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -47,6 +56,6 @@
     "jsdom": "^30.0.1",
     "typescript": "^5.7.3",
     "vite": "^6.0.7",
-    "vitest": "^3.2.7"
+    "vitest": "^4.1.11"
   }
 }
