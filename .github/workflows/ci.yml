@@ -37,9 +37,9 @@ jobs:
     # The default is six hours. A healthy run takes a couple of minutes.
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           # .nvmrc holds the same major as the Dockerfile's build stage, so a
           # build that passes here is a build that passes in the image.
