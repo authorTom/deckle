@@ -25,6 +25,9 @@
 //   DECKLE_API_CORS_ORIGINS  origins allowed to call /api/v1 from a browser
 //   DECKLE_MAX_FILE_MB       largest single file the library accepts (default 100)
 //   DECKLE_PROJECTS_DIR      folder holding projects             (default Projects)
+//   DECKLE_UMAMI_SCRIPT_URL  Umami tracker to add to the page, e.g.
+//                            https://analytics.example.com/script.js
+//   DECKLE_UMAMI_WEBSITE_ID  the website's ID in that Umami (both or neither)
 //
 // The NIB_* names these replaced are still honoured; see legacy-env.mjs.
 

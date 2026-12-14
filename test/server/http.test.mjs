@@ -75,6 +75,82 @@ describe('static serving', () => {
   })
 })
 
+describe('Umami analytics', () => {
+  const SCRIPT = 'https://stats.example.com/umami/script.js'
+  const ID = '94db1cb1-74f4-4a40-ad6c-962362670409'
+  const PAGE =
+    '<!doctype html><html><head><title>Deckle</title></head><body><div id="root"></div></body></html>'
+  let s
+  beforeAll(async () => {
+    s = await startServer({
+      DECKLE_SERVER_LIBRARY: 'false',
+      DECKLE_UMAMI_SCRIPT_URL: SCRIPT,
+      DECKLE_UMAMI_WEBSITE_ID: ID,
+    })
+    await fs.writeFile(path.join(s.publicDir, 'index.html'), PAGE)
+  })
+  afterAll(() => s.close())
+
+  it('adds the tracker to the page, in <head>, on every route', async () => {
+    for (const route of ['/', '/index.html', '/some/client/route']) {
+      const html = await (await s.fetch(route)).text()
+      const tag = `<script defer src="${SCRIPT}" data-website-id="${ID}"`
+      expect(html).toContain(tag)
+      expect(html.indexOf(tag)).toBeLessThan(html.indexOf('</head>'))
+      expect(html).toContain('data-exclude-search="true"')
+      expect(html.match(/<script/g)).toHaveLength(1)
+    }
+    const head = await s.fetch('/', { method: 'HEAD' })
+    expect(Number(head.headers.get('content-length'))).toBe(
+      Buffer.byteLength((await (await s.fetch('/')).text())),
+    )
+  })
+
+  it('lets the page load the tracker and reach its server, and nothing else', async () => {
+    const csp = (await s.fetch('/')).headers.get('content-security-policy')
+    expect(csp).toContain("script-src 'self' https://stats.example.com;")
+    expect(csp).toContain("connect-src 'self' https://stats.example.com;")
+    expect(csp).not.toMatch(/(frame|object|media|default)-src[^;]*stats\.example\.com/)
+  })
+
+  it('leaves other files untouched', async () => {
+    const asset = await (await s.fetch('/assets/app-abc123.js')).text()
+    expect(asset).not.toContain('umami')
+  })
+
+  it('is off, with the policy unchanged, when not configured', async () => {
+    const plain = await startServer({ DECKLE_SERVER_LIBRARY: 'false' })
+    try {
+      const res = await plain.fetch('/')
+      expect(await res.text()).not.toContain('<script')
+      expect(res.headers.get('content-security-policy')).toContain("script-src 'self';")
+    } finally {
+      await plain.close()
+    }
+  })
+
+  it('refuses half a configuration or a malformed one', async () => {
+    const { createApp } = await import('../../server/app.mjs')
+    const quiet = { log() {}, warn() {} }
+    expect(() => createApp({ DECKLE_UMAMI_SCRIPT_URL: SCRIPT }, quiet)).toThrow(/both/)
+    expect(() => createApp({ DECKLE_UMAMI_WEBSITE_ID: ID }, quiet)).toThrow(/both/)
+    expect(() =>
+      createApp({ DECKLE_UMAMI_SCRIPT_URL: 'stats.example.com', DECKLE_UMAMI_WEBSITE_ID: ID }, quiet),
+    ).toThrow(/full address/)
+    expect(() =>
+      createApp({ DECKLE_UMAMI_SCRIPT_URL: 'javascript:alert(1)', DECKLE_UMAMI_WEBSITE_ID: ID }, quiet),
+    ).toThrow(/http/)
+    expect(() =>
+      createApp({ DECKLE_UMAMI_SCRIPT_URL: SCRIPT, DECKLE_UMAMI_WEBSITE_ID: '"><script>' }, quiet),
+    ).toThrow(/UUID/)
+  })
+
+  it('says so at startup', () => {
+    s.app.logStartup()
+    expect(s.logs.some((line) => line.includes(`Umami analytics on: ${SCRIPT}`))).toBe(true)
+  })
+})
+
 describe('server library without a password', () => {
   let s
   beforeAll(async () => {

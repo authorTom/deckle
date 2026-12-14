@@ -8,7 +8,13 @@ here.
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- **Page analytics with Umami.** Set `DECKLE_UMAMI_SCRIPT_URL` and
+  `DECKLE_UMAMI_WEBSITE_ID` and Deckle reports page views to a
+  [Umami](https://umami.is) server you run. The page's security policy opens to
+  that one server only when both are set, and Umami never sees which note is
+  open. See [Analytics](docs/configuration.md#analytics).
 
 ## [4.0.0] — 2026-12-12
 
