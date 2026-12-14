@@ -68,6 +68,10 @@ services:
       DECKLE_MAX_FILE_MB: "${DECKLE_MAX_FILE_MB:-}"
       # The folder projects live in (default "Projects").
       DECKLE_PROJECTS_DIR: "${DECKLE_PROJECTS_DIR:-}"
+      # Optional page analytics through a Umami server you run: the tracker's
+      # address and the website ID from Umami's settings. Both or neither.
+      DECKLE_UMAMI_SCRIPT_URL: "${DECKLE_UMAMI_SCRIPT_URL:-}"
+      DECKLE_UMAMI_WEBSITE_ID: "${DECKLE_UMAMI_WEBSITE_ID:-}"
       # Activity and project-log times use this zone; unset, they are UTC.
       TZ: "${TZ:-}"
       # The names this configuration had before the rename (Nib). Compose only

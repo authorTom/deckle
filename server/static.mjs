@@ -11,6 +11,7 @@ import path from 'node:path'
 import zlib from 'node:zlib'
 import { pipeline } from 'node:stream/promises'
 import { promisify } from 'node:util'
+import { injectTag } from './analytics.mjs'
 
 const gzip = promisify(zlib.gzip)
 
@@ -57,22 +58,32 @@ const GZIP_MIN_BYTES = 1024
  *     audio, video and PDFs, never for HTML.
  *   - style-src allows inline styles, which the editor and React set freely.
  *   - frame-ancestors replaces X-Frame-Options for browsers that know it.
+ *
+ * The one exception is opt-in: a Umami server named in DECKLE_UMAMI_SCRIPT_URL
+ * is added to script-src and connect-src, and only then.
  */
-export const CONTENT_SECURITY_POLICY = [
-  "default-src 'self'",
-  "script-src 'self'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https:",
-  "media-src 'self' blob:",
-  "font-src 'self' data:",
-  "connect-src 'self'",
-  "worker-src 'self' blob:",
-  "frame-src 'self' blob:",
-  "object-src 'self' blob:",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join('; ')
+export function contentSecurityPolicy({ analyticsOrigin } = {}) {
+  // With Umami analytics configured (analytics.mjs), its one origin may serve
+  // the tracker script and receive the beacon it sends. Nothing else changes.
+  const extra = analyticsOrigin ? ` ${analyticsOrigin}` : ''
+  return [
+    "default-src 'self'",
+    `script-src 'self'${extra}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' blob:",
+    "font-src 'self' data:",
+    `connect-src 'self'${extra}`,
+    "worker-src 'self' blob:",
+    "frame-src 'self' blob:",
+    "object-src 'self' blob:",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join('; ')
+}
+
+export const CONTENT_SECURITY_POLICY = contentSecurityPolicy()
 
 export const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -100,7 +111,31 @@ export function pipeFile(res, handle) {
   })
 }
 
-export function createStaticHandler(publicDir) {
+/**
+ * @param {string} publicDir the built SPA
+ * @param {{ analytics?: { origin: string, tag: string } | null }} [options]
+ *   Umami's tracker, from readUmami(), to add to the page and allow in its CSP.
+ */
+export function createStaticHandler(publicDir, { analytics = null } = {}) {
+  const securityHeaders = analytics
+    ? {
+        ...SECURITY_HEADERS,
+        'Content-Security-Policy': contentSecurityPolicy({ analyticsOrigin: analytics.origin }),
+      }
+    : SECURITY_HEADERS
+  const indexPath = path.join(publicDir, 'index.html')
+  // The page with the tracker added, keyed by mtime like the gzip cache.
+  let injected = null
+
+  async function pageBody(file) {
+    const key = `${file.abs}:${file.stat.mtimeMs}`
+    if (injected?.key !== key) {
+      const html = await fs.readFile(file.abs, 'utf8')
+      injected = { key, body: Buffer.from(injectTag(html, analytics.tag)) }
+    }
+    return injected.body
+  }
+
   // Compressed copies of small text assets, keyed by path + mtime. The asset
   // set is fixed at image build time, so this fills once and stays warm.
   const gzipCache = new Map()
@@ -141,14 +176,14 @@ export function createStaticHandler(publicDir) {
       // A missing file under /assets is a genuine 404 — serving index.html for
       // a stale hashed asset would hand the browser HTML where it expects JS.
       if (urlPath.startsWith('/assets/')) {
-        res.writeHead(404, { ...SECURITY_HEADERS, 'Content-Type': 'text/plain' })
+        res.writeHead(404, { ...securityHeaders, 'Content-Type': 'text/plain' })
         res.end('Not found')
         return
       }
       file = await resolveFile('/index.html')
       isFallback = true
       if (!file) {
-        res.writeHead(404, { ...SECURITY_HEADERS, 'Content-Type': 'text/plain' })
+        res.writeHead(404, { ...securityHeaders, 'Content-Type': 'text/plain' })
         res.end('Not found')
         return
       }
@@ -159,11 +194,27 @@ export function createStaticHandler(publicDir) {
     const immutable = !isFallback && urlPath.startsWith('/assets/')
 
     const headers = {
-      ...SECURITY_HEADERS,
+      ...securityHeaders,
       'Content-Type': type,
       'Cache-Control': immutable
         ? 'public, max-age=31536000, immutable'
         : 'no-cache',
+    }
+
+    // The page with Umami's tracker in it. A couple of kilobytes, so it goes
+    // out whole rather than through the gzip and streaming paths below.
+    if (analytics && file.abs === indexPath) {
+      let body
+      try {
+        body = await pageBody(file)
+      } catch {
+        res.writeHead(404, { ...securityHeaders, 'Content-Type': 'text/plain' })
+        res.end('Not found')
+        return
+      }
+      res.writeHead(200, { ...headers, 'Content-Length': body.length })
+      res.end(req.method === 'HEAD' ? undefined : body)
+      return
     }
 
     if (req.method === 'HEAD') {
@@ -196,7 +247,7 @@ export function createStaticHandler(publicDir) {
     try {
       handle = await fs.open(file.abs, 'r')
     } catch {
-      res.writeHead(404, { ...SECURITY_HEADERS, 'Content-Type': 'text/plain' })
+      res.writeHead(404, { ...securityHeaders, 'Content-Type': 'text/plain' })
       res.end('Not found')
       return
     }

@@ -19,6 +19,7 @@ import { createApiAuth } from './api-auth.mjs'
 import { createApi } from './api.mjs'
 import { createSearch } from './search.mjs'
 import { createStaticHandler, pipeFile, SECURITY_HEADERS } from './static.mjs'
+import { readUmami } from './analytics.mjs'
 import { createLibraryApi, DEFAULT_MAX_FILE_BYTES, TooLargeError } from './library-api.mjs'
 import { createLibraryStore } from './library-store.mjs'
 import { createActivityLog } from './activity.mjs'
@@ -104,6 +105,7 @@ export function createApp(rawEnv = process.env, { log = console.log, warn = cons
     maxFileBytes: readMaxFileBytes(env.DECKLE_MAX_FILE_MB),
     projectsDir: readProjectsDir(env.DECKLE_PROJECTS_DIR),
     briefLeaseMs: readLeaseMinutes(env.DECKLE_BRIEF_LEASE_MINUTES) * 60_000,
+    analytics: readUmami(env),
     legacyEnv,
   }
 
@@ -113,7 +115,7 @@ export function createApp(rawEnv = process.env, { log = console.log, warn = cons
     reservedPaths: [config.stateDir],
     maxFileBytes: config.maxFileBytes,
   })
-  const serveStatic = createStaticHandler(config.publicDir)
+  const serveStatic = createStaticHandler(config.publicDir, { analytics: config.analytics })
 
   // The machine API (/api/v1): off unless tokens are configured, and useless
   // without the server library, since a local-folder library never reaches this
@@ -527,6 +529,12 @@ export function createApp(rawEnv = process.env, { log = console.log, warn = cons
       log(`[deckle] API enabled at /api/v1 — tokens: ${apiAuth.describe().join(', ')}`)
       log('[deckle] MCP server at /api/v1/mcp (same tokens)')
     }
+    if (config.analytics) {
+      log(
+        `[deckle] Umami analytics on: ${config.analytics.scriptUrl} (website ${config.analytics.websiteId})`,
+      )
+    }
+
     if (config.libraryEnabled) {
       log(
         `[deckle] projects live in ${config.projectsDir}/; files up to ${Math.round(config.maxFileBytes / (1024 * 1024))} MB`,

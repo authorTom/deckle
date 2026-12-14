@@ -34,7 +34,10 @@ Relevant when you enable the server library.
   Content-Security-Policy with `script-src 'self'` and `connect-src 'self'`, so
   script that reaches the page by any route — a note, a file an agent saved, a
   bookmark, a dependency bug — cannot run, and the page talks to nothing but
-  this server.
+  this server. The one exception is opt-in: with
+  [Umami analytics](configuration.md#analytics) configured, that Umami's origin
+  may also serve a script and receive its beacon. Its operator can then run code
+  in the page, so point it only at a Umami you run yourself.
 - **Stored files are shown, never run.** The app previews images, PDFs, audio
   and video from blob URLs it creates itself, typed by extension and never
   sniffed; everything else — an HTML page an agent saved included — is shown as

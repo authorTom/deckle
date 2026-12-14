@@ -4,7 +4,7 @@
 
 ## Variables
 
-These only matter when the server library is enabled. Set them in a `.env` file
+These only matter when the server library is enabled, except the two `DECKLE_UMAMI_*` ones. Set them in a `.env` file
 next to `compose.yaml`; [`.env.example`](../.env.example) is a commented template.
 
 | Variable | Default | What it does |
@@ -23,6 +23,8 @@ next to `compose.yaml`; [`.env.example`](../.env.example) is a commented templat
 | `DECKLE_MAX_FILE_MB` | `100` | The largest single file the library accepts |
 | `DECKLE_PROJECTS_DIR` | `Projects` | The folder projects live in |
 | `DECKLE_BRIEF_LEASE_MINUTES` | `30` | How long an agent may go without reporting progress on a brief before it goes back in the queue |
+| `DECKLE_UMAMI_SCRIPT_URL` | *(none)* | Address of a [Umami](https://umami.is) tracker script, e.g. `https://analytics.example.com/script.js`. See [Analytics](#analytics) |
+| `DECKLE_UMAMI_WEBSITE_ID` | *(none)* | The website's ID in that Umami. Set both or neither |
 | `TZ` | *(UTC)* | Time zone for the activity feed and project logs, e.g. `Europe/London` |
 | `DECKLE_PORT` | `8080` | Host port (compose only) |
 
@@ -32,6 +34,34 @@ add the variable under `environment:` there; putting it in `.env` alone has no
 effect.
 
 Everything else — theme, palette — is set in the app itself.
+
+## Analytics
+
+Deckle can report page views to a [Umami](https://umami.is) server you run. In
+Umami, add a website for Deckle's address and copy its website ID from the
+website's settings. Then set both of these and restart:
+
+```bash
+DECKLE_UMAMI_SCRIPT_URL=https://analytics.example.com/script.js
+DECKLE_UMAMI_WEBSITE_ID=94db1cb1-74f4-4a40-ad6c-962362670409
+```
+
+Use the tracker address Umami shows in its tracking code. If you renamed the
+script with `TRACKER_SCRIPT_NAME`, or serve Umami under a path, give that
+address. The server adds the tracker to the page and lets the page load it and
+send events to that one origin. The startup log says
+`Umami analytics on: …` when it is working. Setting only one of the two
+variables, or a malformed value, stops the server with a message saying which.
+
+Umami sees a page view each time the app is opened or reloaded, with the
+visitor's browser, device, country and referrer. It sees no note names or
+content: the app's address stays `/` and its title stays "Deckle" whatever note
+is open. The query string and hash are excluded as well. Visits that happen
+offline from the installed app are not counted.
+
+The tracker is code from another server running in a page that can read and
+write your whole library, so point it only at a Umami you control. See
+[Security](security.md).
 
 ## Image tags
 
