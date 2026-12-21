@@ -12,8 +12,13 @@ updates:
     groups:
       # React and its type packages only work at matching majors. Apart, each
       # PR fails to install (npm ERESOLVE), which is how #44 and #45 broke.
+      # Majors only: their minors and patches belong in the group below. When
+      # this group took those too, there were two npm PRs a week editing
+      # neighbouring lines of package.json, so merging one put the other in
+      # conflict (#54 and #55).
       react:
         patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+        update-types: [major]
       npm-minor-and-patch:
         update-types: [minor, patch]
 
