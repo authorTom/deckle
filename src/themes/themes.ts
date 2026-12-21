@@ -79,10 +79,6 @@ export const THEMES: ThemeInfo[] = [
   },
 ]
 
-export function themeById(id: string): ThemeInfo {
-  return THEMES.find((t) => t.id === id) ?? THEMES[0]
-}
-
 /**
  * Type any of these into the command palette to turn up the hidden theme.
  *
