@@ -23,6 +23,7 @@ import { constants as fsConstants, createWriteStream } from 'node:fs'
 import { randomBytes } from 'node:crypto'
 import { pipeline } from 'node:stream/promises'
 import { Transform } from 'node:stream'
+import { extensionOf } from './extract.mjs'
 import {
   BadPathError,
   assertRealPathInside,
@@ -63,12 +64,6 @@ export const DEFAULT_MAX_FILE_BYTES = 100 * 1024 * 1024
  * ._resource forks) are already skipped by the leading-dot rule.
  */
 const CLUTTER = new Set(['thumbs.db', 'desktop.ini', 'icon\r'])
-
-/** The lower-case extension of a file name, without the dot ('' if none). */
-export function extensionOf(name) {
-  const dot = name.lastIndexOf('.')
-  return dot > 0 ? name.slice(dot + 1).toLowerCase() : ''
-}
 
 /** Thrown when an upload exceeds the size cap mid-stream. */
 export class TooLargeError extends Error {}
