@@ -13,57 +13,56 @@
    * easing on top of an overshoot keyframe just made things wobble twice. */
 
   /* ---- Typefaces ----
-   * Three faces, all self-hosted from npm (main.tsx imports them), never from
-   * a font CDN: the CSP only allows fonts from 'self', and Deckle has to open
-   * with no network as an installed app. Each is a variable font except the
-   * mono, so every weight below is a real weight rather than a rounding.
+   * Two faces, the same two as the Deckle website, self-hosted from npm
+   * (main.tsx imports them), never from a font CDN: the CSP only allows fonts
+   * from 'self', and Deckle has to open with no network as an installed app.
    *
-   * Inter for everything you read and click. Inter Tight for headings and the
-   * wordmark: the same drawing with tighter default spacing, which is what
-   * large semibold type wants and what Inter alone has to be tracked into.
-   * Geist Mono for code, paths and diffs. The system stacks behind each are
-   * there for the first paint and for anything the fonts don't cover. */
-  --font-ui: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Inter Tight Variable', 'Inter Variable', sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+   * Hanken Grotesk for everything you read and click, headings included: at
+   * size it only needs pulling in (see Tracking), not a second drawing. DM Mono
+   * for code, paths and diffs. --font-display keeps its own name so a heading
+   * face can part from the body again without hunting for every rule. */
+  --font-ui: 'Hanken Grotesk Variable', 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-ui);
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* ---- Type ----
    * Six chrome steps and four document steps, named for the job rather than
    * the value. There were eighteen sizes before this, six of them inside a
    * single pixel (0.82–0.88rem), which is not a hierarchy — it is a hierarchy's
-   * worth of maintenance with none of the legibility. Every step here is at
-   * least 0.8px from its neighbours, so each one can actually mean something.
+   * worth of maintenance with none of the legibility.
    *
-   * Chrome runs dense on purpose (13.6px default, under the 16px web body
+   * Chrome runs dense on purpose (14px default, under the 16px web body
    * floor): this is a desktop writing tool for keyboard-fluent people, the
-   * same register as a code editor, and the document above it sits at 17px so
+   * same register as a code editor, and the document above it sits at 18px so
    * the note always reads as content and the app as apparatus.
    *
    * The document's headings are a big jump from its body, on purpose: the
-   * title is set as a display line (48px, tight) rather than as a large
+   * title is set as a display line (52px, tight) rather than as a large
    * paragraph, so a note opens with a headline, and h2/h3 step down quickly
    * enough that sections never compete with it. */
-  --fs-label: 0.7rem; /* 11.2px — uppercase section labels */
-  --fs-meta: 0.75rem; /* 12.0px — timestamps, counts, paths, hints */
-  --fs-sm: 0.8rem; /*    12.8px — secondary and descriptive chrome */
-  --fs-ui: 0.85rem; /*   13.6px — default chrome */
-  --fs-md: 0.9rem; /*    14.4px — row titles, inputs, primary controls */
-  --fs-lg: 1rem; /*      16.0px — dialog titles, the palette's own field */
+  --fs-label: 0.72rem; /* 11.5px — tab captions, counts in a badge */
+  --fs-meta: 0.775rem; /* 12.4px — timestamps, counts, paths, section labels */
+  --fs-sm: 0.825rem; /*   13.2px — secondary and descriptive chrome */
+  --fs-ui: 0.875rem; /*   14.0px — default chrome */
+  --fs-md: 0.925rem; /*   14.8px — row titles, inputs, primary controls */
+  --fs-lg: 1.0625rem; /*  17.0px — the palette's own field */
+  --fs-title: 1.375rem; /* 22px — a dialog's name */
 
-  --fs-prose: 1.0625rem; /* 17px — the note, ~70ch in a 720px column */
-  --fs-prose-h3: 1.25rem; /* 20px */
-  --fs-prose-h2: 1.625rem; /* 26px */
-  --fs-prose-h1: 3rem; /*   48px — the note's title line */
-  --fs-prose-h1-compact: 2.25rem; /* 36px — the same line on a phone */
-  --fs-brand: 2.4rem; /* the wordmark, gate only */
-  --fs-view: 2.625rem; /*  42px — a panel view's name, "Today" over the tasks */
+  --fs-prose: 1.125rem; /* 18px — the note, ~70ch in a 720px column */
+  --fs-prose-h3: 1.3125rem; /* 21px */
+  --fs-prose-h2: 1.75rem; /* 28px */
+  --fs-prose-h1: 3.25rem; /* 52px — the note's title line */
+  --fs-prose-h1-compact: 2.375rem; /* 38px — the same line on a phone */
+  --fs-brand: 1.5rem; /*   24px — the wordmark, gate only */
+  --fs-hero: clamp(2.5rem, 5.4vw + 0.75rem, 5.25rem); /* the gate's headline */
+  --fs-view: 2.75rem; /*   44px — a panel view's name, "Today" over the tasks */
 
   /* Leading by job. Wrapping chrome text gets --lh-ui; without it those blocks
    * inherit `normal` (~1.2), which is too tight for anything that wraps. */
-  --lh-display: 1.06; /* the h1, which is one line far more often than two */
+  --lh-display: 1; /* the h1, which is one line far more often than two */
   --lh-tight: 1.25; /*   other headings */
   --lh-ui: 1.5; /*       wrapping chrome copy */
-  --lh-prose: 1.7; /*    the document */
+  --lh-prose: 1.65; /*    the document */
 
   /* ---- Weight ----
    * Weight was the one axis of the type system that had never been named. It
@@ -71,40 +70,34 @@
    * why the chrome drifted a step either way depending on which rule you
    * landed in. Every weight is set from here.
    *
-   * Chrome rests at 400 and the things the eye lands on step to 500. Under the
-   * system stack the chrome sat at 450/550 to carry itself, and with every
-   * sidebar row at the heavier step the panel read as all emphasis and no
-   * hierarchy. Inter has more presence at the same weight, so the resting text
-   * can go back to regular and leave weight to mean something: the active
-   * row, a tab, a title.
-   *
-   * Headings are all 600. Inter Tight at 700 and above turns blunt at display
-   * sizes; size and tracking carry the hierarchy between h1 and h3 instead.
-   * The names stay separate so a heading level can part from the others
-   * without hunting for every rule that uses it. */
+   * Chrome rests at 400 and the things the eye lands on step up, so weight
+   * means something: the active row, a tab, a title. Headings are all 600;
+   * size and tracking carry the hierarchy between h1 and h3 instead. The names
+   * stay separate so a heading level can part from the others without hunting
+   * for every rule that uses it. */
   --fw-body: 400; /*    chrome body — buttons, list items, form rows */
-  --fw-medium: 500; /*  the active row, tabs, the things the eye lands on */
+  --fw-medium: 550; /*  the active row, tabs, the things the eye lands on */
   --fw-semi: 600; /*    dialog and section titles */
-  --fw-label: 600; /*   the uppercase section label */
+  --fw-label: 600; /*   section labels */
   --fw-strong: 600; /*  document h2 / h3 */
   --fw-display: 600; /* document h1, the wordmark */
 
-  /* Tracking. Large type sets loose by default and small caps set tight; both
-   * want correcting, and nothing at body size does. Each heading level is
-   * pulled in a little less than the one above it, because the looseness
-   * grows with size. */
-  --track-display: -0.03em; /* h1 */
-  --track-brand: -0.04em; /*   the wordmark on the gate, tighter still at its size */
-  --track-h2: -0.02em;
-  --track-h3: -0.01em;
-  --track-label: 0.08em; /*    uppercase section labels */
+  /* Tracking. Large type sets loose by default and wants correcting; nothing
+   * at body size does. Each heading level is pulled in a little less than the
+   * one above it, because the looseness grows with size. Labels are never
+   * tracked out or set in capitals: they are the body face, a step smaller. */
+  --track-hero: -0.052em; /*   the gate's headline */
+  --track-display: -0.045em; /* h1, a view's name */
+  --track-brand: -0.04em; /*   the wordmark */
+  --track-h2: -0.035em;
+  --track-h3: -0.022em; /*     h3, a dialog's name */
 
   /* ---- Shell ----
    * The space between the sheets and round the edge of the window: the strip
    * of desk that makes the note, the sidebar and the docked panel read as
    * three objects instead of three columns. Wide enough to hold a resize
    * handle, which lives in it. */
-  --shell-gap: 10px;
+  --shell-gap: 12px;
 
   /* ---- Rules ----
    * Every divider and container edge in the app, as one value.
@@ -121,18 +114,18 @@
   --rule-hair: 1px;
 
   /* ---- Radii ----
-   * Four, by size of object, so corners scale with what they round. A 16px
+   * Four, by size of object, so corners scale with what they round. A 24px
    * corner on a 20px chip is a pill by accident; a 6px corner on a full-height
    * sheet looks like a sharp corner that didn't quite commit. Anything that
    * isn't in this list is a deliberate exception (circles, tiny indicator
    * bars) and says 50% or a small literal. */
-  --radius-sm: 8px; /*    rows, inputs, small controls */
-  --radius-md: 12px; /*   cards, menus, popovers */
-  --radius-lg: 16px; /*   the note sheet and the sidebar panel */
-  --radius-pill: 999px; /* chips, primary buttons */
+  --radius-sm: 12px; /*   rows, inputs, small controls */
+  --radius-md: 16px; /*   cards, menus, tiles */
+  --radius-lg: 24px; /*   the note sheet, the panels, dialogs */
+  --radius-pill: 999px; /* tabs, chips, search, buttons */
 
   /* Lucide's own stroke. It was 2.25 to stand up beside 1.5px rules and the
-   * heavier chrome weights of the system font; with hairline rules and Inter at
+   * heavier chrome weights of the system font; with hairline rules and text at
    * 400, the thicker stroke made the icons the darkest thing on screen. Because
    * the stroke is in viewBox units it stays proportional at every icon size. */
   --icon-stroke: 2;
@@ -147,94 +140,100 @@
    * Floating surfaces (dialogs, menus, the palette) sit on the page in light
    * mode with no border at all: the shadow is the edge. In dark mode a shadow
    * barely reads against a dark page, so they keep a hairline. */
-  --field-ring: inset 0 0 0 1px var(--border), 0 1px 2px rgba(50, 50, 93, 0.06);
+  --field-ring: inset 0 0 0 1px var(--border), 0 1px 2px rgba(14, 37, 62, 0.05);
   --field-ring-focus: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft);
   --float-bg: var(--bg);
   --float-border: transparent;
 
   /* ---- Colour: light (default) ----
-   * Navy ink on white paper, one violet accent, and cool blue-grey for
-   * everything that isn't the page. The note is a white sheet (--bg) laid on a
-   * tinted desk (--bg-app); panels and menus sit on the same desk. Greys lean
-   * blue rather than neutral so the ink and the surfaces read as one family.
+   * The website's colours: navy ink on white paper, one strong indigo, and a
+   * lilac tint of it for whatever is chosen. The note is a white sheet (--bg)
+   * laid on a barely blue desk (--bg-app). Greys lean blue so the ink and the
+   * surfaces read as one family.
    *
-   * --accent is a shade below the reference violet (#635BFF, still used for
-   * the favicon). At #635BFF accent text reads 4.45:1 on the desk and 4.1:1 on
-   * --accent-soft, which is where a selected row puts it; #5850EC clears 4.5:1
-   * on every light surface including --bg-active, and is the same hue. */
+   * These are the site's oklch tokens (its src/styles/tokens.css) written as
+   * hexes, which is what the palette test reads. */
   --bg: #ffffff; /*          the note sheet */
-  --bg-app: #f6f9fc; /*      the desk behind the sheet and panels */
-  --bg-elevated: #f6f9fc;
-  --bg-hover: #edf1f7;
-  --bg-active: #e3e8ee;
-  --border: #e3e8ee;
-  --text: #0a2540; /*        navy ink */
-  --text-muted: #425466; /*  slate */
-  --text-faint: #5b6b82;
-  --accent: #5850ec; /*      violet */
+  --bg-app: #f8fbfe; /*      the desk behind the sheet and panels */
+  --bg-elevated: #f5f7fc;
+  --bg-hover: #eef1f9;
+  --bg-active: #dbe0ee;
+  --border: #d8dfe7;
+  --text: #0e253e; /*        navy ink */
+  --text-muted: #4c5c71; /*  slate */
+  --text-faint: #5e6d83;
+  --accent: #4c47e4; /*      indigo */
   --accent-contrast: #ffffff;
-  --accent-soft: #e9e5ff;
-  --selection: #dcd9ff; /*   text selection and highlights */
-  --danger: #df1b41;
-  /* Shadows are layered and tinted toward the ink (50,50,93 is a navy) rather
-   * than black, so a raised sheet looks lifted off blue-grey paper instead of
-   * smudged. A tight contact shadow for the edge, plus a long soft one for
-   * height on the large variant. */
-  --shadow: 0 2px 5px -1px rgba(50, 50, 93, 0.1), 0 1px 3px -1px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 2px 5px -1px rgba(50, 50, 93, 0.1), 0 1px 3px -1px rgba(0, 0, 0, 0.06),
-    0 14px 32px -10px rgba(50, 50, 93, 0.14);
+  --accent-soft: #e5e2ff; /* lilac */
+  --selection: #d5d0ff; /*   text selection and highlights */
+  --danger: #c81e3f;
+
+  /* ---- Fill and field ----
+   * --fill is the colour of a solid control (a primary button, a count, today
+   * in the week strip) and --field the one full-bleed surface, the library
+   * gate. Both are the accent, except where a palette's accent has been lifted
+   * to work as text on a dark page and would be too pale to fill with. */
+  --fill: var(--accent);
+  --fill-text: var(--accent-contrast);
+  --field: var(--accent);
+  --field-text: var(--accent-contrast);
+  --shade: #09182f; /* night, mixed into either on hover */
+
+  /* ---- Tiles ----
+   * Flat tints for the few things that are set into a page rather than written
+   * on it. The default palette restates them in the website's colours; the
+   * others keep to their own raised surface. */
+  --tile-quote: var(--bg-elevated);
+  --tile-ask: var(--accent-soft); /* an agent is waiting on you */
+  --code-bg: var(--bg-elevated);
+  --code-text: var(--text);
+
+  --scrim: rgba(9, 24, 47, 0.45);
+
+  /* Shadows are tinted toward the ink and the indigo rather than black, so a
+   * raised sheet looks lifted off blue paper instead of smudged. The large one
+   * opens with a hairline ring: white paper on a near-white desk needs an edge
+   * as well as a height. */
+  --shadow: 0 1px 2px rgba(14, 37, 62, 0.08), 0 4px 12px -6px rgba(47, 40, 130, 0.18);
+  --shadow-lg: 0 0 0 1px rgba(14, 37, 62, 0.06), 0 1px 2px rgba(14, 37, 62, 0.06),
+    0 24px 56px -24px rgba(47, 40, 130, 0.28);
 
   /* ---- Sidebar panel ----
-   * The sidebar is a sheet on the desk like the note, a shade darker than it.
-   * It was a dark navy panel for a while and read as heavy furniture bolted to
-   * the side of a light page; in the page's own colours it was too plain to
-   * tell from the note. A tint of the page's ink sits between: its own
-   * surface, still the same paper.
-   *
-   * Mixed from each palette's own colours, so every palette gets a sidebar in
-   * character with nothing restated. Controls on it (search, the Today card,
-   * the chosen section) are raised to the page's paper, so they lift off the
-   * tint. The palette test holds the panel's text to the same floors as the
-   * page's. */
-  --panel-bg: color-mix(in srgb, var(--bg) 95%, var(--text));
+   * The sidebar is a sheet on the desk like the note, in a flat tint of the
+   * accent: lilac, in the default palette. Mixed from each palette's own
+   * colours, so every palette gets a sidebar in character with nothing
+   * restated. Whatever is chosen or typed into on it (search, the Today card,
+   * the section, the open note) is raised to white paper. The palette test
+   * holds the panel's text to the same floors as the page's. */
+  --panel-bg: color-mix(in srgb, var(--accent-soft) 45%, var(--bg));
   --panel-raise: var(--bg); /* cards and controls on the panel */
-  --panel-hover: color-mix(in srgb, var(--bg) 93%, var(--text));
-  --panel-line: var(--border);
+  --panel-selected: var(--panel-raise); /* the open note's row */
+  --panel-hover: color-mix(in srgb, var(--accent-soft) 62%, var(--bg));
+  --panel-line: color-mix(in srgb, var(--accent-soft) 90%, var(--text));
   --panel-text: var(--text);
   --panel-muted: var(--text-muted);
-  --panel-faint: var(--text-faint);
+  /* The faint step has no contrast to spare on a tint, so it reads as muted. */
+  --panel-faint: var(--text-muted);
   --panel-accent: var(--accent);
   --panel-accent-contrast: var(--accent-contrast);
   --panel-danger: var(--danger);
-  /* A light from above: two soft glows across the top of the panel — the
-   * accent from the left, a cooler cyan from the right — fading out before the
-   * library list begins. Static, and faint on purpose: the panel should look
-   * lit, not painted.
-   *
-   * Each glow keeps the panel's lightness and only shifts its hue: its colour
-   * is the hue mixed into the page's paper, not laid over the panel's darker
-   * tint, so text under it stays as legible as on the panel itself. The
-   * palette test checks text on both glow colours in every palette. */
-  --panel-glow-1: color-mix(in srgb, var(--accent) 12%, var(--bg));
-  --panel-glow-2: color-mix(in srgb, var(--badge-1) 22%, var(--bg));
-  --panel-wash: radial-gradient(ellipse 300px 220px at 0% 0%, var(--panel-glow-1), transparent),
-    radial-gradient(ellipse 260px 200px at 100% 0%, var(--panel-glow-2), transparent);
   --panel-priority-1: var(--priority-1);
   --panel-priority-2: var(--priority-2);
   --panel-priority-3: var(--priority-3);
 
   /* ---- Folder badges ----
    * Six colours a folder's initial sits on in the sidebar, picked by a hash
-   * of its path so a folder keeps its colour. Light enough to carry navy text
-   * at 7:1 or better, and the same in every palette and mode — a small lit
-   * swatch on either a light or a dark sheet. Mono restates them in grey. */
-  --badge-1: #80e9ff;
-  --badge-2: #ffb86b;
-  --badge-3: #ff8cb8;
-  --badge-4: #a9a4ff;
-  --badge-5: #7ee2a8;
-  --badge-6: #ffd666;
-  --badge-ink: #0a2540;
+   * of its path so a folder keeps its colour: the website's aqua, amber and
+   * lilac, deep enough to show on a lilac panel, and three neighbours. Light
+   * enough to carry navy text at 7:1 or better, and the same in every palette
+   * and mode. Mono restates them in grey. */
+  --badge-1: #9be4f0;
+  --badge-2: #fbcb8b;
+  --badge-3: #ffb3cd;
+  --badge-4: #b9b3ff;
+  --badge-5: #a5e3bf;
+  --badge-6: #f7dd83;
+  --badge-ink: #0e253e;
 
   /* ---- Task priority ----
    * The one place the app carries meaning a palette cannot: P1 is not "the
@@ -266,35 +265,34 @@
 }
 
 :root[data-theme='dark'] {
-  /* Deep navy rather than grey-black: the same ink as the light theme's text,
-   * turned into the page. The desk is the darkest surface after the panel, and
-   * the sheet sits a step lighter on it, so the layering reads the same way
-   * round in both modes. */
-  --bg: #0b2340;
-  --bg-app: #061a30;
-  --bg-elevated: #102c4d;
-  --bg-hover: #163659;
-  --bg-active: #1d4068;
-  --border: #1d4068;
-  --text: #f6f9fc;
-  --text-muted: #adbdcc;
-  --text-faint: #8fa0b4;
-  --accent: #a9a4ff;
-  --accent-contrast: #0a2540;
-  --accent-soft: #232c66;
-  --selection: #2e3680;
-  --danger: #ff7a93;
+  /* The website's night: the same ink as the light theme's text, turned into
+   * the page. The desk is the darkest surface and the sheet sits a step lighter
+   * on it, so the layering reads the same way round in both modes. */
+  --bg: #09182f;
+  --bg-app: #040f23;
+  --bg-elevated: #12223d;
+  --bg-hover: #1a2b49;
+  --bg-active: #26375a;
+  --border: #243554;
+  --text: #eef2fb;
+  --text-muted: #b4c0d8;
+  --text-faint: #8c98b2;
+  --accent: #b7b5fc;
+  --accent-contrast: #09182f;
+  --accent-soft: #2d2e6f;
+  --selection: #3a3b8b;
+  --danger: #ff8096;
+  --scrim: rgba(2, 8, 20, 0.62);
   --shadow: 0 2px 5px -1px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 2px 5px -1px rgba(0, 0, 0, 0.35), 0 14px 32px -10px rgba(0, 0, 0, 0.5);
-  /* In the dark the shade goes the other way: halfway from the note down to
+  --shadow-lg: 0 0 0 1px var(--border), 0 24px 56px -24px rgba(0, 0, 0, 0.7);
+  /* In the dark the panel goes the other way: halfway from the note down to
      the desk, with its controls raised to the page's lifted surface. */
   --panel-bg: color-mix(in srgb, var(--bg) 50%, var(--bg-app));
   --panel-raise: var(--bg-elevated);
+  --panel-selected: var(--accent-soft);
   --panel-hover: var(--bg-hover);
-  /* The glows mix into the desk rather than the page, and a little thinner:
-     light hues on a dark ground carry further, and pale text has less room. */
-  --panel-glow-1: color-mix(in srgb, var(--accent) 20%, var(--bg-app));
-  --panel-glow-2: color-mix(in srgb, var(--badge-1) 9%, var(--bg-app));
+  --panel-line: var(--border);
+  --panel-faint: var(--text-faint);
   --field-ring: inset 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, 0.2);
   --field-ring-focus: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft);
   /* A step lighter than the page, and a hairline, so a dialog reads as lifted
@@ -313,4 +311,38 @@
   --syn-title: #61afef;
   --syn-name: #e06c75;
   --syn-comment: #7f848e;
+}
+
+/* ---------- The house palette's own extras ----------
+ * What the website does that a recoloured palette shouldn't inherit: indigo
+ * fills in both modes, amber and aqua tiles, and code on the night colour
+ * whichever way round the page is. Scoped to Deckle's palette (or none chosen
+ * yet), because the blocks above are also what the others fall back to. */
+:root:is(:not([data-palette]), [data-palette='deckle']) {
+  --field: #4c47e4;
+  --field-text: #ffffff;
+  /* The panel can carry more of the lilac than a tint that has to suit every
+     palette. */
+  --panel-bg: #ece9ff;
+  --panel-hover: #dfdbff;
+  --tile-quote: #e6f8fb; /* aqua */
+  --tile-ask: #fceace; /*   amber */
+  --code-bg: #09182f;
+  --code-text: #d6deef;
+  --syn-keyword: #c9a8ff;
+  --syn-string: #a5e3bf;
+  --syn-number: #fbcb8b;
+  --syn-title: #9be4f0;
+  --syn-name: #ffb3cd;
+  --syn-comment: #8c98b2;
+}
+
+:root:is(:not([data-palette]), [data-palette='deckle'])[data-theme='dark'] {
+  --fill: #5a55ea;
+  --fill-text: #ffffff;
+  --panel-bg: color-mix(in srgb, var(--bg) 50%, var(--bg-app));
+  --panel-hover: var(--bg-hover);
+  --tile-quote: #0e2f42;
+  --tile-ask: #3a2d1d;
+  --code-bg: #040f23;
 }

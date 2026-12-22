@@ -30,9 +30,9 @@ export const THEMES: ThemeInfo[] = [
   {
     id: 'deckle',
     name: 'Deckle',
-    description: 'Navy ink, violet accent.',
-    swatch: ['#f6f9fc', '#ffffff', '#635bff'],
-    swatchDark: ['#061a30', '#0b2340', '#a9a4ff'],
+    description: 'Navy ink, indigo and lilac.',
+    swatch: ['#e5e2ff', '#ffffff', '#4c47e4'],
+    swatchDark: ['#040f23', '#12223d', '#5a55ea'],
   },
   {
     id: 'slate',

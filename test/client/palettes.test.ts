@@ -58,9 +58,13 @@ function palettes(): { name: string; t: Tokens }[] {
   const base = parse('theme.css')
   const light = base.find((b) => b.selector === ':root')!.tokens
   const dark = { ...light, ...base.find((b) => b.selector === ":root[data-theme='dark']")!.tokens }
+  // What the house palette adds that the others don't inherit.
+  const house = ":root:is(:not([data-palette]), [data-palette='deckle'])"
+  const extras = base.find((b) => b.selector === house)!.tokens
+  const darkExtras = base.find((b) => b.selector === `${house}[data-theme='dark']`)!.tokens
   const out = [
-    { name: 'deckle light', t: resolve(light) },
-    { name: 'deckle dark', t: resolve(dark) },
+    { name: 'deckle light', t: resolve({ ...light, ...extras }) },
+    { name: 'deckle dark', t: resolve({ ...dark, ...extras, ...darkExtras }) },
   ]
   for (const { selector, tokens } of parse('themes.css')) {
     const palette = selector.match(/data-palette='(\w+)'/)?.[1]
@@ -115,7 +119,7 @@ const FLOOR: [string, string, number, string][] = [
   ['priority-1', 'bg', 4.5, 'an overdue date'],
   ['bg', 'danger', 4.5, 'the label on a destructive button'],
   ['priority-1', 'bg-elevated', 4.5, 'an overdue date on a hovered row'],
-  // The sidebar is its own dark panel in every palette, checked against its own surfaces.
+  // The sidebar is its own tinted panel in every palette, checked against its own surfaces.
   ...(['panel-bg', 'panel-raise', 'panel-hover'] as const).flatMap((surface): [string, string, number, string][] => [
     ['panel-text', surface, 7, 'sidebar row names'],
     ['panel-muted', surface, 4.5, 'sidebar secondary text'],
@@ -123,11 +127,14 @@ const FLOOR: [string, string, number, string][] = [
     ['panel-accent', surface, 4.5, 'the active mark on the panel'],
   ]),
   ['panel-accent-contrast', 'panel-accent', 4.5, 'the label inside a filled panel button'],
-  // The glow across the top of the panel: the library's name and location sit on it.
-  ...(['panel-glow-1', 'panel-glow-2'] as const).flatMap((glow): [string, string, number, string][] => [
-    ['panel-text', glow, 7, 'the library name under the glow'],
-    ['panel-muted', glow, 4.5, 'the library location under the glow'],
-  ]),
+  ['fill-text', 'fill', 4.5, 'the label on a solid control'],
+  ['field-text', 'field', 4.5, 'the headline on the library gate'],
+  ['field', 'field-text', 4.5, 'the button on the library gate'],
+  ['text-muted', 'tile-quote', 4.5, 'a quote in a note'],
+  ['text', 'tile-ask', 4.5, 'a question an agent is waiting on'],
+  ['code-text', 'code-bg', 7, 'a code block'],
+  ['text', 'panel-selected', 4.5, 'the open note in the sidebar'],
+  ['accent', 'panel-selected', 3, "the open note's icon"],
 ]
 
 describe('the Contrast Floor Rule (DESIGN.md)', () => {

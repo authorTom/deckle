@@ -1,258 +1,350 @@
 /* =========================================================================
    Library gate
    The one screen that is not the desk. There is no writing to stay out of the
-   way of yet, so this is where the system plays at full strength: the ink, a
-   real display step, and a vertical rhythm instead of a uniform gap. It used
-   to borrow .empty-state — a utility whose job is to be ignored — which is
-   exactly why it read flat.
+   way of yet, so it is set like the top of the Deckle website: a full-bleed
+   field of indigo, one large headline on it, and a deckled edge where the
+   field gives way to white paper.
    ========================================================================= */
 .gate {
-  position: relative;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-/* The gate borrows .main for its layout, but not its sheet: here the desk is
-   the backdrop and the one card in the middle of it is the sheet. */
-.main.gate {
-  background: transparent;
-  box-shadow: none;
-}
-
-/* Behind the card, not over it: the drop lands on the desk and the card
-   stays clean the whole way through. Two classes, because .ink-bloom's own
-   z-index (it sits over a note's text) has the same weight as one. */
-.ink-bloom.gate-bloom {
-  z-index: 0;
-}
-
-.gate-bloom span {
-  left: 50%;
-  top: 44%;
-}
-
-/* The showcase: one white card on the desk, with the house shadow. In dark
-   mode it keeps a hairline, like every other floating surface. */
-.gate-inner {
-  position: relative;
-  z-index: 1;
+  --gate-gutter: clamp(20px, 5vw, 72px);
+  height: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  overflow: hidden auto;
+  background: var(--bg-app);
+}
+
+/* Takes the whole screen but a strip of paper at the foot; when there are
+   tiles to show, only as much as the headline needs. */
+.gate-field {
+  position: relative;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--gate-gutter) 96px;
+  margin-bottom: 7vh;
+  background: var(--field);
+  color: var(--field-text);
+}
+
+.gate.choosing .gate-field {
+  flex: 0 0 auto;
+  min-height: 58vh;
+  padding-bottom: 216px;
+  margin-bottom: 0;
+}
+
+/* The top edge of the paper, laid over the foot of the field. */
+.gate-edge {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  display: block;
   width: 100%;
-  max-width: 480px;
-  max-height: 100%;
-  overflow-y: auto;
-  padding: 40px 36px 32px;
-  border: var(--rule) solid var(--float-border);
-  border-radius: var(--radius-lg);
-  background: var(--bg);
-  box-shadow: var(--shadow-lg);
-  text-align: center;
+  height: 80px;
+  color: var(--bg-app);
 }
 
-.gate-inner.wide {
-  max-width: 680px;
+.gate-bar,
+.gate-words,
+.gate-choices {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
 }
 
-/* Mark over wordmark: a masthead, which is what the top of a first screen
-   wants to be. The tile is the same accent square as the sidebar's library
-   mark, so the first screen and the app it opens into share one emblem. */
-.gate-masthead {
+.gate-bar {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 28px;
+  justify-content: space-between;
+  min-height: 76px;
 }
 
-.gate-mark-tile {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: var(--radius-lg);
-  background: var(--accent);
-  color: var(--accent-contrast);
-  box-shadow: var(--shadow);
-}
-
-.gate-mark {
-  flex-shrink: 0;
+.gate-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  /* The mark's own box has air round it; line its ink up with the headline. */
+  margin-left: -3px;
 }
 
 .gate-wordmark {
-  font-size: var(--fs-brand);
   font-family: var(--font-display);
+  font-size: var(--fs-brand);
   font-weight: var(--fw-display);
   letter-spacing: var(--track-brand);
   line-height: 1;
-  color: var(--text);
 }
 
-/* Display scale, in full ink. This sentence is the product's promise; it was
-   set at chrome size in --text-muted, which is the system's voice for a note's
-   timestamp. */
-.gate-title {
+.gate-bar .icon-btn {
+  color: inherit;
+}
+
+.gate-bar .icon-btn:hover {
+  background: color-mix(in srgb, var(--field) 80%, var(--shade));
+}
+
+.gate-words {
+  flex: 1;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   justify-content: center;
-  gap: 10px;
+  padding-block: 24px;
+}
+
+.gate-title {
   margin: 0;
-  font-size: var(--fs-prose-h2);
-  font-weight: var(--fw-strong);
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  color: var(--text);
+  max-width: 15ch;
+  font-family: var(--font-display);
+  font-size: var(--fs-hero);
+  font-weight: var(--fw-display);
+  line-height: 0.96;
+  letter-spacing: var(--track-hero);
   text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
 .gate-lede {
-  margin: 12px 0 0;
-  max-width: 46ch;
-  font-size: var(--fs-prose);
-  line-height: 1.6;
-  color: var(--text-muted);
+  margin: 24px 0 0;
+  max-width: 44ch;
+  font-size: 1.25rem;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: color-mix(in srgb, var(--field-text) 90%, var(--field));
+  text-wrap: pretty;
+}
+
+.gate-lede strong {
+  color: var(--field-text);
+  font-weight: var(--fw-semi);
 }
 
 .gate-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 28px;
+  gap: 12px;
+  margin-top: 32px;
 }
 
-/* The reassurance, in the tier that is actually meant for asides. */
-.gate-footnote {
-  margin: 16px 0 0;
-  font-size: var(--fs-ui);
-  color: var(--text-faint);
+/* On the field the buttons turn inside out: the main one is paper, the other
+   an outline. */
+.gate-field .btn-primary,
+.gate-field .btn-secondary {
+  height: 50px;
+  padding: 0 26px;
+  font-size: var(--fs-lg);
 }
 
-/* ---------- Library gate: backend choice & server login ---------- */
+.gate-field .btn-primary {
+  background: var(--field-text);
+  color: var(--field);
+}
+
+.gate-field .btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--field-text) 88%, var(--field));
+}
+
+.gate-field .btn-secondary {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--field-text) 45%, var(--field));
+  color: var(--field-text);
+}
+
+.gate-field .btn-secondary:hover {
+  background: color-mix(in srgb, var(--field) 80%, var(--shade));
+  box-shadow: inset 0 0 0 1.5px var(--field-text);
+}
+
+.gate-field :focus-visible {
+  outline: 3px solid var(--field-text);
+  outline-offset: 3px;
+}
+
+/* ---------- Where the library lives: two tiles over the edge ---------- */
+.gate-choices {
+  position: relative;
+  max-width: calc(1120px + 2 * var(--gate-gutter));
+  margin-top: -176px;
+  padding: 0 var(--gate-gutter) 40px;
+}
+
 .library-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  width: 100%;
-  margin-top: 28px;
-  text-align: left;
+  gap: 20px;
 }
 
 /* The most consequential choice in the app, so it gets room and a top-to-
-   bottom reading order — icon, name, consequence — rather than three lines of
+   bottom reading order (icon, name, consequence) rather than three lines of
    equal weight in a grey box. */
 .library-option {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
-  padding: 22px 20px;
+  min-height: 248px;
+  padding: 28px;
   border: none;
-  border-radius: var(--radius-md);
-  background: var(--bg-elevated);
-  box-shadow: inset 0 0 0 1px var(--border);
+  border-radius: 28px;
+  background: var(--float-bg);
+  box-shadow: var(--shadow-lg);
   color: var(--text-muted);
   text-align: left;
-  transition: box-shadow var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
+  transition: transform var(--dur-slow) var(--ease-out);
 }
 
 .library-option-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-hover);
-  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: auto;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent);
   transition: background-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
 }
 
-/* The ink arrives on the option you are actually reaching for — a state, not
-   a decoration, so the accent is doing its documented job. */
+/* The tile you are reaching for lifts, and its icon fills. */
 .library-option:hover {
-  box-shadow: inset 0 0 0 1px var(--accent);
-  background: var(--bg-hover);
+  transform: translateY(-4px);
 }
 
 .library-option:hover .library-option-icon {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--fill);
+  color: var(--fill-text);
 }
 
 .library-option:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .library-option-title {
-  font-size: var(--fs-prose);
+  margin-top: 20px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
   font-weight: var(--fw-semi);
-  line-height: 1.3;
+  line-height: 1.15;
+  letter-spacing: var(--track-h2);
   color: var(--text);
 }
 
 .library-option-desc {
-  font-size: var(--fs-ui);
+  max-width: 48ch;
+  font-size: var(--fs-md);
   line-height: 1.5;
 }
 
+/* The reassurance, in the tier that is actually meant for asides. */
+.gate-footnote {
+  margin: 24px 0 0;
+  font-size: var(--fs-ui);
+  color: var(--text-faint);
+}
+
+/* ---------- Server login ---------- */
 .library-login {
   display: flex;
-  gap: 8px;
-  margin-top: 28px;
+  gap: 10px;
+  margin-top: 32px;
 }
 
 .library-login-input {
-  height: 38px;
-  padding: 0 12px;
+  height: 50px;
+  min-width: 280px;
+  padding: 0 22px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--bg);
-  box-shadow: var(--field-ring);
   color: var(--text);
-  font-size: var(--fs-md);
-  min-width: 220px;
-  transition: box-shadow var(--dur-fast) var(--ease-out);
+  font-size: var(--fs-lg);
 }
 
-.library-login-input:focus {
-  outline: none;
-  box-shadow: var(--field-ring-focus);
+.library-login-input::placeholder {
+  color: var(--text-faint);
 }
 
 .library-login .btn-primary:disabled {
-  opacity: 0.55;
+  opacity: 0.7;
 }
 
+/* Red has no contrast on the field, so an error is said on a slip of paper. */
 .library-login-error {
+  margin: 16px 0 0;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--bg);
   color: var(--danger);
-  font-size: var(--fs-ui);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gate-words > *,
+  .library-option {
+    animation: gate-rise 700ms var(--ease-out) backwards;
+  }
+
+  .gate-words > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+
+  .gate-words > :nth-child(n + 3),
+  .library-option:first-child {
+    animation-delay: 120ms;
+  }
+
+  .library-option:last-child {
+    animation-delay: 190ms;
+  }
+}
+
+@keyframes gate-rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
 }
 
 @media (max-width: 620px) {
-  .gate-inner {
-    padding: 28px 18px 24px;
+  .gate.choosing .gate-field {
+    min-height: 0;
+    padding-bottom: 136px;
+  }
+
+  .gate-edge {
+    height: 56px;
+  }
+
+  .gate-lede {
+    font-size: var(--fs-prose);
+  }
+
+  .gate-choices {
+    margin-top: -104px;
   }
 
   .library-options {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .library-option {
+    min-height: 0;
+    padding: 22px;
   }
 
   .library-login {
     flex-direction: column;
     width: 100%;
-    max-width: 320px;
   }
 
   .library-login-input {
     min-width: 0;
+    width: 100%;
   }
 }

@@ -20,17 +20,15 @@
   border-bottom: var(--rule) solid var(--border);
 }
 
-/* The five views: a segmented control, the light twin of the sidebar's
+/* The five views: tabs in the same shape as the sidebar's
    section switcher, so choosing a view reads the same in both places. */
 .task-views {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 2px;
   margin: 12px 12px 10px;
-  padding: 4px;
+  padding: 0;
   border-radius: var(--radius-md);
-  background: var(--bg-elevated);
-  box-shadow: inset 0 0 0 1px var(--border);
 }
 
 .task-view {
@@ -40,13 +38,13 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
-  height: 48px;
+  height: 52px;
   min-width: 0;
   padding: 0 2px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: transparent;
-  color: var(--text-faint);
+  color: var(--text-muted);
   font-size: var(--fs-label);
   font-weight: var(--fw-medium);
   transition: background-color var(--dur-fast) var(--ease-out),
@@ -59,9 +57,9 @@
 }
 
 .task-view.active {
-  background: var(--bg);
+  background: var(--accent-soft);
   color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--border), var(--shadow);
+  box-shadow: none;
 }
 
 .task-view:focus-visible {
@@ -84,8 +82,8 @@
   min-width: 16px;
   padding: 0 4px;
   border-radius: var(--radius-pill);
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--fill);
+  color: var(--fill-text);
   font-size: var(--fs-label);
   font-variant-numeric: tabular-nums;
   line-height: 16px;
@@ -199,10 +197,10 @@
   gap: 10px;
   height: 46px;
   margin-bottom: 14px;
-  padding: 0 14px;
-  border-radius: var(--radius-md);
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
   background: var(--bg-elevated);
-  box-shadow: inset 0 0 0 1px var(--border);
+  box-shadow: none;
   color: var(--accent);
   transition: box-shadow var(--dur-fast) var(--ease-out);
 }
@@ -509,9 +507,9 @@
   min-width: 0;
   padding: 0;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--bg-elevated);
-  box-shadow: inset 0 0 0 1px var(--border);
+  box-shadow: none;
   color: var(--text);
   font-variant-numeric: tabular-nums;
   transition: background-color var(--dur-fast) var(--ease-out);
@@ -527,10 +525,8 @@
 }
 
 .week-day-name {
-  font-size: var(--fs-label);
+  font-size: var(--fs-meta);
   font-weight: var(--fw-label);
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--text-faint);
 }
 
@@ -644,8 +640,8 @@
 }
 
 .minical-day.selected {
-  background: var(--accent);
-  color: var(--accent-contrast);
+  background: var(--fill);
+  color: var(--fill-text);
 }
 
 .minical-dot {
@@ -688,7 +684,7 @@
   background: var(--danger);
   color: #fff;
   max-width: min(92vw, 440px);
-  /* Not the pill: this one wraps to two or three lines, and 12px is the
+  /* Not the pill: this one wraps to two or three lines, and md is the
      documented corner for a surface that floats over the page. */
   border-radius: var(--radius-md);
   line-height: 1.45;
@@ -705,7 +701,7 @@
 /* ---------- Panel tabs (Tasks | Bookmarks) ---------- */
 .panel-tabs {
   display: flex;
-  gap: 4px;
+  gap: 2px;
 }
 
 .panel-tab {
@@ -714,8 +710,8 @@
   gap: 6px;
   font-size: var(--fs-ui);
   font-weight: var(--fw-semi);
-  padding: 5px 10px;
-  border-radius: var(--radius-sm);
+  padding: 7px 9px;
+  border-radius: var(--radius-pill);
   border: none;
   background: transparent;
   color: var(--text-muted);
@@ -729,6 +725,7 @@
 .panel-tab.active {
   background: var(--accent-soft);
   color: var(--accent);
+  padding: 7px 12px;
 }
 
 /* ---------- Bookmarks ---------- */
@@ -798,10 +795,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--fs-label);
+  font-size: var(--fs-meta);
   font-weight: var(--fw-label);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
   color: var(--text-faint);
 }
 
