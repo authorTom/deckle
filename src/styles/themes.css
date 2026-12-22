@@ -256,6 +256,11 @@
   --accent-soft: #d3e9f8;
   --selection: #c2e1f6;
   --danger: #d33d29;
+  /* The sidebar is a tint of the accent everywhere else. Here yellow is the
+     chrome's colour, so it stays yellow. */
+  --panel-bg: color-mix(in srgb, var(--bg) 45%, var(--bg-elevated));
+  --panel-hover: var(--bg-elevated);
+  --panel-line: var(--border);
 }
 
 /* Moe's after closing. */

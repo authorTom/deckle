@@ -3,9 +3,7 @@
  *
  * An SVG filter is referenced by id, so exactly one copy may be mounted at a
  * time — and a `filter: url(#…)` that resolves to nothing doesn't degrade to an
- * unfiltered shape, it stops the element rendering at all. The app and the
- * library gate are mutually exclusive screens, so each mounts its own and neither
- * has to know about the other.
+ * unfiltered shape, it stops the element rendering at all. The app mounts it.
  */
 export default function InkFilter() {
   return (

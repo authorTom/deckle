@@ -167,10 +167,10 @@
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
-  height: 32px;
+  height: 34px;
   max-width: 200px;
-  padding: 0 6px 0 10px;
-  border-radius: var(--radius-sm);
+  padding: 0 8px 0 12px;
+  border-radius: var(--radius-pill);
   color: var(--text-muted);
   font-size: var(--fs-ui);
   cursor: pointer;
@@ -194,10 +194,10 @@
 }
 
 .tab.active {
-  color: var(--text);
+  color: var(--accent);
   font-weight: var(--fw-medium);
-  background: var(--bg-elevated);
-  box-shadow: inset 0 0 0 1px var(--border);
+  background: var(--accent-soft);
+  box-shadow: none;
 }
 
 /* The note in the other pane keeps its ring without the fill, so it reads as
@@ -648,9 +648,7 @@
 
 .outline-title {
   font-weight: var(--fw-label);
-  font-size: var(--fs-label);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
+  font-size: var(--fs-meta);
   color: var(--text-faint);
   padding: 0 8px 6px;
 }

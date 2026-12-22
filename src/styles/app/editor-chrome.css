@@ -161,7 +161,7 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--scrim);
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -185,7 +185,7 @@
   flex-direction: column;
   background: var(--float-bg);
   border: var(--rule) solid var(--float-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
   opacity: 0;
@@ -242,10 +242,8 @@
 }
 
 .palette-section {
-  font-size: var(--fs-label);
-  text-transform: uppercase;
+  font-size: var(--fs-meta);
   font-weight: var(--fw-label);
-  letter-spacing: var(--track-label);
   color: var(--text-faint);
   padding: 10px 10px 4px;
 }

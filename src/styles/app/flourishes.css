@@ -153,7 +153,7 @@
   display: flex;
   gap: 2px;
   padding: 3px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--bg-hover);
 }
 
@@ -163,7 +163,7 @@
   gap: 6px;
   padding: 6px 12px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-muted);
   font-size: var(--fs-ui);
@@ -253,13 +253,11 @@
 
 .theme-badge {
   font-weight: var(--fw-label);
-  font-size: var(--fs-label);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
+  font-size: var(--fs-meta);
   padding: 2px 6px;
   border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--accent-contrast);
+  background: var(--fill);
+  color: var(--fill-text);
 }
 
 .theme-tick {

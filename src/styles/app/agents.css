@@ -70,9 +70,9 @@
 }
 
 .brief-card {
-  padding: 8px 10px 10px;
+  padding: 12px 14px 14px;
   border: var(--rule) solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--bg);
 }
 
@@ -191,10 +191,10 @@
 .brief-question {
   display: flex;
   gap: 8px;
-  padding: 8px 10px;
-  border: var(--rule-hair) solid var(--border);
+  padding: 12px 14px;
+  border: none;
   border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
+  background: var(--tile-ask);
   color: var(--text);
 }
 
@@ -216,10 +216,8 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 4px;
-  font-size: var(--fs-label);
+  font-size: var(--fs-meta);
   font-weight: var(--fw-label);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
   color: var(--text-faint);
 }
 

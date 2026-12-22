@@ -16,6 +16,23 @@ here.
   that one server only when both are set, and Umami never sees which note is
   open. See [Analytics](docs/configuration.md#analytics).
 
+### Changed
+
+- **The look of the Deckle website, in the app.** Text is set in Hanken Grotesk
+  and code in DM Mono. The default palette is the site's navy ink, indigo and
+  lilac, with a lilac sidebar, rounder sheets, pill-shaped tabs, aqua quotes,
+  dark code blocks and an amber box where an agent is waiting for your answer.
+  The screen that asks where your notes should live opens on a field of indigo
+  with a deckled paper edge. Section labels are no longer in capitals. The other
+  palettes keep their colours and take the new shapes and type. Nothing moved,
+  and no setting changes.
+
+### Fixed
+
+- **Printing from a palette other than Deckle** now uses the plain black on white
+  it was meant to, and code prints dark on light in every palette.
+- **Table rows in a note** no longer carry an empty line's worth of extra height.
+
 ## [4.0.0] — 2026-12-12
 
 Security fixes from an audit of 3.0, briefs and a review queue for working with

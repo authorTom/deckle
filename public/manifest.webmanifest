@@ -5,7 +5,7 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f6f9fc",
+  "background_color": "#f8fbfe",
   "theme_color": "#ffffff",
   "icons": [
     { "src": "/deckle.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },

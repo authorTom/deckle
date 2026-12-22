@@ -23,9 +23,9 @@
     background: #ffffff !important;
   }
 
-  /* Force a light palette for printed output regardless of theme */
-  :root,
-  :root[data-theme='dark'] {
+  /* Force a light palette for printed output regardless of theme. Repeated to
+     outrank every palette's own block, which names two attributes. */
+  :root:root:root {
     --text: #000000;
     --text-muted: #333333;
     --border: #cccccc;
@@ -33,6 +33,15 @@
     --bg-elevated: #f5f5f5;
     --bg-hover: #f0f0f0;
     --accent: #1a1a1a;
+    --tile-quote: #f5f5f5;
+    --code-bg: #f5f5f5;
+    --code-text: #000000;
+    --syn-keyword: #000000;
+    --syn-string: #333333;
+    --syn-number: #333333;
+    --syn-title: #000000;
+    --syn-name: #000000;
+    --syn-comment: #666666;
   }
 
   .editor-wrap {

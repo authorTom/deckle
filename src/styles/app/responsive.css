@@ -106,7 +106,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.4);
+    background: var(--scrim);
     z-index: 20;
   }
 
@@ -321,19 +321,21 @@
     transition: color var(--dur-fast) var(--ease-out);
   }
 
-  /* Position is stated with the line, as it is on the editor tabs — drawn on
-     the bar's top edge, over its rule, and grown from the centre. */
+  /* Position is stated with the same tinted pill as the editor's tabs, behind
+     the icon and grown from its centre. */
   .mobile-nav-item::before {
     content: '';
     position: absolute;
-    top: calc(-1 * var(--rule));
-    left: 26%;
-    right: 26%;
-    height: 2px;
-    border-radius: 0 0 2px 2px;
-    background: var(--accent);
-    transform: scaleX(0);
-    transition: transform var(--dur-base) var(--ease-out);
+    top: 7px;
+    left: 50%;
+    height: 28px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    transform: scaleX(0.4);
+    transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+    width: 52px;
+    margin-left: -26px;
+    opacity: 0;
   }
 
   .mobile-nav-item.active {
@@ -342,6 +344,7 @@
 
   .mobile-nav-item.active::before {
     transform: none;
+    opacity: 1;
   }
 
   .mobile-nav-item:focus-visible {
@@ -371,8 +374,8 @@
     /* A ring of the bar's own colour, so the badge cuts cleanly out of the
        icon it overlaps instead of sitting on its strokes. */
     box-shadow: 0 0 0 2px var(--bg);
-    background: var(--accent);
-    color: var(--accent-contrast);
+    background: var(--fill);
+    color: var(--fill-text);
     font-size: var(--fs-label);
     font-weight: var(--fw-semi);
     font-variant-numeric: tabular-nums;
@@ -543,7 +546,7 @@
     position: fixed;
     inset: 0;
     z-index: 69;
-    background: rgba(0, 0, 0, 0.4);
+    background: var(--scrim);
     animation: sheet-scrim-in var(--dur-base) var(--ease-out);
   }
 

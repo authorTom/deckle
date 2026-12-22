@@ -146,6 +146,12 @@
   position: relative;
 }
 
+/* A cell's text is a paragraph; the cell's padding is its only space. */
+.ProseMirror th > p,
+.ProseMirror td > p {
+  margin: 0;
+}
+
 .ProseMirror th {
   background: var(--bg-elevated);
   font-weight: var(--fw-semi);

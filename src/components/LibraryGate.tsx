@@ -8,16 +8,15 @@
 // This is the one screen in Deckle that is not the desk. Everywhere else the
 // chrome holds still so the writing can move; here there is no writing yet, and
 // the screen's whole job is the promise it makes about where your notes will
-// live. So it gets the system's strongest moves rather than opting out of them:
-// the ink, display type, and a real vertical rhythm — the same brand, more sure
-// of itself. It used to borrow `.empty-state`, a utility built to be ignored.
+// live. So it is set like the top of the Deckle website: a field of indigo with
+// a deckled edge, one large headline, and white paper below it.
 
 import { useState, type FormEvent } from 'react'
-import { FolderOpen, Lock, Moon, Server, Sun } from 'lucide-react'
+import { FolderOpen, Moon, Server, Sun } from 'lucide-react'
 import { isLibrarySupported, supportsDiskPicker } from '../fs/library'
 import type { ServerLibraryInfo } from '../fs/remote'
 import type { LibraryStatus } from '../hooks/useNotes'
-import InkFilter from './InkFilter'
+import DeckleEdge from './DeckleEdge'
 import DeckleMark from './DeckleMark'
 
 interface Props {
@@ -44,38 +43,31 @@ export default function LibraryGate({
   loginServer,
 }: Props) {
   const disk = supportsDiskPicker()
-  const choosing = status === 'no-library' && serverLibrary !== null
+  // Two places to choose between. A browser with neither the picker nor OPFS can
+  // still use the server library, so it is offered that alone rather than a dead
+  // button beside it.
+  const choosing =
+    status === 'no-library' && serverLibrary !== null && isLibrarySupported()
 
   return (
-    <div className="app">
-      <div className="main gate">
-        <InkFilter />
-        {/* The same drop of ink that lands on a new note, reused for the
-            moment the workspace itself is made. Not a fifth gesture: the
-            vocabulary is closed, and this is one of the four. */}
-        <div className="ink-bloom gate-bloom" aria-hidden="true">
-          <span />
-        </div>
+    <main className={`gate${choosing ? ' choosing' : ''}`}>
+      <div className="gate-field">
+        <header className="gate-bar">
+          <span className="gate-brand">
+            <DeckleMark size={28} />
+            <span className="gate-wordmark">Deckle</span>
+          </span>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+          >
+            {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
+          </button>
+        </header>
 
-        <button
-          type="button"
-          className="icon-btn gate-theme"
-          onClick={toggleTheme}
-          aria-label="Toggle theme"
-        >
-          {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
-        </button>
-
-        <div className={`gate-inner${choosing ? ' wide' : ''}`}>
-          <div className="gate-masthead">
-            {/* The mark on the sidebar's own navy, so the first screen and the
-                panel beside every note are recognisably the same object. */}
-            <span className="gate-mark-tile">
-              <DeckleMark size={36} />
-            </span>
-            <span className="gate-wordmark">deckle</span>
-          </div>
-
+        <div className="gate-words">
           {status === 'loading' && <p className="gate-lede">Loading…</p>}
 
           {status === 'unsupported' && (
@@ -88,16 +80,22 @@ export default function LibraryGate({
             </>
           )}
 
-          {status === 'no-library' && serverLibrary && (
-            <ChooseBackend
-              disk={disk}
-              // A browser with neither the picker nor OPFS can still use the
-              // server library, so offer that alone rather than a dead button.
-              localSupported={isLibrarySupported()}
-              serverLibrary={serverLibrary}
-              connect={connect}
-              connectServer={connectServer}
-            />
+          {choosing && <h1 className="gate-title">Where should your notes live?</h1>}
+
+          {status === 'no-library' && serverLibrary && !choosing && (
+            <>
+              <h1 className="gate-title">Open {serverLibrary.name}</h1>
+              <p className="gate-lede">
+                Your notes are stored on the server running Deckle, so they&rsquo;re
+                available on every device and nothing is kept on this one.
+              </p>
+              <div className="gate-actions">
+                <button type="button" className="btn-primary" onClick={connectServer}>
+                  <Server size={18} />
+                  Open notes
+                </button>
+              </div>
+            </>
           )}
 
           {status === 'no-library' && !serverLibrary && (
@@ -157,45 +155,35 @@ export default function LibraryGate({
             </>
           )}
         </div>
+        <DeckleEdge className="gate-edge" />
       </div>
-    </div>
+
+      {choosing && (
+        <LibraryOptions
+          disk={disk}
+          serverLibrary={serverLibrary}
+          connect={connect}
+          connectServer={connectServer}
+        />
+      )}
+    </main>
   )
 }
 
-function ChooseBackend({
+/** The two places a library can live, as tiles across the edge of the field. */
+function LibraryOptions({
   disk,
-  localSupported,
   serverLibrary,
   connect,
   connectServer,
 }: {
   disk: boolean
-  localSupported: boolean
   serverLibrary: ServerLibraryInfo
   connect: () => void
   connectServer: () => void
 }) {
-  if (!localSupported) {
-    return (
-      <>
-        <h1 className="gate-title">Open {serverLibrary.name}</h1>
-        <p className="gate-lede">
-          Your notes are stored on the server running Deckle, so they&rsquo;re
-          available on every device and nothing is kept on this one.
-        </p>
-        <div className="gate-actions">
-          <button type="button" className="btn-primary" onClick={connectServer}>
-            <Server size={18} />
-            Open notes
-          </button>
-        </div>
-      </>
-    )
-  }
-
   return (
-    <>
-      <h1 className="gate-title">Where should your notes live?</h1>
+    <div className="gate-choices">
       <div className="library-options">
         <button type="button" className="library-option" onClick={connectServer}>
           <span className="library-option-icon">
@@ -226,7 +214,7 @@ function ChooseBackend({
       <p className="gate-footnote">
         You can change this later — nothing is copied between the two.
       </p>
-    </>
+    </div>
   )
 }
 
@@ -264,7 +252,6 @@ function LoginForm({
   return (
     <>
       <h1 className="gate-title">
-        <Lock size={22} aria-hidden="true" />
         Unlock {name}
       </h1>
       <p className="gate-lede">Enter the library password to open your notes.</p>
