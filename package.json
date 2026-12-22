@@ -1,7 +1,7 @@
 {
   "name": "deckle",
   "private": true,
-  "version": "4.0.0",
+  "version": "4.1.0",
   "type": "module",
   "description": "A self-hosted knowledge base for you and your AI agents.",
   "license": "MIT",

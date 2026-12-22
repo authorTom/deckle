@@ -8,6 +8,11 @@ here.
 
 ## [Unreleased]
 
+## [4.1.0] — 2026-12-22
+
+The look of the Deckle website comes to the app, and page views can be counted
+with Umami. Nothing to do when upgrading from 4.0.
+
 ### Added
 
 - **Page analytics with Umami.** Set `DECKLE_UMAMI_SCRIPT_URL` and
@@ -772,7 +777,8 @@ a command palette; light and dark mode with seven palettes; a responsive layout
 with drawers on a phone; and a token-authenticated REST API at `/api/v1`
 described by a self-served OpenAPI 3.1 document.
 
-[Unreleased]: https://github.com/authorTom/deckle/compare/v4.0.0...HEAD
+[Unreleased]: https://github.com/authorTom/deckle/compare/v4.1.0...HEAD
+[4.1.0]: https://github.com/authorTom/deckle/compare/v4.0.0...v4.1.0
 [4.0.0]: https://github.com/authorTom/deckle/compare/v3.0.0...v4.0.0
 [3.0.0]: https://github.com/authorTom/deckle/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/authorTom/deckle/compare/v1.6.0...v2.0.0
