@@ -175,8 +175,6 @@ struct NewMenu: View {
             Button("Import files, folders or ZIPs", systemImage: "square.and.arrow.down") { actions.importingInto = folder }
         } label: {
             Label("New", systemImage: "plus")
-        } primaryAction: {
-            newNote()
         }
         .accessibilityIdentifier("new")
     }

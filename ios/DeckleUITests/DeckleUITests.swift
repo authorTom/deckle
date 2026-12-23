@@ -30,6 +30,7 @@ final class DeckleUITests: XCTestCase {
 
         app.tabBars.buttons["Notes"].tap()
         wait(app.navigationBars.buttons["New"]).tap()
+        wait(app.buttons["New note"]).tap()
         let editor = app.textViews["editor"]
         wait(editor)
         editor.typeText("# Written on a train\nNo signal here.\n- first\nsecond\n")

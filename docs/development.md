@@ -124,6 +124,11 @@ src/
   lib/                   # Export and import; ZIP; office previews; front matter
   styles/                # theme / global / editor / print CSS
 
+ios/                     # The iPhone and iPad app: see docs/ios.md
+  DeckleKit/             # Its library, offline store and sync, tested on their own
+  Deckle/                # The SwiftUI app
+  DeckleUITests/         # Drives the app in a simulator against a real server
+
 integrations/hermes/     # Connecting Hermes: setup, a skill, and deckle_push.py
 
 test/                    # npm test (Vitest)

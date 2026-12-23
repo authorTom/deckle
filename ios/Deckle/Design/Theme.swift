@@ -45,7 +45,7 @@ struct Theme: Identifiable, Equatable {
     let light: Palette
     let dark: Palette
 
-    static let all = [
+    static let all: [Theme] = [
         Theme(id: "deckle", name: "Deckle", summary: "Navy ink, indigo and lilac",
               light: Palette(page: 0xFFFFFF, desk: 0xF8FBFE, raised: 0xF5F7FC, pressed: 0xEEF1F9, line: 0xD8DFE7, text: 0x0E253E, muted: 0x4C5C71, faint: 0x5E6D83, accent: 0x4C47E4, onAccent: 0xFFFFFF, soft: 0xE5E2FF, danger: 0xC81E3F, urgent: 0xBF1D60, high: 0xB5590B, medium: 0x0570DE, fill: 0x4C47E4, onFill: 0xFFFFFF, quote: 0xE6F8FB, ask: 0xFCEACE, codeBackground: 0x09182F, codeText: 0xD6DEEF),
               dark: Palette(page: 0x09182F, desk: 0x040F23, raised: 0x12223D, pressed: 0x1A2B49, line: 0x243554, text: 0xEEF2FB, muted: 0xB4C0D8, faint: 0x8C98B2, accent: 0xB7B5FC, onAccent: 0x09182F, soft: 0x2D2E6F, danger: 0xFF8096, urgent: 0xFF8CB8, high: 0xFFB86B, medium: 0x80E9FF, fill: 0x5A55EA, onFill: 0xFFFFFF, quote: 0x0E2F42, ask: 0x3A2D1D, codeBackground: 0x040F23, codeText: 0xD6DEEF)),

@@ -93,6 +93,8 @@ never sends hidden files, private keys or dependency caches.
 - Works on desktop, tablet and phone, in light or dark mode, with several palettes.
 - Installs to your home screen or dock. The app itself opens offline; notes are
   never cached by it.
+- The [iPhone and iPad app](ios.md) keeps the whole library on the device and
+  syncs with your server when it can.
 
 ## Where notes are stored
 

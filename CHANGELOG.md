@@ -8,6 +8,25 @@ here.
 
 ## [Unreleased]
 
+### Added
+
+- **A native app for iPhone and iPad.** It keeps your server library on the
+  device, works with no connection and syncs later, with notes, files, tasks,
+  briefs, activity, bookmarks and search. You build it yourself with Xcode. See
+  [iPhone and iPad app](docs/ios.md).
+
+### Changed
+
+- **Changes made on one device show on the others straight away.** A server
+  library now tells every open copy of Deckle when something is saved, moved or
+  deleted, not only when an agent did it.
+
+### Fixed
+
+- **An open tab no longer undoes tasks and bookmarks added elsewhere.** Saving
+  used to write out the whole list as that tab last knew it, which dropped
+  anything an agent or another device had added since. Changes are now combined.
+
 ## [4.1.0] — 2026-12-22
 
 The look of the Deckle website comes to the app, and page views can be counted
