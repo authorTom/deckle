@@ -28,7 +28,7 @@ final class DeckleUITests: XCTestCase {
         try wait(quick)
         quick.tap()
         quick.typeText("Buy oat milk\n")
-        try wait(app.staticTexts["Buy oat milk"])
+        try wait(item("Buy oat milk"))
 
         app.tabBars.buttons["Notes"].tap()
         try wait(app.navigationBars.buttons["New"]).tap()
@@ -38,7 +38,7 @@ final class DeckleUITests: XCTestCase {
         editor.typeText("# Written on a train\nNo signal here.\n- first\nsecond\n")
         app.navigationBars.buttons["Done"].tap()
         try wait(app.navigationBars["Written on a train"])
-        try wait(app.staticTexts["No signal here."])
+        try wait(item("No signal here."))
         back()
         app.swipeDown()
         try wait(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Working offline'")).firstMatch)
@@ -54,7 +54,7 @@ final class DeckleUITests: XCTestCase {
         try launch(screenshotsConnect: true)
         shot("notes")
 
-        app.staticTexts["Welcome"].firstMatch.tap()
+        try reveal("Welcome").tap()
         try wait(app.navigationBars["Welcome"])
         shot("note")
         app.navigationBars.buttons["Edit"].tap()
@@ -64,15 +64,15 @@ final class DeckleUITests: XCTestCase {
         back()
 
         app.tabBars.buttons["Tasks"].tap()
-        try wait(app.staticTexts["Send invoice #42"])
+        try wait(item("Send invoice #42"))
         shot("tasks")
-        app.staticTexts["Send invoice #42"].tap()
+        item("Send invoice #42").tap()
         try wait(app.navigationBars["Task"])
         shot("task")
         app.navigationBars.buttons["Cancel"].tap()
 
         app.tabBars.buttons["Agents"].tap()
-        let blocked = app.staticTexts["Check the grant rules"].firstMatch
+        let blocked = item("Check the grant rules")
         try wait(blocked)
         shot("agents")
         blocked.tap()
@@ -81,12 +81,12 @@ final class DeckleUITests: XCTestCase {
         try wait(answer)
         answer.typeText("Yes, it was topped up in 2023.")
         app.navigationBars.buttons["Send"].tap()
-        try wait(app.staticTexts["Queued"].firstMatch)
+        try wait(item("Queued"))
         back()
-        try wait(app.staticTexts["Compare the heat pump quotes"].firstMatch).tap()
+        try wait(item("Compare the heat pump quotes")).tap()
         try wait(app.buttons["Approve"])
         shot("brief")
-        app.staticTexts["Recommendation.pdf"].firstMatch.tap()
+        item("Recommendation.pdf").tap()
         try wait(app.navigationBars["Recommendation.pdf"])
         try await Task.sleep(for: .seconds(2))
         shot("file")
@@ -108,19 +108,19 @@ final class DeckleUITests: XCTestCase {
         let search = app.searchFields.firstMatch
         try wait(search).tap()
         search.typeText("warranty")
-        try wait(app.staticTexts["Findings"].firstMatch)
+        try wait(item("Findings"))
         shot("search")
 
         app.terminate()
         app.launchArguments = ["-appearance", "dark"] + Self.british
         app.launch()
         try wait(app.buttons["Projects"].firstMatch).tap()
-        try wait(app.staticTexts["Home energy upgrade"].firstMatch)
+        try wait(item("Home energy upgrade"))
         shot("projects-dark")
-        app.staticTexts["Home energy upgrade"].firstMatch.tap()
-        try wait(app.staticTexts["Findings"].firstMatch)
+        item("Home energy upgrade").tap()
+        try wait(item("Findings"))
         shot("project-dark")
-        app.staticTexts["Findings"].firstMatch.tap()
+        item("Findings").tap()
         try wait(app.navigationBars["Findings"])
         try await Task.sleep(for: .seconds(1))
         shot("note-dark")
@@ -135,12 +135,11 @@ final class DeckleUITests: XCTestCase {
     /// The sidebar and the page side by side on an iPad.
     func testiPad() async throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Only on an iPad")
-        XCUIDevice.shared.orientation = .landscapeLeft
         try launch()
-        app.staticTexts["Findings"].firstMatch.tap()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        item("Findings").tap()
         try wait(app.navigationBars["Findings"])
         shot("ipad")
-        XCUIDevice.shared.orientation = .portrait
     }
 
     // MARK: Helpers
@@ -158,7 +157,7 @@ final class DeckleUITests: XCTestCase {
             if screenshotsConnect { shot("connect") }
             app.buttons["Connect"].tap()
         }
-        try wait(app.staticTexts["Welcome"].firstMatch, 60)
+        try wait(app.buttons["today"].firstMatch, 60)
         // iOS offers to keep the password; the demo's isn't worth keeping.
         let later = app.buttons["Not Now"]
         if later.waitForExistence(timeout: 2) { later.tap() }
@@ -171,6 +170,24 @@ final class DeckleUITests: XCTestCase {
             throw Missing(description: "Line \(line): \(element) didn't appear.\n\(app.debugDescription)")
         }
         return element
+    }
+
+    /// Something on screen by its words, whether it is text or a whole row that acts as a button.
+    private func item(_ text: String) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@ OR (elementType == %d AND label BEGINSWITH %@)", text, XCUIElement.ElementType.button.rawValue, text))
+            .firstMatch
+    }
+
+    /// Scrolls down to a row further than the screen shows.
+    private func reveal(_ text: String) throws -> XCUIElement {
+        let row = item(text), window = app.windows.firstMatch.frame
+        for _ in 0..<6 {
+            // Clear of the tab bar, which floats over the end of a list.
+            if row.exists, row.isHittable, row.frame.maxY < window.height - 110 { return row }
+            app.swipeUp(velocity: .slow)
+        }
+        return try wait(row)
     }
 
     private func back() { app.navigationBars.buttons.element(boundBy: 0).tap() }

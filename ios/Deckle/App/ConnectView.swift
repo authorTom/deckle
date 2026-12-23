@@ -46,6 +46,8 @@ struct ConnectView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(palette.desk.ignoresSafeArea())
+        // Black figures on indigo can't be read.
+        .statusBarHidden()
     }
 
     private var form: some View {
@@ -89,8 +91,10 @@ struct ConnectView: View {
             .disabled(address == nil || isConnecting)
         }
         .padding(22)
-        .background(palette.page, in: RoundedRectangle(cornerRadius: 26))
-        .shadow(color: Color(hex: 0x2F2882).opacity(0.18), radius: 28, y: 14)
+        .background {
+            // On the card alone, or everything inside would cast one too.
+            RoundedRectangle(cornerRadius: 26).fill(palette.page).shadow(color: Color(hex: 0x2F2882).opacity(0.18), radius: 28, y: 14)
+        }
     }
 
     private func field(_ label: String, @ViewBuilder _ content: () -> some View) -> some View {
