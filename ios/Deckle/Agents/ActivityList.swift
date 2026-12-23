@@ -29,21 +29,30 @@ struct ActivityList: View {
     }
 
     var body: some View {
-        List {
-            Section {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        FilterChip(title: "To review", count: library.pendingReview.count, isOn: !showsAll) { showsAll = false }
-                        FilterChip(title: "Everything", isOn: showsAll) { showsAll = true }
-                        let actors = Set(library.activity.map(\.actor)).sorted()
-                        if actors.count > 1 {
-                            ForEach(actors, id: \.self) { name in FilterChip(title: name, isOn: actor == name) { actor = actor == name ? nil : name } }
-                        }
-                    }
+        VStack(spacing: 0) {
+            chips
+            list
+        }
+        .background(palette.desk.ignoresSafeArea())
+    }
+
+    private var chips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                FilterChip(title: "To review", count: library.pendingReview.count, isOn: !showsAll) { showsAll = false }
+                FilterChip(title: "Everything", isOn: showsAll) { showsAll = true }
+                let actors = Set(library.activity.map(\.actor)).sorted()
+                if actors.count > 1 {
+                    ForEach(actors, id: \.self) { name in FilterChip(title: name, isOn: actor == name) { actor = actor == name ? nil : name } }
                 }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+        }
+    }
+
+    private var list: some View {
+        List {
             ForEach(days) { day in
                 Section { ForEach(day.events) { row($0) } } header: { SectionLabel(Days.heading(day.id)) }
             }
@@ -56,6 +65,7 @@ struct ActivityList: View {
             }
         }
         .deckleList()
+        .contentMargins(.top, 8, for: .scrollContent)
         .refreshable { await model.sync() }
         .sheet(item: $comparing) { event in
             if let entry = event.target.flatMap(library.entry(at:)) {
@@ -122,7 +132,7 @@ private struct EventRow: View {
                             + Text(event.target.map(Paths.title) ?? "").font(.deckle(.subheadline, .medium))
                             + Text(event.count > 1 ? " (\(event.count) times)" : "").font(.deckle(.subheadline)).foregroundColor(palette.muted))
                             .multilineTextAlignment(.leading)
-                        if let message = event.message { Text(message).font(.deckle(.subheadline)).foregroundStyle(palette.muted).multilineTextAlignment(.leading) }
+                        if let message = event.message { Text(Inline.plain(message)).font(.deckle(.subheadline)).foregroundStyle(palette.muted).multilineTextAlignment(.leading) }
                         Text([event.project, event.at.formatted(date: .omitted, time: .shortened)].compactMap { $0 }.joined(separator: " · "))
                             .font(.deckle(.footnote)).foregroundStyle(palette.faint)
                     }

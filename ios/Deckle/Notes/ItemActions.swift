@@ -147,6 +147,7 @@ struct FolderLink: View {
         }
         .buttonStyle(.plain)
         .listRowBackground(palette.page)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 42 }
         .contextMenu {
             Button("Rename", systemImage: "pencil") { actions.rename(folder: folder.path) }
             Button("Move to folder…", systemImage: "folder") { actions.moving = .folder(folder.path) }

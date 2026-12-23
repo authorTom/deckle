@@ -147,6 +147,7 @@ struct NotesHome: View {
         }
         .buttonStyle(.plain)
         .listRowBackground(palette.page)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 68 }
         .accessibilityIdentifier("today")
     }
 

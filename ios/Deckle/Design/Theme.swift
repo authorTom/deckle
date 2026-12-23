@@ -139,6 +139,10 @@ extension UIFont {
 @MainActor
 func styleNavigationBars() {
     let bar = UINavigationBar.appearance()
-    bar.largeTitleTextAttributes = [.font: UIFont.deckle(33, .semibold, .largeTitle), .kern: -1.0]
-    bar.titleTextAttributes = [.font: UIFont.deckle(17, .semibold, .headline)]
+    let ink = UIColor { traits in
+        let theme = Theme.named(UserDefaults.standard.string(forKey: "theme") ?? "")
+        return UIColor(traits.userInterfaceStyle == .dark ? theme.dark.text : theme.light.text)
+    }
+    bar.largeTitleTextAttributes = [.font: UIFont.deckle(33, .semibold, .largeTitle), .kern: -1.0, .foregroundColor: ink]
+    bar.titleTextAttributes = [.font: UIFont.deckle(17, .semibold, .headline), .foregroundColor: ink]
 }

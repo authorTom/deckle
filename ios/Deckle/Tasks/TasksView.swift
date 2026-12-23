@@ -140,6 +140,7 @@ struct TasksView: View {
             }
         }
         .deckleList()
+        .contentMargins(.top, 8, for: .scrollContent)
         .refreshable { await model.sync() }
         .scrollDismissesKeyboard(.immediately)
     }

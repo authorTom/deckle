@@ -34,8 +34,12 @@ struct BookmarksView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
             }
-            List(shown) { row($0).listRowBackground(palette.page) }
+            List(shown) {
+                // Lines start under the words, past the 34-point badge and its gap.
+                row($0).listRowBackground(palette.page).alignmentGuide(.listRowSeparatorLeading) { _ in 46 }
+            }
                 .deckleList()
+                .contentMargins(.top, 8, for: .scrollContent)
                 .overlay {
                     if shown.isEmpty { EmptyState(symbol: "bookmark", title: "No bookmarks here", message: "Tap + to save a link. Agents can save the ones they find useful too.") }
                 }

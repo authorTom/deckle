@@ -2,6 +2,12 @@ import XCTest
 @testable import DeckleKit
 
 final class FormatTests: XCTestCase {
+    @MainActor func testPlainWordsForSearchResults() {
+        XCTAssertEqual(Library.plain("## Next\n- [ ] Read [[Folder/Quotes.xlsx|the quotes]] and **decide**"), "Next\nRead the quotes and decide")
+        XCTAssertEqual(Library.plain("See ![Net cost](Net%20cost.png) or [site](https://a.b/c"), "See Net cost or site")
+        XCTAssertEqual(Library.plain("cut off ![Net cost"), "cut off Net cost")
+    }
+
     // MARK: Merging
 
     /// The same cases the web app's merge is tested against.

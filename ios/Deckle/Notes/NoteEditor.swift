@@ -111,7 +111,8 @@ struct NoteEditor: View {
 
     private func icon(_ symbol: String) -> some View {
         Image(systemName: symbol).font(.system(size: 17, weight: .medium)).foregroundStyle(palette.text)
-            .frame(width: 44, height: 44).contentShape(Rectangle())
+            // Narrow enough that Insert, the eighth, isn't cut in half on most phones.
+            .frame(width: 40, height: 44).contentShape(Rectangle())
     }
 }
 

@@ -169,10 +169,21 @@ public final class Library {
     }
 
     private static func snippet(_ text: String, around range: Range<String.Index>) -> String {
-        let start = text.index(range.lowerBound, offsetBy: -30, limitedBy: text.startIndex) ?? text.startIndex
+        var start = text.index(range.lowerBound, offsetBy: -30, limitedBy: text.startIndex) ?? text.startIndex
+        // From the start of a word.
+        if start > text.startIndex, let space = text[start..<range.lowerBound].firstIndex(where: \.isWhitespace) { start = text.index(after: space) }
         let end = text.index(range.upperBound, offsetBy: 90, limitedBy: text.endIndex) ?? text.endIndex
-        let words = text[start..<end].split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        let words = plain(String(text[start..<end])).split(whereSeparator: \.isWhitespace).joined(separator: " ")
         return (start > text.startIndex ? "…" : "") + words + (end < text.endIndex ? "…" : "")
+    }
+
+    /// A piece of Markdown without its marks. It may be cut off in the middle of a link.
+    static func plain(_ text: String) -> String {
+        [("!?\\[([^\\[\\]\n]*)\\]\\([^)\n]*(\\)|$)", "$1"),
+         ("\\[\\[(?:[^\\]|\n]*\\|)?([^\\]\n]*)(\\]\\]|$)", "$1"),
+         ("(?m)^\\s*(#{1,6}|>|[-*+]( \\[[ xX]\\])?) +", ""),
+         ("!\\[|\\*\\*|~~|`", "")]
+            .reduce(text) { $0.replacingOccurrences(of: $1.0, with: $1.1, options: .regularExpression) }
     }
 
     // MARK: Writing notes

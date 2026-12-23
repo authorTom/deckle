@@ -92,7 +92,7 @@ struct ProjectView: View {
                 .listRowBackground(palette.page)
                 let briefs = library.briefs.filter { $0.project == project.name }
                 Section {
-                    ForEach(briefs) { BriefCard(brief: $0, showsProject: false).listRowInsets(EdgeInsets()) }
+                    ForEach(briefs) { BriefCard(brief: $0, showsProject: false).listRowInsets(EdgeInsets()).alignmentGuide(.listRowSeparatorLeading) { _ in 16 } }
                     Button("Write a brief", systemImage: "plus") { isWriting = true }
                 } header: { SectionLabel("Briefs", count: briefs.isEmpty ? nil : briefs.count) }
                 .listRowBackground(palette.page)

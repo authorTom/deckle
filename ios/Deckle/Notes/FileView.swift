@@ -1,3 +1,4 @@
+import PDFKit
 import QuickLook
 import SwiftUI
 import DeckleKit
@@ -35,6 +36,8 @@ struct FileView: View {
                 ScrollView([.vertical, .horizontal]) {
                     Text(text).font(.deckle(.footnote, .mono)).textSelection(.enabled).padding(18)
                 }
+            } else if let url, url.pathExtension.lowercased() == "pdf" {
+                PDFPreview(url: url)
             } else if let url {
                 Preview(url: url).ignoresSafeArea(edges: .bottom)
             } else {
@@ -81,7 +84,7 @@ struct FileView: View {
                 Text(entry.updatedAt.ago)
                 if let savedBy { Text("·"); Text("saved by \(savedBy.actor)") }
             }
-            if let message = savedBy?.message { Text(message).foregroundStyle(palette.text).lineLimit(3) }
+            if let message = savedBy?.message { Text(Inline.plain(message)).foregroundStyle(palette.text).lineLimit(3) }
             let links = library.backlinks(to: id)
             if !links.isEmpty { Text("Linked from " + links.map(\.entry.title).formatted(.list(type: .and))).lineLimit(2) }
         }
@@ -92,6 +95,36 @@ struct FileView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(palette.page)
         .overlay(alignment: .top) { Rectangle().fill(palette.line).frame(height: 1) }
+    }
+}
+
+/// PDFs are drawn here: the system previewer takes seconds to show its first
+/// one, and leaves a gap above the page.
+private struct PDFPreview: UIViewRepresentable {
+    let url: URL
+    @Environment(\.palette) private var palette
+
+    func makeCoordinator() -> Shown { Shown() }
+
+    func makeUIView(context: Context) -> PDFView {
+        let view = PDFView()
+        view.autoScales = true
+        return view
+    }
+
+    func updateUIView(_ view: PDFView, context: Context) {
+        view.backgroundColor = UIColor(palette.desk)
+        // A new version of the file has the same address, but a new date.
+        let changed = try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate] as? Date
+        guard context.coordinator.url != url || context.coordinator.changed != changed else { return }
+        context.coordinator.url = url
+        context.coordinator.changed = changed
+        view.document = PDFDocument(url: url)
+    }
+
+    final class Shown {
+        var url: URL?
+        var changed: Date?
     }
 }
 

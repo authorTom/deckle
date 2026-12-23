@@ -116,13 +116,16 @@ final class DeckleUITests: XCTestCase {
         app.terminate()
         app.launchArguments = ["-appearance", "dark"] + Self.british
         app.launch()
-        try wait(app.buttons["Projects"].firstMatch).tap()
+        // The row reads "Projects, 2", with how many there are.
+        try wait(item("Projects")).tap()
+        try wait(app.navigationBars["Projects"])
         try wait(item("Home energy upgrade"))
         shot("projects-dark")
         item("Home energy upgrade").tap()
-        try wait(item("Findings"))
+        try wait(app.navigationBars["Home energy upgrade"])
         shot("project-dark")
-        item("Findings").tap()
+        // Below the briefs, and a list only holds the rows near the screen.
+        try reveal("Findings").tap()
         try wait(app.navigationBars["Findings"])
         try await Task.sleep(for: .seconds(1))
         shot("note-dark")
@@ -151,7 +154,8 @@ final class DeckleUITests: XCTestCase {
         app.launchArguments = ["-appearance", "light"] + Self.british
         app.launch()
         let address = app.textFields["address"]
-        if address.waitForExistence(timeout: 5) {
+        let isNew = address.waitForExistence(timeout: 5)
+        if isNew {
             address.tap()
             if let text = address.value as? String, text.contains("127") {} else { address.typeText("http://127.0.0.1:\(port)") }
             app.secureTextFields["password"].tap()
@@ -162,7 +166,15 @@ final class DeckleUITests: XCTestCase {
         try wait(app.buttons["today"].firstMatch, 60)
         // iOS offers to keep the password; the demo's isn't worth keeping.
         let later = app.buttons["Not Now"]
-        if later.waitForExistence(timeout: 2) { later.tap() }
+        // It can take a while to come in a simulator that has only just started.
+        guard isNew, later.waitForExistence(timeout: 12) else { return }
+        // A tap while the sheet is still sliding in does nothing, so check that it went.
+        for _ in 0..<5 {
+            if later.exists { later.tap() }
+            if later.waitForNonExistence(timeout: 2) { return }
+        }
+        shot("failure")
+        throw Missing(description: "iOS's offer to save the password wouldn't go away.")
     }
 
     @discardableResult
