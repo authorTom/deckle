@@ -93,7 +93,7 @@ public enum BriefAction: Codable, Equatable, Sendable {
 
     /// The states it makes sense in. Checked again when it reaches the server,
     /// because an agent may have moved the brief on while the phone was offline.
-    func applies(to status: Brief.Status) -> Bool {
+    public func applies(to status: Brief.Status) -> Bool {
         switch self {
         case .queue: return status == .draft
         case .toDraft: return status == .queued

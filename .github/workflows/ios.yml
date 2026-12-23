@@ -1,0 +1,65 @@
+# The iPhone and iPad app: its library and sync against a real server, then the
+# app itself in a simulator. Only when something it depends on has changed,
+# because a simulator run takes a good while longer than the rest.
+
+name: iOS
+
+on:
+  pull_request:
+    paths: ['ios/**', 'server/**', 'docs/screenshots/*.mjs', '.github/workflows/ios.yml']
+  push:
+    branches: [main]
+    paths: ['ios/**', 'server/**', 'docs/screenshots/*.mjs', '.github/workflows/ios.yml']
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  kit:
+    name: DeckleKit
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: ios/scripts/test-kit.sh
+
+  app:
+    name: App (${{ matrix.device }})
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: iPhone
+            tests: -skip-testing:DeckleUITests/DeckleUITests/testiPad
+          - device: iPad
+            tests: -only-testing:DeckleUITests/DeckleUITests/testiPad
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: ios/scripts/test-app.sh ${{ matrix.device }} -quiet ${{ matrix.tests }}
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-${{ matrix.device }}
+          path: ios/build/screenshots
+          if-no-files-found: ignore
+      # Temporary, while the app is first built: small copies in the log.
+      - name: Print the screenshots
+        if: always()
+        run: |
+          for f in ios/build/screenshots/*/*.png; do
+            sips -Z 1100 -s format jpeg -s formatOptions 55 "$f" --out /tmp/shot.jpg >/dev/null
+            echo "SHOT $(basename "$f" .png)"; base64 -i /tmp/shot.jpg | fold -w 20000; echo "ENDSHOT"
+          done

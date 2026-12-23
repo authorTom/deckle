@@ -11,7 +11,7 @@ func newID(_ prefix: String) -> String {
     prefix + String(Date().milliseconds, radix: 36) + String(Int.random(in: 0..<46_656), radix: 36)
 }
 
-public struct Label: Identifiable, Hashable, Sendable {
+public struct ColorLabel: Identifiable, Hashable, Sendable {
     public let id: String
     public let name: String
     public let color: String
@@ -108,11 +108,11 @@ public struct Planner: Equatable, Sendable {
     }
 
     public let tasks: [TaskItem]
-    public let projects: [Label]
+    public let projects: [ColorLabel]
 
     init(_ json: JSONValue) {
         tasks = (json["tasks"]?.array ?? []).compactMap(TaskItem.init)
-        projects = (json["projects"]?.array ?? []).compactMap(Label.init)
+        projects = (json["projects"]?.array ?? []).compactMap(ColorLabel.init)
     }
 
     /// Soonest and most urgent first.
@@ -139,7 +139,7 @@ public struct Planner: Equatable, Sendable {
         return tasks.filter { $0.deletedAt.map { $0 > cutoff } ?? false }.sorted { $0.deletedAt! > $1.deletedAt! }
     }
 
-    public func project(_ id: String?) -> Label? { id.flatMap { id in projects.first { $0.id == id } } }
+    public func project(_ id: String?) -> ColorLabel? { id.flatMap { id in projects.first { $0.id == id } } }
 }
 
 public struct Bookmark: Identifiable, Hashable, Sendable {
@@ -190,11 +190,11 @@ public struct Bookmarks: Equatable, Sendable {
 
     /// Newest first.
     public let all: [Bookmark]
-    public let collections: [Label]
+    public let collections: [ColorLabel]
 
     init(_ json: JSONValue) {
         all = (json["bookmarks"]?.array ?? []).compactMap(Bookmark.init).sorted { $0.createdAt > $1.createdAt }
-        collections = (json["collections"]?.array ?? []).compactMap(Label.init)
+        collections = (json["collections"]?.array ?? []).compactMap(ColorLabel.init)
     }
 }
 
