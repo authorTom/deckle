@@ -156,6 +156,60 @@ describe('files, activity and MCP', () => {
       expect(received).toMatch(/data: \{"at":\d+\}/)
       controller.abort()
     })
+
+    it('tells the person\'s other devices about a write, but not the one that made it', async () => {
+      const as = (client) => ({ ...APP, 'X-Deckle-Client': client })
+      const controller = new AbortController()
+      const open = async (client) => {
+        const res = await s.fetch('/api/library/events', { headers: as(client), signal: controller.signal })
+        const reader = res.body.getReader()
+        const stream = { text: '' }
+        void (async () => {
+          for (;;) {
+            const { value, done } = await reader.read()
+            if (done) return
+            stream.text += Buffer.from(value).toString()
+          }
+        })().catch(() => {})
+        return stream
+      }
+      const phone = await open('phone')
+      const desk = await open('desk')
+      const write = (headers) =>
+        s.fetch('/api/library/file?path=Live/phone.md', { method: 'PUT', headers, body: 'hi' })
+      await write(APP) // an older app, which doesn't say who it is
+      await write(as('phone'))
+      await expect.poll(() => desk.text).toContain('event: library')
+      expect(desk.text.match(/event: library/g)).toHaveLength(1)
+      expect(phone.text).not.toContain('event: library')
+      controller.abort()
+    })
+  })
+
+  describe('conditional writes, for an app that syncs later', () => {
+    const write = (body, query = '') =>
+      s.fetch(`/api/library/file?path=Sync/note.md${query}`, { method: 'PUT', headers: APP, body })
+    const read = async () => (await s.fetch('/api/library/file?path=Sync/note.md', { headers: APP })).text()
+
+    it('refuse to replace a version the client has not seen', async () => {
+      const first = await json(await write('one', '&ifLastModified=0'))
+      expect(first.status).toBe(200)
+      // Something is there now, so "only if nothing is" fails, and says what is.
+      const again = await json(await write('two', '&ifLastModified=0'))
+      expect(again).toMatchObject({ status: 412, body: { lastModified: first.body.lastModified } })
+      expect(await read()).toBe('one')
+
+      const current = `&ifLastModified=${first.body.lastModified}`
+      expect((await write('two', current)).status).toBe(200)
+      expect(await read()).toBe('two')
+      expect((await write('x', '&ifLastModified=soon')).status).toBe(400)
+      expect((await write('x', '&ifLastModified=12345')).status).toBe(412)
+      expect(await read()).toBe('two')
+
+      // A refused upload leaves nothing behind.
+      const { entries } = await (await s.fetch('/api/library/list?path=Sync', { headers: APP })).json()
+      expect(entries.map((e) => e.name)).toEqual(['note.md'])
+    })
   })
 
   describe('MCP at /api/v1/mcp', () => {

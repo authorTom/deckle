@@ -16,6 +16,8 @@ const POLL_STREAMING_MS = 120_000
 /** Waits between attempts to reopen a dropped stream: 2 s, doubling to a minute. */
 const RETRY_MIN_MS = 2_000
 const RETRY_MAX_MS = 60_000
+/** Typing on another device saves again and again; reload at most this often. */
+const DEVICE_SETTLE_MS = 1_000
 
 /**
  * The activity log, kept current.
@@ -87,10 +89,17 @@ export function useActivity(
     const controller = new AbortController()
     let retry = RETRY_MIN_MS
     let wait: ReturnType<typeof setTimeout> | undefined
+    let settle: ReturnType<typeof setTimeout> | undefined
+    const onLibrary = () => {
+      settle ??= setTimeout(() => {
+        settle = undefined
+        onChangeRef.current()
+      }, DEVICE_SETTLE_MS)
+    }
     const open = () => {
       const opened = Date.now()
       setStreaming(true)
-      followRemoteChanges(() => void check(), controller.signal)
+      followRemoteChanges(() => void check(), controller.signal, onLibrary)
         .catch(() => {})
         .finally(() => {
           setStreaming(false)
@@ -106,6 +115,7 @@ export function useActivity(
     return () => {
       controller.abort()
       if (wait) clearTimeout(wait)
+      if (settle) clearTimeout(settle)
       setStreaming(false)
     }
   }, [dir, check])

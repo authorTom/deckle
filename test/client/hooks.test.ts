@@ -124,6 +124,60 @@ describe('useDataFile', () => {
   })
 })
 
+describe('useDataFile, with the library open somewhere else too', () => {
+  const records = (...ids: string[]) => ({ items: ids.map((id) => ({ id, title: id })) })
+  const NONE = records()
+  const setup = async (initial: typeof NONE) => {
+    let disk = initial
+    const dir = createMemFs()
+    const { result } = renderHook(() =>
+      useDataFile(dir, {
+        load: async () => disk,
+        save: async (_dir, value) => {
+          await sleep(5)
+          disk = value
+        },
+        empty: NONE,
+        label: 'test',
+        debounceMs: 10_000,
+      }),
+    )
+    await waitFor(() => expect(result.current.store).toEqual(initial))
+    return {
+      result,
+      disk: () => disk,
+      elsewhere: (change: (d: typeof NONE) => typeof NONE) => {
+        disk = change(disk)
+      },
+      add: (id: string) =>
+        act(() => {
+          result.current.mutate((s) => ({ items: [...s.items, { id, title: id }] }))
+          result.current.flush()
+        }),
+    }
+  }
+
+  it('keeps what another device added when it saves', async () => {
+    const t = await setup(records('a'))
+    t.elsewhere((d) => ({ items: [...d.items, { id: 'phone', title: 'phone' }] }))
+    t.add('here')
+    // Saved again before the first save has reported back what it found.
+    t.add('here too')
+    await waitFor(() => expect(t.disk().items.map((i) => i.id).sort()).toEqual(['a', 'here', 'here too', 'phone']))
+    await waitFor(() => expect(t.result.current.store.items).toHaveLength(4))
+    expect(t.disk().items).toHaveLength(4)
+  })
+
+  it('takes in a change on refresh, and does not bring back what was deleted there', async () => {
+    const t = await setup(records('a', 'b'))
+    t.elsewhere((d) => ({ items: d.items.filter((i) => i.id !== 'b') }))
+    await act(async () => t.result.current.refresh())
+    await waitFor(() => expect(t.result.current.store).toEqual(records('a')))
+    t.add('c')
+    await waitFor(() => expect(t.disk()).toEqual(records('a', 'c')))
+  })
+})
+
 describe('useTasks', () => {
   it('persists tasks to the library and rolls recurring ones forward', async () => {
     const dir = createMemFs()

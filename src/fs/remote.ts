@@ -37,7 +37,12 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
  * just the library ones: the header is half the CSRF defence, and a caller that
  * forgets it gets a 403 rather than a subtle bug.
  */
-export const APP_HEADERS = { 'X-Deckle-App': '1' }
+export const APP_HEADERS = {
+  'X-Deckle-App': '1',
+  // Which open copy of the app this is, so the server can tell the others about
+  // a write without telling this one about its own.
+  'X-Deckle-Client': `web-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`,
+}
 
 class NotFoundError extends DOMException {
   constructor(message: string) {
@@ -327,14 +332,19 @@ export async function statRemote(
 }
 
 /**
- * Follow the server's live stream of agent changes, calling `onChange` for
- * each. Resolves when the stream ends — the server restarted, the network
+ * Follow the server's live stream of changes, calling `onChange` for each one
+ * an agent makes and `onLibrary` for each one the person makes on another
+ * device. Resolves when the stream ends — the server restarted, the network
  * dropped, or `signal` aborted it — and rejects if it could not be opened, so
  * the caller decides when to try again.
  *
  * fetch rather than EventSource: EventSource can't send APP_HEADERS.
  */
-export async function followRemoteChanges(onChange: () => void, signal: AbortSignal): Promise<void> {
+export async function followRemoteChanges(
+  onChange: () => void,
+  signal: AbortSignal,
+  onLibrary: () => void = () => {},
+): Promise<void> {
   const res = await request(`${API}/events`, { signal, headers: { Accept: 'text/event-stream' } })
   if (!res.body) throw new Error('no event stream')
   const reader = res.body.getReader()
@@ -344,12 +354,13 @@ export async function followRemoteChanges(onChange: () => void, signal: AbortSig
     const { value, done } = await reader.read()
     if (done) return
     buffer += decoder.decode(value, { stream: true })
-    // Messages end with a blank line; only "activity" ones mean anything.
+    // Messages end with a blank line; the rest are comments that keep it open.
     let end
     while ((end = buffer.indexOf('\n\n')) !== -1) {
       const message = buffer.slice(0, end)
       buffer = buffer.slice(end + 2)
       if (/^event: activity$/m.test(message)) onChange()
+      else if (/^event: library$/m.test(message)) onLibrary()
     }
   }
 }

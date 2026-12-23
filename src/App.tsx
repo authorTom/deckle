@@ -334,9 +334,17 @@ export default function App() {
   // What agents are doing to the library. Polls the server library's activity
   // log and reloads the tree and any open note when it moves, so a file an
   // agent saves appears without anyone refreshing the page.
-  const activity = useActivity(libraryDir, libraryName, reload)
+  // The same goes for what the person does on another device.
+  const refreshReview = useRef<() => void>(() => {})
+  const activity = useActivity(libraryDir, libraryName, () => {
+    void reload()
+    tasks.refresh()
+    bookmarks.refresh()
+    refreshReview.current()
+  })
   // Which of the agents' writes the person has signed off, kept in the library.
   const review = useReview(libraryDir, activity.events)
+  refreshReview.current = review.refresh
   const [compare, setCompare] = useState<CompareRequest | null>(null)
 
   // Projects: the folders in Projects/ (or wherever the server was told).

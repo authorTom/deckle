@@ -6,6 +6,7 @@ import {
   isReviewable,
   isReviewed,
   loadReviewStore,
+  mergeReview,
   pendingReview,
   reviewAll,
   saveReviewStore,
@@ -15,11 +16,12 @@ import {
 
 /** The review queue: agent work the person has not yet signed off. */
 export function useReview(dir: FileSystemDirectoryHandle | null, events: ActivityEvent[]) {
-  const { store, mutate } = useDataFile<ReviewStore>(dir, {
+  const { store, mutate, refresh } = useDataFile<ReviewStore>(dir, {
     load: loadReviewStore,
     save: saveReviewStore,
     empty: EMPTY_REVIEW,
     label: 'review state',
+    merge: mergeReview,
   })
 
   const pending = useMemo(() => pendingReview(store, events), [store, events])
@@ -48,7 +50,7 @@ export function useReview(dir: FileSystemDirectoryHandle | null, events: Activit
     [mutate, events],
   )
 
-  return { pending, reviewed, toggle, markAll, markReviewed }
+  return { pending, reviewed, toggle, markAll, markReviewed, refresh }
 }
 
 export type ReviewApi = ReturnType<typeof useReview>

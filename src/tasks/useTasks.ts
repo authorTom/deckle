@@ -31,7 +31,7 @@ async function loadWithPurge(dir: FileSystemDirectoryHandle): Promise<TaskStore>
 
 /** Task state backed by .deckle/tasks.json in the library, saved with a debounce. */
 export function useTasks(dir: FileSystemDirectoryHandle | null) {
-  const { store, mutate } = useDataFile<TaskStore>(dir, {
+  const { store, mutate, refresh } = useDataFile<TaskStore>(dir, {
     load: loadWithPurge,
     save: saveTaskStore,
     empty: EMPTY_STORE,
@@ -236,6 +236,7 @@ export function useTasks(dir: FileSystemDirectoryHandle | null) {
   return useMemo(
     () => ({
       store,
+      refresh,
       addTask,
       updateTask,
       addComment,
@@ -253,6 +254,7 @@ export function useTasks(dir: FileSystemDirectoryHandle | null) {
     }),
     [
       store,
+      refresh,
       addTask,
       updateTask,
       addComment,

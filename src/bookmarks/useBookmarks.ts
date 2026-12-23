@@ -19,7 +19,7 @@ export interface AddBookmarkInput {
 
 /** Bookmark state backed by .deckle/bookmarks.json, saved with a debounce. */
 export function useBookmarks(dir: FileSystemDirectoryHandle | null) {
-  const { store, mutate } = useDataFile<BookmarkStore>(dir, {
+  const { store, mutate, refresh } = useDataFile<BookmarkStore>(dir, {
     load: loadBookmarkStore,
     save: saveBookmarkStore,
     empty: EMPTY_STORE,
@@ -112,6 +112,7 @@ export function useBookmarks(dir: FileSystemDirectoryHandle | null) {
   return useMemo(
     () => ({
       store,
+      refresh,
       addBookmark,
       updateBookmark,
       deleteBookmark,
@@ -121,6 +122,7 @@ export function useBookmarks(dir: FileSystemDirectoryHandle | null) {
     }),
     [
       store,
+      refresh,
       addBookmark,
       updateBookmark,
       deleteBookmark,
