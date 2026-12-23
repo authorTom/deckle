@@ -61,6 +61,10 @@ installed Chrome:
 npm run build && node docs/screenshots/capture.mjs
 ```
 
+The `ios-*.png` images are of the iPhone app. `ios/scripts/test-app.sh` takes them
+on a Mac and leaves them in `ios/build/screenshots`. Copy the ones the README uses
+into `docs/screenshots`, resized to 804 pixels wide.
+
 ## How it is built
 
 React · TypeScript · Vite · TipTap + tiptap-markdown (editor) · lucide-react

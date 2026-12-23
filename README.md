@@ -34,8 +34,9 @@ inside Deckle: you bring your own agent.
 - **Write in Markdown.** Live formatting, a `/` menu, `[[wikilinks]]`, backlinks
   and version history.
 - **Plan and save.** Tasks with due dates and repeats, plus bookmarks with comments.
-- **Use it anywhere.** Desktop, tablet or phone, in light or dark mode. There is
-  also a [native iPhone and iPad app](docs/ios.md) that works offline.
+- **Use it anywhere.** Desktop, tablet or phone, in light or dark mode, with a
+  choice of palettes. There is also a [native app](#on-iphone-and-ipad) for
+  iPhone and iPad.
 
 [See all features →](docs/features.md)
 
@@ -55,6 +56,19 @@ inside Deckle: you bring your own agent.
 | ![The command palette in dark mode](docs/screenshots/palette.png) | |
 
 </details>
+
+## On iPhone and iPad
+
+The native app keeps a copy of your server library on the device. Read, write and
+plan with no connection, and it syncs when you're back.
+
+| Your library | Briefs that need you | Today's tasks | Working offline |
+| --- | --- | --- | --- |
+| ![The iPhone app's Notes screen, with today's note, projects and recent notes](docs/screenshots/ios-notes.png) | ![The iPhone app's Agents screen, with one brief waiting for an answer and another ready for review](docs/screenshots/ios-agents.png) | ![The iPhone app's Tasks screen, with one overdue task and three due today](docs/screenshots/ios-tasks.png) | ![The iPhone app with no connection, saying that two changes are waiting to sync](docs/screenshots/ios-offline.png) |
+
+It isn't in the App Store: you build it from this repository with Xcode on a Mac.
+It needs iOS 17 or later and a Deckle server.
+[Install the app →](docs/ios.md)
 
 ## Quick start
 
