@@ -33,8 +33,13 @@ jobs:
 
   app:
     name: App
-    runs-on: macos-26
-    timeout-minutes: 45
+    # Temporary: two kinds of Mac, because GitHub is short of the newer one.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -47,7 +52,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.os }}
           path: ios/build/screenshots
           if-no-files-found: ignore
       # Temporary, while the app is first built: small copies in the log.
