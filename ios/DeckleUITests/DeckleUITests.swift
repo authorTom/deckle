@@ -29,6 +29,8 @@ final class DeckleUITests: XCTestCase {
         quick.tap()
         quick.typeText("Buy oat milk\n")
         try wait(item("Buy oat milk"))
+        // Return on an empty line puts the keyboard away.
+        quick.typeText("\n")
 
         app.tabBars.buttons["Notes"].tap()
         try wait(app.navigationBars.buttons["New"]).tap()
@@ -185,7 +187,7 @@ final class DeckleUITests: XCTestCase {
         for _ in 0..<6 {
             // Clear of the tab bar, which floats over the end of a list.
             if row.exists, row.isHittable, row.frame.maxY < window.height - 110 { return row }
-            app.swipeUp(velocity: .slow)
+            app.swipeUp()
         }
         return try wait(row)
     }

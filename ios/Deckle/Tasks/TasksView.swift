@@ -151,6 +151,7 @@ struct TasksView: View {
                 .focused($isTyping)
                 .submitLabel(.done)
                 .onSubmit {
+                    // Return on an empty line is how to stop.
                     guard !quick.trimmingCharacters(in: .whitespaces).isEmpty else { return }
                     attempt { try library.addTask(draft(quick)); quick = "" }
                     // Straight on to the next one.
