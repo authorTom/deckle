@@ -24,8 +24,11 @@ final class EditorModel {
     init(id: UUID, library: Library) {
         self.id = id
         self.library = library
-        saved = library.text(id) ?? ""
-        (block, start) = FrontMatter.split(saved)
+        let text = library.text(id) ?? ""
+        let parts = FrontMatter.split(text)
+        saved = text
+        block = parts.block
+        start = parts.body
     }
 
     private var typed: String { block + (textView?.text ?? start) }

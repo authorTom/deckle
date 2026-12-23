@@ -28,11 +28,14 @@ for _ in $(seq 100); do
   sleep 0.2
 done
 
+build=(-project ios/Deckle.xcodeproj -scheme Deckle -destination "id=$device" -derivedDataPath ios/build/derived)
+
+# A cold simulator takes minutes to start, so it does that during the build.
 xcrun simctl boot "$device" 2>/dev/null || true
+xcodebuild build-for-testing "${build[@]}" "$@"
 xcrun simctl bootstatus "$device" >/dev/null
 xcrun simctl status_bar "$device" override --time "09:41" --batteryState charged --batteryLevel 100 --cellularBars 4 || true
 
 # TEST_RUNNER_ is how xcodebuild passes a variable on to the tests.
 TEST_RUNNER_DECKLE_DEMO_PORT="$port" TEST_RUNNER_DECKLE_SCREENSHOTS="$shots" \
-  xcodebuild test -project ios/Deckle.xcodeproj -scheme Deckle -destination "id=$device" \
-  -derivedDataPath ios/build/derived CODE_SIGNING_ALLOWED=NO "$@"
+  xcodebuild test-without-building "${build[@]}" "$@"
