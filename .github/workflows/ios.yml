@@ -21,8 +21,9 @@ permissions:
 jobs:
   kit:
     name: DeckleKit
-    runs-on: macos-26
-    timeout-minutes: 20
+    # It is plain Foundation, so it doesn't need to wait for one of the few Macs.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,28 +32,22 @@ jobs:
       - run: ios/scripts/test-kit.sh
 
   app:
-    name: App (${{ matrix.device }})
+    name: App
     runs-on: macos-26
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - device: iPhone
-            tests: -skip-testing:DeckleUITests/DeckleUITests/testiPad
-          - device: iPad
-            tests: -only-testing:DeckleUITests/DeckleUITests/testiPad
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      - run: ios/scripts/test-app.sh ${{ matrix.device }} -quiet ${{ matrix.tests }}
+      - run: ios/scripts/test-app.sh iPhone -skip-testing:DeckleUITests/DeckleUITests/testiPad
+      - if: always()
+        run: ios/scripts/test-app.sh iPad -only-testing:DeckleUITests/DeckleUITests/testiPad
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: screenshots-${{ matrix.device }}
+          name: screenshots
           path: ios/build/screenshots
           if-no-files-found: ignore
       # Temporary, while the app is first built: small copies in the log.

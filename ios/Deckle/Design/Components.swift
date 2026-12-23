@@ -41,6 +41,8 @@ private struct DeckleList: ViewModifier {
     @Environment(\.palette) private var palette
     func body(content: Content) -> some View {
         content
+            // Named, because a sidebar would otherwise choose a plainer one.
+            .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(palette.desk.ignoresSafeArea())
     }
@@ -217,7 +219,7 @@ struct EntryRow: View {
                     Text(snippet).font(.deckle(.subheadline)).foregroundStyle(palette.muted).lineLimit(2)
                 }
                 HStack(spacing: 5) {
-                    if showsFolder, !entry.folder.isEmpty { Text(entry.folder).lineLimit(1).truncationMode(.head); Text("·") }
+                    if showsFolder, !entry.folder.isEmpty { Text(Paths.name(entry.folder)).lineLimit(1); Text("·") }
                     Text(entry.updatedAt.ago)
                     if let size = entry.size { Text("·"); Text(Int64(size), format: .byteCount(style: .file)) }
                 }

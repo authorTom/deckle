@@ -7,6 +7,8 @@ struct NotesTab: View {
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.palette) private var palette
     @State private var folders: [Route] = []
+    /// What the sidebar opened, and where its links have led since.
+    @State private var selected: Route?
     @State private var path: [Route] = []
 
     var body: some View {
@@ -20,9 +22,24 @@ struct NotesTab: View {
         }
         .onChange(of: model.opening, initial: true) {
             guard let route = model.opening, model.tab == .notes else { return }
-            path = [route]
+            if width == .regular { select(route) } else { path = [route] }
             model.opening = nil
         }
+        // Turning a big phone, or sharing the screen on an iPad, keeps the place.
+        .onChange(of: width) {
+            if width == .regular {
+                selected = path.first
+                path = Array(path.dropFirst())
+            } else {
+                path = [selected].compactMap { $0 } + path
+                selected = nil
+            }
+        }
+    }
+
+    private func select(_ route: Route) {
+        path = []
+        selected = route
     }
 
     private var split: some View {
@@ -32,14 +49,20 @@ struct NotesTab: View {
             }
             .navigationSplitViewColumnWidth(min: 300, ideal: 340, max: 420)
             .environment(\.open, OpenRoute { route in
-                if case .folder = route { folders.append(route) } else { path = [route] }
+                if case .folder = route { folders.append(route) } else { select(route) }
             })
         } detail: {
             NavigationStack(path: $path) {
-                EmptyState(symbol: "doc.text", title: "Nothing open", message: "Choose a note from the list, or start a new one.")
-                    .frame(maxHeight: .infinity)
-                    .background(palette.desk.ignoresSafeArea())
-                    .navigationDestination(for: Route.self) { RouteView(route: $0) }
+                Group {
+                    if let selected {
+                        RouteView(route: selected).id(selected)
+                    } else {
+                        EmptyState(symbol: "doc.text", title: "Nothing open", message: "Choose a note from the list, or start a new one.")
+                            .frame(maxHeight: .infinity)
+                            .background(palette.desk.ignoresSafeArea())
+                    }
+                }
+                .navigationDestination(for: Route.self) { RouteView(route: $0) }
             }
             .environment(\.open, OpenRoute { path.append($0) })
         }

@@ -32,7 +32,7 @@ build=(-project ios/Deckle.xcodeproj -scheme Deckle -destination "id=$device" -d
 
 # A cold simulator takes minutes to start, so it does that during the build.
 xcrun simctl boot "$device" 2>/dev/null || true
-xcodebuild build-for-testing "${build[@]}" "$@"
+xcodebuild build-for-testing -quiet "${build[@]}" "$@"
 xcrun simctl bootstatus "$device" >/dev/null
 xcrun simctl status_bar "$device" override --time "09:41" --batteryState charged --batteryLevel 100 --cellularBars 4 || true
 
