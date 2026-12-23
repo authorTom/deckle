@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { merge3 } from '../lib/merge3'
 
 export interface DataFileOptions<T> {
   /** Read the store from a library. Keep it a stable, module-level function. */
@@ -10,6 +11,8 @@ export interface DataFileOptions<T> {
   /** For log lines: "tasks", "bookmarks". */
   label: string
   debounceMs?: number
+  /** How to combine a change made here with one made elsewhere. */
+  merge?: (base: T, mine: T, theirs: T) => T
 }
 
 /**
@@ -28,13 +31,17 @@ export interface DataFileOptions<T> {
  *     overlap and the older could land last. They now run one after another.
  *   - **Switching libraries.** The pending change was dropped when another
  *     library opened. It is now written to the library it belongs to first.
+ *   - **Another device saving the same file.** Each save wrote the whole file
+ *     from this tab's memory, so a task added on a phone, or by an agent, went
+ *     missing the next time an open tab saved. A save now reads the file first
+ *     and merges what changed in it.
  *
  * A store that fails to load is never saved at all: what is in memory then is
  * not the file's contents, and writing it would replace them.
  */
 export function useDataFile<T>(
   dir: FileSystemDirectoryHandle | null,
-  { load, save, empty, label, debounceMs = 400 }: DataFileOptions<T>,
+  { load, save, empty, label, debounceMs = 400, merge = merge3 }: DataFileOptions<T>,
 ) {
   const [store, setStore] = useState<T>(empty)
 
@@ -42,11 +49,13 @@ export function useDataFile<T>(
   dirRef.current = dir
   // Read through a ref so the effects below don't re-run when a caller passes
   // a fresh options object on every render.
-  const options = useRef({ load, save, label, debounceMs })
-  options.current = { load, save, label, debounceMs }
+  const options = useRef({ load, save, label, debounceMs, merge })
+  options.current = { load, save, label, debounceMs, merge }
 
   /** The authoritative value; `store` is its rendered copy. */
   const latest = useRef<T>(empty)
+  /** The file as this tab last read or wrote it: what a merge compares against. */
+  const base = useRef<T>(empty)
   const loaded = useRef(false)
   const beforeLoad = useRef<((value: T) => T)[]>([])
   const dirty = useRef(false)
@@ -54,15 +63,31 @@ export function useDataFile<T>(
   const saving = useRef<Promise<void>>(Promise.resolve())
 
   const enqueueSave = useCallback((target: FileSystemDirectoryHandle, value: T) => {
+    // Captured with the value it belongs to. By the time this runs another
+    // library may be open, or an earlier save may have moved `base` on to
+    // include records this value has never seen — which against the newer base
+    // would read as having deleted them.
+    const from = base.current
+    const { load, save, merge } = options.current
     saving.current = saving.current
-      .then(() => options.current.save(target, value))
+      .then(async () => {
+        const disk = await load(target)
+        // `empty` itself means there is no file, not a file emptied elsewhere.
+        const next = disk === empty ? value : merge(from, value, disk)
+        await save(target, next)
+        if (dirRef.current !== target) return
+        // Changes made while this was saving are still in `latest`; keep them.
+        latest.current = merge(value, latest.current, next)
+        base.current = next
+        setStore(latest.current)
+      })
       .catch((err: unknown) => {
         console.error(`[deckle] could not save ${options.current.label}:`, err)
         // Still owed. The next change, or the tab being hidden, retries it.
         if (dirRef.current === target) dirty.current = true
       })
     return saving.current
-  }, [])
+  }, [empty])
 
   const flush = useCallback(() => {
     if (timer.current) {
@@ -88,6 +113,7 @@ export function useDataFile<T>(
     beforeLoad.current = []
     dirty.current = false
     latest.current = empty
+    base.current = empty
     setStore(empty)
     if (!target) return
 
@@ -95,6 +121,7 @@ export function useDataFile<T>(
     options.current.load(target).then(
       (value) => {
         if (cancelled) return
+        base.current = value
         let next = value
         for (const change of beforeLoad.current) next = change(next)
         const owed = beforeLoad.current.length > 0
@@ -148,5 +175,22 @@ export function useDataFile<T>(
     [schedule],
   )
 
-  return { store, mutate, flush }
+  /** Something else changed the library: take in what it did to this file. */
+  const refresh = useCallback(() => {
+    const target = dirRef.current
+    if (!target || !loaded.current) return
+    saving.current = saving.current.then(async () => {
+      try {
+        const disk = await options.current.load(target)
+        if (dirRef.current !== target || disk === empty) return
+        latest.current = options.current.merge(base.current, latest.current, disk)
+        base.current = disk
+        setStore(latest.current)
+      } catch {
+        // Offline, or signed out: the next change notice, or save, reads it again.
+      }
+    })
+  }, [empty])
+
+  return { store, mutate, flush, refresh }
 }

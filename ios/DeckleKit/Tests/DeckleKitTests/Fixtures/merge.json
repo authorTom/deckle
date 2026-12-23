@@ -1,0 +1,58 @@
+[
+  {
+    "name": "keeps a record added on each side",
+    "base": { "version": 1, "tasks": [{ "id": "a", "title": "A" }] },
+    "mine": { "version": 1, "tasks": [{ "id": "a", "title": "A" }, { "id": "m", "title": "M" }] },
+    "theirs": { "version": 1, "tasks": [{ "id": "a", "title": "A" }, { "id": "t", "title": "T" }] },
+    "expected": { "version": 1, "tasks": [{ "id": "a", "title": "A" }, { "id": "t", "title": "T" }, { "id": "m", "title": "M" }] }
+  },
+  {
+    "name": "keeps different edits to the same record",
+    "base": { "tasks": [{ "id": "a", "title": "A", "due": null, "priority": 4 }] },
+    "mine": { "tasks": [{ "id": "a", "title": "A", "due": "2026-12-24", "priority": 4 }] },
+    "theirs": { "tasks": [{ "id": "a", "title": "A, renamed", "due": null, "priority": 4 }] },
+    "expected": { "tasks": [{ "id": "a", "title": "A, renamed", "due": "2026-12-24", "priority": 4 }] }
+  },
+  {
+    "name": "this side wins when both changed the same field",
+    "base": { "tasks": [{ "id": "a", "title": "A" }] },
+    "mine": { "tasks": [{ "id": "a", "title": "Mine" }] },
+    "theirs": { "tasks": [{ "id": "a", "title": "Theirs" }] },
+    "expected": { "tasks": [{ "id": "a", "title": "Mine" }] }
+  },
+  {
+    "name": "a deletion holds when the other side left the record alone",
+    "base": { "tasks": [{ "id": "a", "title": "A" }, { "id": "b", "title": "B" }, { "id": "c", "title": "C" }] },
+    "mine": { "tasks": [{ "id": "b", "title": "B" }, { "id": "c", "title": "C" }] },
+    "theirs": { "tasks": [{ "id": "a", "title": "A" }, { "id": "c", "title": "C" }] },
+    "expected": { "tasks": [{ "id": "c", "title": "C" }] }
+  },
+  {
+    "name": "an edit beats a deletion",
+    "base": { "tasks": [{ "id": "a", "title": "A" }, { "id": "b", "title": "B" }] },
+    "mine": { "tasks": [{ "id": "b", "title": "B, edited here" }] },
+    "theirs": { "tasks": [{ "id": "a", "title": "A, edited there" }] },
+    "expected": { "tasks": [{ "id": "a", "title": "A, edited there" }, { "id": "b", "title": "B, edited here" }] }
+  },
+  {
+    "name": "comments inside a task merge too",
+    "base": { "tasks": [{ "id": "a", "title": "A" }] },
+    "mine": { "tasks": [{ "id": "a", "title": "A", "comments": [{ "id": "c1", "body": "mine" }] }] },
+    "theirs": { "tasks": [{ "id": "a", "title": "A", "comments": [{ "id": "c2", "body": "theirs" }] }] },
+    "expected": { "tasks": [{ "id": "a", "title": "A", "comments": [{ "id": "c2", "body": "theirs" }, { "id": "c1", "body": "mine" }] }] }
+  },
+  {
+    "name": "lists of plain values merge as sets",
+    "base": { "reviewed": ["a", "b"] },
+    "mine": { "reviewed": ["b", "m"] },
+    "theirs": { "reviewed": ["a", "b", "t"] },
+    "expected": { "reviewed": ["b", "t", "m"] }
+  },
+  {
+    "name": "fields this version doesn't know are carried",
+    "base": { "tasks": [{ "id": "a", "title": "A" }] },
+    "mine": { "tasks": [{ "id": "a", "title": "A2" }] },
+    "theirs": { "tasks": [{ "id": "a", "title": "A", "colour": "red" }], "labels": [{ "id": "l" }] },
+    "expected": { "tasks": [{ "id": "a", "title": "A2", "colour": "red" }], "labels": [{ "id": "l" }] }
+  }
+]

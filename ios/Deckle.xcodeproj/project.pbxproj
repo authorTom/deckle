@@ -1,0 +1,364 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		DEC41E000000000000000001 /* DeckleKit in Frameworks */ = {isa = PBXBuildFile; productRef = DEC41E000000000000000002 /* DeckleKit */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		DEC41E000000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DEC41E000000000000000004 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DEC41E000000000000000005;
+			remoteInfo = Deckle;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		DEC41E000000000000000006 /* Deckle.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Deckle.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DEC41E000000000000000007 /* DeckleUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DeckleUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DEC41E000000000000000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		DEC41E000000000000000009 /* Deckle */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Deckle; sourceTree = "<group>"; };
+		DEC41E00000000000000000A /* DeckleUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = DeckleUITests; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		DEC41E00000000000000000B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DEC41E000000000000000001 /* DeckleKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DEC41E00000000000000000C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		DEC41E00000000000000000D = {
+			isa = PBXGroup;
+			children = (
+				DEC41E000000000000000009 /* Deckle */,
+				DEC41E00000000000000000E /* Config */,
+				DEC41E00000000000000000A /* DeckleUITests */,
+				DEC41E00000000000000000F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		DEC41E00000000000000000E /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				DEC41E000000000000000008 /* Info.plist */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		DEC41E00000000000000000F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DEC41E000000000000000006 /* Deckle.app */,
+				DEC41E000000000000000007 /* DeckleUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		DEC41E000000000000000005 /* Deckle */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DEC41E000000000000000010 /* Build configuration list for PBXNativeTarget "Deckle" */;
+			buildPhases = (
+				DEC41E000000000000000011 /* Sources */,
+				DEC41E00000000000000000B /* Frameworks */,
+				DEC41E000000000000000012 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				DEC41E000000000000000009 /* Deckle */,
+			);
+			name = Deckle;
+			packageProductDependencies = (
+				DEC41E000000000000000002 /* DeckleKit */,
+			);
+			productName = Deckle;
+			productReference = DEC41E000000000000000006 /* Deckle.app */;
+			productType = "com.apple.product-type.application";
+		};
+		DEC41E000000000000000013 /* DeckleUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DEC41E000000000000000014 /* Build configuration list for PBXNativeTarget "DeckleUITests" */;
+			buildPhases = (
+				DEC41E000000000000000015 /* Sources */,
+				DEC41E00000000000000000C /* Frameworks */,
+				DEC41E000000000000000016 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DEC41E000000000000000017 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				DEC41E00000000000000000A /* DeckleUITests */,
+			);
+			name = DeckleUITests;
+			productName = DeckleUITests;
+			productReference = DEC41E000000000000000007 /* DeckleUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		DEC41E000000000000000004 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					DEC41E000000000000000013 = {
+						TestTargetID = DEC41E000000000000000005;
+					};
+				};
+			};
+			buildConfigurationList = DEC41E000000000000000018 /* Build configuration list for PBXProject "Deckle" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = DEC41E00000000000000000D;
+			packageReferences = (
+				DEC41E000000000000000019 /* XCLocalSwiftPackageReference "DeckleKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = DEC41E00000000000000000F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				DEC41E000000000000000005 /* Deckle */,
+				DEC41E000000000000000013 /* DeckleUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		DEC41E000000000000000012 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DEC41E000000000000000016 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		DEC41E000000000000000011 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DEC41E000000000000000015 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		DEC41E000000000000000017 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DEC41E000000000000000005 /* Deckle */;
+			targetProxy = DEC41E000000000000000003 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		DEC41E00000000000000001A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		DEC41E00000000000000001B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		DEC41E00000000000000001C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Deckle;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Deckle connects to your own server, which may be on your home network.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				PRODUCT_BUNDLE_IDENTIFIER = net.redacre.deckle;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		DEC41E00000000000000001D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Deckle;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Deckle connects to your own server, which may be on your home network.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				PRODUCT_BUNDLE_IDENTIFIER = net.redacre.deckle;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		DEC41E00000000000000001E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = net.redacre.deckle.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Deckle;
+			};
+			name = Debug;
+		};
+		DEC41E00000000000000001F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = net.redacre.deckle.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Deckle;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		DEC41E000000000000000018 /* Build configuration list for PBXProject "Deckle" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DEC41E00000000000000001A /* Debug */,
+				DEC41E00000000000000001B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DEC41E000000000000000010 /* Build configuration list for PBXNativeTarget "Deckle" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DEC41E00000000000000001C /* Debug */,
+				DEC41E00000000000000001D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DEC41E000000000000000014 /* Build configuration list for PBXNativeTarget "DeckleUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DEC41E00000000000000001E /* Debug */,
+				DEC41E00000000000000001F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		DEC41E000000000000000019 /* XCLocalSwiftPackageReference "DeckleKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = DeckleKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		DEC41E000000000000000002 /* DeckleKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DEC41E000000000000000019 /* XCLocalSwiftPackageReference "DeckleKit" */;
+			productName = DeckleKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = DEC41E000000000000000004 /* Project object */;
+}

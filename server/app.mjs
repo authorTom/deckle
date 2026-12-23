@@ -20,7 +20,7 @@ import { createApi } from './api.mjs'
 import { createSearch } from './search.mjs'
 import { createStaticHandler, pipeFile, SECURITY_HEADERS } from './static.mjs'
 import { readUmami } from './analytics.mjs'
-import { createLibraryApi, DEFAULT_MAX_FILE_BYTES, TooLargeError } from './library-api.mjs'
+import { ChangedError, createLibraryApi, DEFAULT_MAX_FILE_BYTES, TooLargeError } from './library-api.mjs'
 import { createLibraryStore } from './library-store.mjs'
 import { createActivityLog } from './activity.mjs'
 import { createProjects } from './projects.mjs'
@@ -264,6 +264,12 @@ export function createApp(rawEnv = process.env, { log = console.log, warn = cons
   // with fetch, not EventSource, because EventSource can't send the
   // X-Deckle-App header every library route requires. Each message is only a
   // nudge — the event's time — and the app re-reads the activity log itself.
+  //
+  // A second kind of message, "library", says another of the person's own
+  // devices wrote something: the iOS app, or Deckle in another browser. Those
+  // writes aren't in the activity log, so without it an open tab would only
+  // find out by saving over them. A client that sends X-Deckle-Client isn't
+  // told about its own writes.
 
   /** Open streams. Capped so a misbehaving client can't hold every socket. */
   const streams = new Set()
@@ -290,7 +296,7 @@ export function createApp(rawEnv = process.env, { log = console.log, warn = cons
     // Proxies close connections that go quiet; a comment line keeps it open.
     const heartbeat = setInterval(() => res.write(': ping\n\n'), HEARTBEAT_MS)
     heartbeat.unref?.()
-    const stream = { res, close }
+    const stream = { res, close, client: clientId(req) }
     streams.add(stream)
     function close() {
       if (!streams.delete(stream)) return
@@ -300,6 +306,23 @@ export function createApp(rawEnv = process.env, { log = console.log, warn = cons
     }
     req.on('close', close)
     res.on('error', close)
+  }
+
+  /** Which of the person's apps a request came from, if it says. */
+  function clientId(req) {
+    const id = req.headers['x-deckle-client']
+    return typeof id === 'string' && id ? id.slice(0, 100) : null
+  }
+
+  /** Tell the person's other open apps that this one changed the library. */
+  function announceWrite(req) {
+    const from = clientId(req)
+    // An older client doesn't say who it is, and would be told of its own writes.
+    if (!from) return
+    for (const stream of streams) {
+      if (stream.client === from) continue
+      stream.res.write(`event: library\ndata: ${JSON.stringify({ at: Date.now() })}\n\n`)
+    }
   }
 
   /** End every open stream, so a shutdown isn't held open by them. */
@@ -374,13 +397,26 @@ export function createApp(rawEnv = process.env, { log = console.log, warn = cons
           sendJson(res, 413, { error: 'file too large' })
           return true
         }
-        sendJson(res, 200, await library.writeFile(rel, req))
+        const condition = url.searchParams.get('ifLastModified')
+        if (condition !== null && !/^\d+$/.test(condition)) {
+          sendJson(res, 400, { error: 'ifLastModified must be a time in milliseconds, or 0' })
+          return true
+        }
+        sendJson(
+          res,
+          200,
+          await library.writeFile(rel, req, {
+            ifLastModified: condition === null ? undefined : Number(condition),
+          }),
+        )
+        announceWrite(req)
         return true
       }
 
       case 'POST /api/library/dir':
         await library.mkdir(rel)
         sendJson(res, 200, { ok: true })
+        announceWrite(req)
         return true
 
       // A rename, so moving a large file — into a folder, or into the recycle
@@ -388,11 +424,13 @@ export function createApp(rawEnv = process.env, { log = console.log, warn = cons
       // has no portable move, which is why the handle shim can't express it.
       case 'POST /api/library/move':
         sendJson(res, 200, await library.rename(rel, url.searchParams.get('to') ?? ''))
+        announceWrite(req)
         return true
 
       case 'DELETE /api/library/entry':
         await library.remove(rel, url.searchParams.get('recursive') === '1')
         sendJson(res, 200, { ok: true })
+        announceWrite(req)
         return true
 
       default:
@@ -450,6 +488,10 @@ export function createApp(rawEnv = process.env, { log = console.log, warn = cons
         }
         if (err && err.code === 'ENAMETOOLONG') {
           sendJson(res, 400, { error: 'name too long' })
+          return
+        }
+        if (err instanceof ChangedError) {
+          sendJson(res, 412, { error: err.message, lastModified: err.lastModified })
           return
         }
         if (err instanceof TooLargeError) {

@@ -34,7 +34,8 @@ inside Deckle: you bring your own agent.
 - **Write in Markdown.** Live formatting, a `/` menu, `[[wikilinks]]`, backlinks
   and version history.
 - **Plan and save.** Tasks with due dates and repeats, plus bookmarks with comments.
-- **Use it anywhere.** Desktop, tablet or phone, in light or dark mode.
+- **Use it anywhere.** Desktop, tablet or phone, in light or dark mode. There is
+  also a [native iPhone and iPad app](docs/ios.md) that works offline.
 
 [See all features →](docs/features.md)
 
@@ -109,6 +110,7 @@ includes a ready-made skill and a scheduled job for picking up briefs.
 | [Features](docs/features.md) | Everything Deckle does, storage options, keyboard shortcuts |
 | [Configuration](docs/configuration.md) | Settings, image tags, running without Compose, backups |
 | [Security](docs/security.md) | Passwords, tokens, reverse proxies, HTTPS |
+| [iPhone and iPad app](docs/ios.md) | Installing the native app, working offline, how it syncs |
 | [API and MCP](docs/api.md) | Connecting agents and scripts, REST endpoints |
 | [Hermes](integrations/hermes/README.md) | Step-by-step agent setup |
 | [Upgrading](docs/upgrading.md) | Moving from 3.x, 2.x or Nib, and what version numbers mean |

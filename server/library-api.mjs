@@ -12,7 +12,8 @@
 //   GET    /api/library/list    shallow directory listing, including dotfiles
 //   GET    /api/library/stat    entry kind + mtime, 404 when missing
 //   GET    /api/library/file    file contents
-//   PUT    /api/library/file    write file contents (creates parent folders)
+//   PUT    /api/library/file    write file contents (creates parent folders);
+//                               &ifLastModified= refuses if it changed since
 //   POST   /api/library/dir     create a directory (mkdir -p)
 //   POST   /api/library/move    rename a file or folder (&to= the destination)
 //   DELETE /api/library/entry   remove a file or directory
@@ -67,6 +68,17 @@ const CLUTTER = new Set(['thumbs.db', 'desktop.ini', 'icon\r'])
 
 /** Thrown when an upload exceeds the size cap mid-stream. */
 export class TooLargeError extends Error {}
+
+/**
+ * Thrown when a conditional write finds the file isn't the version the caller
+ * last saw. `lastModified` is what is there now, or null when nothing is.
+ */
+export class ChangedError extends Error {
+  constructor(lastModified) {
+    super('the file has changed')
+    this.lastModified = lastModified
+  }
+}
 
 /** Abort a stream once it has passed `limit` bytes (Content-Length can lie). */
 function limitBytes(limit) {
@@ -335,13 +347,24 @@ export function createLibraryApi(
      * Stream a request body into a file, creating parent folders. Written to a
      * temporary name in the same directory and renamed into place, so an
      * interrupted upload can't truncate a note that already exists.
+     *
+     * `ifLastModified` makes the write conditional: it goes ahead only if the
+     * file still has that modification time (0: only if there is no file).
+     * It is for a client that edits offline and syncs later — the iOS app —
+     * which must not write over a change it hasn't seen. Checked after the
+     * upload, right before the rename, so a slow upload can't widen the gap.
      */
-    async writeFile(rel, stream) {
+    async writeFile(rel, stream, { ifLastModified } = {}) {
       const abs = await safePath(rel)
       await fs.mkdir(path.dirname(abs), { recursive: true })
       const tmp = tempNameFor(abs, 'upload')
       try {
         await pipeline(stream, limitBytes(maxFileBytes), createWriteStream(tmp))
+        if (ifLastModified !== undefined) {
+          const current = await statOrNull(abs)
+          const lastModified = current ? Math.round(current.mtimeMs) : null
+          if ((lastModified ?? 0) !== ifLastModified) throw new ChangedError(lastModified)
+        }
         await fs.rename(tmp, abs)
       } catch (err) {
         await fs.rm(tmp, { force: true })

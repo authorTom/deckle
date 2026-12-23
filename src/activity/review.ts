@@ -10,6 +10,7 @@
 // and only events newer than that are listed one by one.
 
 import { readDataJson, writeDataJson } from '../fs/appData'
+import { merge3 } from '../lib/merge3'
 import type { ActivityEvent } from './activity'
 
 export const REVIEW_FILE = 'review.json'
@@ -85,6 +86,16 @@ export function reviewAll(store: ReviewStore, events: ActivityEvent[]): ReviewSt
 export function pendingReview(store: ReviewStore, events: ActivityEvent[], now = Date.now()): ActivityEvent[] {
   const floor = store.reviewedThrough || now - 14 * 24 * 60 * 60 * 1000
   return events.filter((e) => isReviewable(e) && e.at > floor && !isReviewed(store, e))
+}
+
+/** Two devices signing work off at once: the later of the two watermarks holds. */
+export function mergeReview(base: ReviewStore, mine: ReviewStore, theirs: ReviewStore): ReviewStore {
+  const merged = merge3(base, mine, theirs)
+  const bothMovedOn =
+    mine.reviewedThrough > base.reviewedThrough && theirs.reviewedThrough > base.reviewedThrough
+  return bothMovedOn
+    ? { ...merged, reviewedThrough: Math.max(mine.reviewedThrough, theirs.reviewedThrough) }
+    : merged
 }
 
 export async function loadReviewStore(dir: FileSystemDirectoryHandle): Promise<ReviewStore> {
